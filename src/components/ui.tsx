@@ -1,0 +1,290 @@
+import { SymbolView } from 'expo-symbols';
+import type { ReactNode } from 'react';
+import { Image, Pressable, StyleSheet, Text, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+
+import { C, R, S } from '@/constants/theme';
+import { BADGE, CHECK_ITEMS, STATUS, STEP_LABELS, fmtDate, money, payout, tierOf, type Job, type Mate, type Photo, type Status, type Tone } from '@/lib/domain';
+
+/* ---------- 아이콘 ---------- */
+type SymbolName = { ios: string; android: string };
+export const ICONS = {
+  home: { ios: 'house', android: 'home' },
+  plus: { ios: 'plus.circle', android: 'add_circle' },
+  shield: { ios: 'checkmark.shield', android: 'verified_user' },
+  search: { ios: 'magnifyingglass', android: 'search' },
+  cal: { ios: 'calendar', android: 'calendar_month' },
+  wallet: { ios: 'creditcard', android: 'account_balance_wallet' },
+  pin: { ios: 'mappin.and.ellipse', android: 'location_on' },
+  lock: { ios: 'lock', android: 'lock' },
+  info: { ios: 'info.circle', android: 'info' },
+  camera: { ios: 'camera', android: 'photo_camera' },
+  back: { ios: 'chevron.left', android: 'chevron_left' },
+} satisfies Record<string, SymbolName>;
+
+export function Icon({ name, color = C.fg, size = 20 }: { name: SymbolName; color?: ColorValue; size?: number }) {
+  return (
+    <SymbolView
+      // 타입이 SF Symbol 이름 리터럴만 받으므로 any 캐스팅
+      name={{ ios: name.ios as any, android: name.android as any, web: name.android as any }}
+      tintColor={color}
+      size={size}
+    />
+  );
+}
+
+/* ---------- 텍스트 ---------- */
+export function T({ children, style, v = 'body', numberOfLines }: { children: ReactNode; style?: StyleProp<TextStyle>; v?: keyof typeof text; numberOfLines?: number }) {
+  return <Text style={[text[v], style]} numberOfLines={numberOfLines}>{children}</Text>;
+}
+const text = StyleSheet.create({
+  h1: { fontSize: 22, fontWeight: '700', color: C.fg, letterSpacing: -0.3 },
+  h2: { fontSize: 20, fontWeight: '700', color: C.fg, letterSpacing: -0.2 },
+  title: { fontSize: 16, fontWeight: '600', color: C.fg },
+  body: { fontSize: 15, color: C.fg, lineHeight: 22 },
+  small: { fontSize: 13, color: C.fg, lineHeight: 19 },
+  muted: { fontSize: 13, color: C.muted, lineHeight: 19 },
+  xs: { fontSize: 12, color: C.muted },
+  sec: { fontSize: 12, fontWeight: '700', color: C.muted, letterSpacing: 1, textTransform: 'uppercase' },
+  big: { fontSize: 32, fontWeight: '700', color: C.fg, fontVariant: ['tabular-nums'] },
+});
+
+/* ---------- 레이아웃 ---------- */
+export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
+  if (onPress) {
+    return (
+      <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && { borderColor: C.primary }, style]} accessibilityRole="button">
+        {children}
+      </Pressable>
+    );
+  }
+  return <View style={[styles.card, style]}>{children}</View>;
+}
+
+export function Row({ children, style, between }: { children: ReactNode; style?: StyleProp<ViewStyle>; between?: boolean }) {
+  return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: S.sm }, between && { justifyContent: 'space-between' }, style]}>{children}</View>;
+}
+
+/* ---------- 버튼 ---------- */
+export function Button({ label, onPress, kind = 'primary', disabled, small }: { label: string; onPress: () => void; kind?: 'primary' | 'ghost' | 'danger' | 'light'; disabled?: boolean; small?: boolean }) {
+  const k = btnKinds[kind];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.btn, small && styles.btnSm, k.box, pressed && kind === 'primary' && { backgroundColor: C.primaryPress }, pressed && kind !== 'primary' && { borderColor: C.primary }, disabled && { opacity: 0.45 }]}>
+      <Text style={[styles.btnText, small && { fontSize: 13 }, k.text]}>{label}</Text>
+    </Pressable>
+  );
+}
+const btnKinds = {
+  primary: { box: { backgroundColor: C.primary }, text: { color: '#fff' } },
+  ghost: { box: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line }, text: { color: C.fg } },
+  danger: { box: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line }, text: { color: C.red } },
+  light: { box: { backgroundColor: '#fff', alignSelf: 'flex-start' as const }, text: { color: C.navy } },
+};
+
+/* ---------- 상태 표시 ---------- */
+const toneColors: Record<Tone, { bg: string; fg: string }> = {
+  amber: { bg: C.amberTint, fg: C.amber },
+  blue: { bg: C.tint, fg: C.primary },
+  green: { bg: C.greenTint, fg: C.green },
+  grey: { bg: C.bg, fg: C.muted },
+  red: { bg: C.redTint, fg: C.red },
+};
+export function Pill({ status, label, tone }: { status?: Status; label?: string; tone?: Tone }) {
+  const t = toneColors[tone ?? STATUS[status!].tone];
+  return (
+    <View style={[styles.pill, { backgroundColor: t.bg }]}>
+      <Text style={{ color: t.fg, fontSize: 12, fontWeight: '600' }}>{label ?? STATUS[status!].label}</Text>
+    </View>
+  );
+}
+
+export function Progress({ status }: { status: Status }) {
+  const s = STATUS[status].step;
+  if (!s) return null;
+  const done = status === 'completed';
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', gap: 4 }}>
+        {STEP_LABELS.map((_, i) => (
+          <View key={i} style={{ flex: 1, height: 4, borderRadius: 4, backgroundColor: i < s ? (done ? C.green : C.primary) : C.line }} />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', gap: 4 }}>
+        {STEP_LABELS.map((l, i) => (
+          <Text key={i} style={{ flex: 1, fontSize: 11, color: i === s - 1 ? C.fg : C.muted, fontWeight: i === s - 1 ? '600' : '400' }}>{l}</Text>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+export function Stars({ n, size = 13 }: { n: number; size?: number }) {
+  const r = Math.round(n);
+  return (
+    <Text style={{ fontSize: size, letterSpacing: 1 }}>
+      <Text style={{ color: C.star }}>{'★'.repeat(r)}</Text>
+      <Text style={{ color: C.line }}>{'★'.repeat(5 - r)}</Text>
+    </Text>
+  );
+}
+
+export function Callout({ children, tone = 'blue', icon = ICONS.info }: { children: ReactNode; tone?: 'blue' | 'green' | 'amber'; icon?: SymbolName }) {
+  const map = { blue: [C.tint, C.primary], green: [C.greenTint, C.green], amber: [C.amberTint, C.amber] } as const;
+  const [bg, fg] = map[tone];
+  return (
+    <View style={[styles.callout, { backgroundColor: bg }]}>
+      <Icon name={icon} color={fg} size={18} />
+      <View style={{ flex: 1 }}>{typeof children === 'string' ? <T v="small">{children}</T> : children}</View>
+    </View>
+  );
+}
+
+export function KV({ rows }: { rows: [string, ReactNode][] }) {
+  return (
+    <View style={{ gap: 6 }}>
+      {rows.map(([k, v]) => (
+        <View key={k} style={{ flexDirection: 'row', gap: 14 }}>
+          <Text style={{ width: 56, color: C.muted, fontSize: 14 }}>{k}</Text>
+          <View style={{ flex: 1 }}>{typeof v === 'string' ? <T v="body" style={{ fontSize: 14 }}>{v}</T> : v}</View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/* ---------- 도메인 컴포넌트 ---------- */
+export function Avatar({ m }: { m: Mate }) {
+  return (
+    <View style={[styles.avatar, { backgroundColor: m.color }]}>
+      <Text style={{ color: '#fff', fontWeight: '700' }}>{m.name.split(' ').map(w => w[0]).join('')}</Text>
+    </View>
+  );
+}
+
+export function MateCard({ m, action }: { m: Mate; action?: ReactNode }) {
+  return (
+    <Card>
+      <Row>
+        <Avatar m={m} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <T v="title">{m.name}</T>
+          <T v="muted"><Stars n={m.rating} /> {m.rating} · 완료 {m.done}건 · {m.langs}</T>
+        </View>
+      </Row>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {m.badges.map(b => (
+          <View key={b} style={styles.badge}><Text style={{ color: C.green, fontSize: 11, fontWeight: '600' }}>✓ {BADGE[b]}</Text></View>
+        ))}
+      </View>
+      <T v="muted">{m.bio}</T>
+      {action}
+    </Card>
+  );
+}
+
+export function JobSummary({ job, onPress, mateView }: { job: Job; onPress: () => void; mateView?: boolean }) {
+  const tier = tierOf(job.tier);
+  return (
+    <Card onPress={onPress}>
+      <Row between>
+        <Pill status={job.status} />
+        {mateView
+          ? <T v="muted"><Text style={{ color: C.fg, fontWeight: '700' }}>{money(payout(job))}</Text> · {job.km}km</T>
+          : <T v="muted">{tier.name} · {money(tier.price)}</T>}
+      </Row>
+      <View style={{ gap: 2 }}>
+        <T v="title" numberOfLines={1}>{job.address}, {job.suburb}</T>
+        <T v="muted">{fmtDate(job.date)} {job.time} · 주 {money(job.rent)}</T>
+        {mateView && <T v="xs" numberOfLines={1}>{job.mine ? '[데모 · 내 의뢰] ' : ''}{job.requester} · {tier.name}</T>}
+      </View>
+      {!mateView && <Progress status={job.status} />}
+    </Card>
+  );
+}
+
+export function PhotoTile({ p, onRemove }: { p: Photo; onRemove?: () => void }) {
+  return (
+    <View style={styles.ph}>
+      {p.uri ? <Image source={{ uri: p.uri }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : <Icon name={ICONS.camera} color={C.primary} size={28} />}
+      <View style={styles.phLabel}><Text style={{ color: '#fff', fontSize: 10, fontWeight: '600' }}>{p.label}</Text></View>
+      {onRemove && (
+        <Pressable onPress={onRemove} style={styles.phRemove} accessibilityLabel="사진 삭제">
+          <Text style={{ color: '#fff', fontSize: 13 }}>×</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+export function PhotoGrid({ photos, onRemove }: { photos: Photo[]; onRemove?: (i: number) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {photos.map((p, i) => (
+        <View key={i} style={{ width: '32%' }}>
+          <PhotoTile p={p} onRemove={onRemove ? () => onRemove(i) : undefined} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function ReportView({ job }: { job: Job }) {
+  const r = job.report!;
+  const vals = Object.values(r.scores);
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return (
+    <Card>
+      <Row between>
+        <View style={{ gap: 2 }}>
+          <T v="sec">인스펙션 리포트</T>
+          <T v="xs">체크인 {job.checkIn?.time} · 제출 {r.submittedAt}</T>
+        </View>
+        <View style={{ alignItems: 'flex-end' }}>
+          <T v="big">{avg.toFixed(1)}</T>
+          <T v="xs">/ 5.0 종합</T>
+        </View>
+      </Row>
+      <T v="small">{r.summary}</T>
+      {!!r.appLink && (
+        <Callout tone="green" icon={ICONS.shield}>
+          <T v="small" style={{ fontWeight: '700' }}>신청 링크 수령</T>
+          <T v="small">{r.appLink}</T>
+        </Callout>
+      )}
+      <View>
+        {CHECK_ITEMS.map((it, i) => {
+          const v = r.scores[it.id];
+          const color = v <= 2 ? C.red : v === 3 ? C.amber : C.primary;
+          return (
+            <View key={it.id} style={{ paddingVertical: 10, gap: 4, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
+              <Row between><T v="small" style={{ fontWeight: '600' }}>{it.label}</T><T v="small">{v}/5</T></Row>
+              <View style={{ height: 6, borderRadius: 6, backgroundColor: C.bg, overflow: 'hidden' }}>
+                <View style={{ width: `${(v / 5) * 100}%`, height: '100%', backgroundColor: color }} />
+              </View>
+              {!!r.notes[it.id] && <T v="muted">{r.notes[it.id]}</T>}
+            </View>
+          );
+        })}
+      </View>
+      <T v="sec">사진 {r.photos.length}장</T>
+      <PhotoGrid photos={r.photos} />
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: R.card, padding: S.lg, gap: S.md },
+  btn: { borderRadius: 12, paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center' },
+  btnSm: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, alignSelf: 'flex-start' },
+  btnText: { fontSize: 15, fontWeight: '600' },
+  pill: { alignSelf: 'flex-start', borderRadius: R.pill, paddingHorizontal: 9, paddingVertical: 3 },
+  callout: { flexDirection: 'row', gap: 10, borderRadius: 12, padding: 12, alignItems: 'flex-start' },
+  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  badge: { backgroundColor: C.greenTint, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
+  ph: { aspectRatio: 1, borderRadius: 8, overflow: 'hidden', backgroundColor: C.tint, alignItems: 'center', justifyContent: 'center' },
+  phLabel: { position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(11,31,68,0.72)', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 },
+  phRemove: { position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(11,31,68,0.72)', alignItems: 'center', justifyContent: 'center' },
+});

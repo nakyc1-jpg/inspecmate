@@ -1,0 +1,150 @@
+// 실서비스 데이터 계층: Supabase 테이블/RPC/서버 함수 호출과 앱 모델(Job, Mate) 변환.
+// 화면은 이 파일을 직접 쓰지 않고 store.tsx를 통해서만 씁니다.
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import type { BadgeId, Job, Mate, Photo, Report, Status, TierId } from './domain';
+import { callFunction, supabase } from './supabase';
+
+export interface Profile { id: string; full_name: string; is_mate: boolean; payouts_enabled: boolean }
+
+const db = (): SupabaseClient => {
+  if (!supabase) throw new Error('Supabase is not configured');
+  return supabase;
+};
+const ok = <T>({ data, error }: { data: T; error: unknown }) => {
+  if (error) throw error instanceof Error ? error : new Error((error as { message?: string }).message ?? String(error));
+  return data;
+};
+const one = <T>(v: T | T[] | null | undefined): T | undefined => (Array.isArray(v) ? v[0] : v ?? undefined);
+const hhmm = (iso?: string | null) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+const COLORS = ['#1F5EFF', '#127F4D', '#9A6300', '#7A3FD1', '#C2410C', '#0E7490'];
+const colorFor = (id: string) => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+
+interface ProfileRow { id: string; full_name: string; is_mate: boolean; mate_bio: string; mate_langs: string; badges: string[]; rating: number; jobs_done: number }
+const toMate = (p: ProfileRow): Mate => ({
+  id: p.id,
+  name: p.full_name || 'Mate',
+  rating: Number(p.rating) || 0,
+  done: p.jobs_done,
+  langs: p.mate_langs,
+  badges: (p.badges ?? []) as BadgeId[],
+  color: colorFor(p.id),
+  bio: { en: p.mate_bio, ko: p.mate_bio },
+});
+
+export async function getProfile(userId: string): Promise<Profile | null> {
+  const [p, acct] = await Promise.all([
+    db().from('profiles').select('id, full_name, is_mate').eq('id', userId).maybeSingle(),
+    db().from('mate_payout_accounts').select('payouts_enabled').eq('mate_id', userId).maybeSingle(),
+  ]);
+  const row = ok(p) as Omit<Profile, 'payouts_enabled'> | null;
+  return row && { ...row, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
+}
+
+/** 내가 볼 수 있는 의뢰 전체 + 관련 Mate 프로필 (권한은 DB의 RLS가 걸러줌) */
+export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Record<string, Mate> }> {
+  const rows = ok(await db().from('jobs')
+    .select('*, requester:profiles!jobs_requester_id_fkey(full_name), applications(mate_id), reports(*), reviews(stars, body)')
+    .order('created_at', { ascending: false })
+    .limit(200)) as any[];
+
+  // 사진은 비공개 버킷이라 1시간짜리 서명 URL로 바꿔서 보여줍니다.
+  const paths = rows.flatMap(r => ((one(r.reports) as any)?.photos ?? []).map((p: { path?: string }) => p.path).filter(Boolean));
+  const signed: Record<string, string> = {};
+  if (paths.length) {
+    const res = ok(await db().storage.from('report-photos').createSignedUrls(paths, 3600)) as { path: string | null; signedUrl: string }[];
+    res.forEach(s => { if (s.path) signed[s.path] = s.signedUrl; });
+  }
+
+  const jobs: Job[] = rows.map(r => {
+    const rep = one(r.reports) as any;
+    const rev = one(r.reviews) as any;
+    const report: Report | undefined = rep && {
+      scores: rep.scores,
+      notes: rep.notes ?? {},
+      photos: (rep.photos ?? []).map((p: { path?: string; label: string }): Photo => ({ label: p.label, uri: p.path ? signed[p.path] : undefined })),
+      summary: rep.summary,
+      appLink: rep.app_link,
+      submittedAt: hhmm(rep.submitted_at),
+    };
+    return {
+      id: r.id,
+      mine: r.requester_id === userId,
+      requester: one(r.requester as { full_name: string } | null)?.full_name ?? '',
+      address: r.address,
+      suburb: r.suburb,
+      rent: r.rent,
+      date: r.inspect_date,
+      time: r.inspect_time,
+      agent: r.agent,
+      tier: r.tier as TierId,
+      notes: r.notes,
+      url: r.listing_url ?? undefined,
+      status: r.status as Status,
+      applicants: (r.applications ?? []).map((a: { mate_id: string }) => a.mate_id),
+      mateId: r.mate_id ?? undefined,
+      paid: r.paid,
+      checkIn: r.checkin_at ? { time: hhmm(r.checkin_at), note: r.checkin_note ?? '' } : undefined,
+      report,
+      review: rev ? { stars: rev.stars, text: rev.body } : undefined,
+    };
+  });
+
+  const ids = [...new Set([userId, ...jobs.flatMap(j => [...j.applicants, ...(j.mateId ? [j.mateId] : [])])])];
+  const profs = ok(await db().from('profiles').select('id, full_name, is_mate, mate_bio, mate_langs, badges, rating, jobs_done').in('id', ids)) as ProfileRow[];
+  const mates: Record<string, Mate> = {};
+  profs.forEach(p => { mates[p.id] = toMate(p); });
+  return { jobs, mates };
+}
+
+export interface NewJobInput { address: string; suburb: string; rent: number; date: string; time: string; agent: string; tier: TierId; notes: string; url?: string }
+
+export async function createJob(j: NewJobInput): Promise<string> {
+  const row = ok(await db().from('jobs').insert({
+    address: j.address, suburb: j.suburb, rent: j.rent, inspect_date: j.date, inspect_time: j.time,
+    agent: j.agent, tier: j.tier, notes: j.notes, listing_url: j.url || null,
+  }).select('id').single()) as { id: string };
+  return row.id;
+}
+
+export async function apply(jobId: string, userId: string) {
+  ok(await db().from('applications').insert({ job_id: jobId, mate_id: userId }));
+}
+
+export const rpc = async (fn: string, args: Record<string, unknown>) => { ok(await db().rpc(fn, args)); };
+
+/** 사진을 Storage에 올리고 리포트 제출 */
+export async function submitReport(jobId: string, r: Omit<Report, 'submittedAt'>) {
+  const photos: { path?: string; label: string }[] = [];
+  for (const [i, p] of r.photos.entries()) {
+    if (!p.uri) { photos.push({ label: p.label }); continue; }
+    const blob = await (await fetch(p.uri)).arrayBuffer();
+    const path = `${jobId}/${Date.now()}-${i}.jpg`;
+    ok(await db().storage.from('report-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
+    photos.push({ path, label: p.label });
+  }
+  await rpc('submit_report', { p_job: jobId, p_scores: r.scores, p_notes: r.notes, p_photos: photos, p_summary: r.summary, p_app_link: r.appLink });
+}
+
+export const createCheckout = (jobId: string, mateId: string, returnUrl: string) =>
+  callFunction<{ url: string }>('create-checkout', { job_id: jobId, mate_id: mateId, return_url: returnUrl });
+
+export const releasePayment = (jobId: string) =>
+  callFunction<{ status: 'released' | 'release_pending' }>('release-payment', { job_id: jobId });
+
+export const mateOnboarding = (returnUrl: string, checkOnly = false) =>
+  callFunction<{ ready: boolean; url?: string }>('mate-onboarding', { return_url: returnUrl, check_only: checkOnly });
+
+/** 의뢰·지원 변경을 실시간으로 받아 onChange 호출. 해제 함수를 돌려줍니다. */
+export function subscribe(onChange: () => void) {
+  const ch = db().channel('inspecmate-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, onChange)
+    .subscribe();
+  return () => { db().removeChannel(ch); };
+}

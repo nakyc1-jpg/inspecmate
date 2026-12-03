@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 
 import { Screen } from '@/components/screen';
 import { JobSummary, T } from '@/components/ui';
-import { ACTIVE_MATE_STATUSES, ME_MATE } from '@/lib/domain';
+import { ACTIVE_MATE_STATUSES } from '@/lib/domain';
 import { useStore } from '@/lib/store';
 
 export default function MateSchedule() {
-  const { jobs, t } = useStore();
-  const mine = jobs.filter(j => j.mateId === ME_MATE && ACTIVE_MATE_STATUSES.includes(j.status)).sort((a, b) => a.date.localeCompare(b.date));
-  const applied = jobs.filter(j => j.status === 'open' && j.applicants.includes(ME_MATE));
+  const { jobs, meId, t } = useStore();
+  const mine = jobs.filter(j => j.mateId === meId && ACTIVE_MATE_STATUSES.includes(j.status)).sort((a, b) => a.date.localeCompare(b.date));
+  const applied = jobs.filter(j => j.status === 'open' && j.applicants.includes(meId));
   return (
     <Screen>
       <T v="h2">{t('schedule.title')}</T>

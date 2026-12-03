@@ -18,6 +18,30 @@ const en = {
   'perWeek': '{amount}/wk',
   'gst': 'incl. GST',
   'demo': 'demo',
+  'error': 'Something went wrong: {msg}',
+  'loading': 'Loading…',
+  'who.requesterName': 'Client · {name}',
+
+  // 로그인 (실서비스 모드)
+  'auth.title': 'Sign in to Inspecmate',
+  'auth.body': "Enter your email and we'll send you a sign-in code. New here? This creates your account.",
+  'auth.name': 'Your name (first time only)',
+  'auth.email': 'Email',
+  'auth.send': 'Send code',
+  'auth.sent': 'We sent a code to {email}.',
+  'auth.code': 'Code',
+  'auth.verify': 'Sign in',
+  'auth.change': 'Use a different email',
+  'auth.signOut': 'Sign out',
+  'auth.signedIn': 'Signed in.',
+
+  // Mate 등록·정산 (실서비스 모드)
+  'mate.joinTitle': 'Become a Mate',
+  'mate.joinBody': 'Earn {pct}% of every inspection you attend. Set up payouts with Stripe (ID check and an Australian bank account), then start applying for jobs.',
+  'mate.joinCta': 'Set up payouts',
+  'mate.ready': "Payouts are set up. You're ready to apply for jobs.",
+  'mate.notReady': 'Payout setup is not finished yet. You can apply for jobs now, and held earnings are paid once setup is complete.',
+  'earn.payoutsCta': 'Finish payout setup',
 
   // 탭
   'tab.home': 'My requests',
@@ -131,6 +155,8 @@ const en = {
   'pay.escrowTitle': 'Protected payment',
   'pay.escrowBody': "Inspecmate holds your payment and releases it to your Mate only after you've checked the report. Full refund if your Mate doesn't show or the inspection is cancelled.",
   'pay.button': 'Pay {amount} (demo)',
+  'pay.buttonLive': 'Pay {amount} securely',
+  'pay.notYet': "We haven't received the payment yet. If you paid, it will show here in a moment.",
   'pay.cancel': 'Choose a different Mate',
   'pay.done': 'Paid. {name} is booked for your inspection.',
 
@@ -230,6 +256,28 @@ const ko: Record<Key, string> = {
   'perWeek': '주 {amount}',
   'gst': 'GST 포함',
   'demo': '데모',
+  'error': '문제가 생겼어요: {msg}',
+  'loading': '불러오는 중…',
+  'who.requesterName': '의뢰인 · {name}',
+
+  'auth.title': 'Inspecmate 로그인',
+  'auth.body': '이메일을 입력하면 로그인 코드를 보내드려요. 처음이면 이 단계에서 계정이 만들어져요.',
+  'auth.name': '이름 (처음 한 번만)',
+  'auth.email': '이메일',
+  'auth.send': '코드 받기',
+  'auth.sent': '{email}(으)로 코드를 보냈어요.',
+  'auth.code': '코드',
+  'auth.verify': '로그인',
+  'auth.change': '다른 이메일 사용',
+  'auth.signOut': '로그아웃',
+  'auth.signedIn': '로그인했어요.',
+
+  'mate.joinTitle': 'Mate로 활동하기',
+  'mate.joinBody': '다녀온 인스펙션마다 의뢰 금액의 {pct}%를 받아요. Stripe에서 정산 설정(신분 확인, 호주 은행 계좌)을 마치면 일감에 지원할 수 있어요.',
+  'mate.joinCta': '정산 설정하기',
+  'mate.ready': '정산 설정이 끝났어요. 이제 일감에 지원할 수 있어요.',
+  'mate.notReady': '정산 설정이 아직 끝나지 않았어요. 지원은 지금 할 수 있고, 보관 중인 수익은 설정이 끝나면 지급돼요.',
+  'earn.payoutsCta': '정산 설정 마치기',
 
   'tab.home': '내 의뢰',
   'tab.new': '의뢰하기',
@@ -334,6 +382,8 @@ const ko: Record<Key, string> = {
   'pay.escrowTitle': '안심 결제',
   'pay.escrowBody': '결제 금액은 Inspecmate가 보관하고, 리포트를 확인한 뒤에 Mate에게 지급돼요. Mate가 오지 않거나 인스펙션이 취소되면 전액 환불됩니다.',
   'pay.button': '{amount} 결제하기 (데모)',
+  'pay.buttonLive': '{amount} 안전하게 결제하기',
+  'pay.notYet': '아직 결제가 확인되지 않았어요. 결제하셨다면 잠시 후 여기에 반영돼요.',
   'pay.cancel': '다른 Mate 선택하기',
   'pay.done': '결제 완료. {name} 님으로 배정했어요.',
 

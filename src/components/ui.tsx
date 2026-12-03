@@ -200,7 +200,7 @@ export function JobSummary({ job, onPress, mateView }: { job: Job; onPress: () =
       <Row between>
         <Pill status={job.status} />
         {mateView
-          ? <T v="muted"><Text style={{ color: C.fg, fontWeight: '700' }}>{money(payout(job))}</Text> · {job.km}km</T>
+          ? <T v="muted"><Text style={{ color: C.fg, fontWeight: '700' }}>{money(payout(job))}</Text>{job.km != null ? ` · ${job.km}km` : ''}</T>
           : <T v="muted">{tierName} · {money(tier.price)}</T>}
       </Row>
       <View style={{ gap: 2 }}>

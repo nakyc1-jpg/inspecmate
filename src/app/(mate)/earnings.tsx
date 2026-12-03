@@ -1,22 +1,24 @@
 import { View } from 'react-native';
 
+import { MateSetup } from '@/components/mate-setup';
 import { Screen } from '@/components/screen';
 import { Callout, Card, ICONS, MateCard, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
-import { ACTIVE_MATE_STATUSES, FEE, MATES, ME_MATE, money, payout, type Job } from '@/lib/domain';
+import { ACTIVE_MATE_STATUSES, FEE, money, payout, type Job } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 
 const sum = (arr: Job[]) => +arr.reduce((a, j) => a + payout(j), 0).toFixed(2);
 
 export default function MateEarnings() {
-  const { jobs, t, fmtDate } = useStore();
-  const mine = jobs.filter(j => j.mateId === ME_MATE && j.paid);
+  const { jobs, mates, meId, t, fmtDate } = useStore();
+  const mine = jobs.filter(j => j.mateId === meId && j.paid);
   const paid = mine.filter(j => j.status === 'completed');
   const pending = mine.filter(j => ACTIVE_MATE_STATUSES.includes(j.status));
   return (
     <Screen>
       <T v="h2">{t('earn.title')}</T>
+      <MateSetup />
       <Row style={{ alignItems: 'stretch' }}>
         <Card style={{ flex: 1, gap: 4 }}><T v="xs">{t('earn.available')}</T><T v="big" style={{ fontSize: 24 }}>{money(sum(paid))}</T></Card>
         <Card style={{ flex: 1, gap: 4 }}><T v="xs">{t('earn.pending')}</T><T v="big" style={{ fontSize: 24, color: C.muted }}>{money(sum(pending))}</T></Card>
@@ -34,7 +36,7 @@ export default function MateEarnings() {
           </Row>
         ))}
       </Card>
-      <MateCard m={MATES[ME_MATE]} />
+      {mates[meId] && <MateCard m={mates[meId]} />}
     </Screen>
   );
 }

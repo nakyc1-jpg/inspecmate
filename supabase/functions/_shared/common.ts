@@ -1,0 +1,112 @@
+// 서버 함수 공통: Stripe/Supabase 관리자 클라이언트, 로그인 사용자 확인, 응답 헬퍼
+import Stripe from 'npm:stripe@23';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+
+function env(name: string): string {
+  const v = Deno.env.get(name);
+  if (!v) throw new Error(`Missing secret: ${name}`);
+  return v;
+}
+
+export const stripe = new Stripe(env('STRIPE_SECRET_KEY'), {
+  httpClient: Stripe.createFetchHttpClient(),
+});
+
+// service role 키는 RLS를 우회합니다. 서버 함수 안에서만 사용하세요.
+// SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY는 Supabase가 자동으로 넣어줍니다.
+export const admin: SupabaseClient = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
+  auth: { persistSession: false },
+});
+
+export const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+export const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+export class HttpError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+/** 요청의 로그인 토큰으로 사용자를 확인합니다. */
+export async function requireUser(req: Request) {
+  const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
+  if (!token) throw new HttpError(401, 'Not signed in');
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data.user) throw new HttpError(401, 'Not signed in');
+  return data.user;
+}
+
+/** OPTIONS 처리, 에러를 JSON으로 바꿔주는 래퍼 */
+export function handler(fn: (req: Request) => Promise<Response>) {
+  return async (req: Request) => {
+    if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+    try {
+      return await fn(req);
+    } catch (e) {
+      const status = e instanceof HttpError ? e.status : 500;
+      console.error(e);
+      return json({ error: e instanceof Error ? e.message : String(e) }, status);
+    }
+  };
+}
+
+/** 앱이 넘겨준 복귀 주소. 비어 있으면 APP_RETURN_URL 시크릿을 씁니다. */
+export function returnUrl(fromApp: unknown): string {
+  const fallback = Deno.env.get('APP_RETURN_URL') ?? 'https://example.com';
+  if (typeof fromApp !== 'string' || !fromApp) return fallback;
+  try { new URL(fromApp); return fromApp; } catch { return fallback; }
+}
+
+/**
+ * 보관 중인 결제를 Mate에게 지급(Stripe Transfer).
+ * Mate 정산 계정이 아직 준비되지 않았으면 release_pending으로 두고,
+ * 계정 준비가 끝나면(mate-onboarding 상태 확인 또는 account.updated 웹훅) 다시 시도합니다.
+ */
+export async function releaseToMate(paymentId: string) {
+  const { data: p, error } = await admin.from('payments').select('*').eq('id', paymentId).single();
+  if (error || !p) throw new Error('payment not found');
+  if (p.status === 'released') return p;
+  if (p.status !== 'held' && p.status !== 'release_pending') throw new Error(`payment is ${p.status}`);
+
+  const { data: acct } = await admin.from('mate_payout_accounts').select('*').eq('mate_id', p.mate_id).maybeSingle();
+  if (!acct?.payouts_enabled) {
+    await admin.from('payments').update({ status: 'release_pending', updated_at: new Date().toISOString() }).eq('id', p.id);
+    return { ...p, status: 'release_pending' };
+  }
+
+  const transfer = await stripe.transfers.create({
+    amount: p.payout_cents,
+    currency: 'aud',
+    destination: acct.stripe_account_id,
+    transfer_group: p.job_id,
+    // 결제 대금이 정산되기 전이어도 해당 결제에 묶어서 지급 예약
+    ...(p.charge_id ? { source_transaction: p.charge_id } : {}),
+    metadata: { job_id: p.job_id, payment_id: p.id },
+  }, { idempotencyKey: `release-${p.id}` });
+
+  await admin.from('payments')
+    .update({ status: 'released', transfer_id: transfer.id, updated_at: new Date().toISOString() })
+    .eq('id', p.id);
+  return { ...p, status: 'released', transfer_id: transfer.id };
+}
+
+/** Stripe 계정 상태를 DB에 반영하고, 지급 대기 중인 건이 있으면 지급합니다. */
+export async function syncPayoutAccount(accountId: string) {
+  const account = await stripe.accounts.retrieve(accountId);
+  // 지급(Transfer)을 받으려면 transfers 기능이 활성화돼 있어야 합니다.
+  const enabled = account.capabilities?.transfers === 'active';
+  const { data: row } = await admin.from('mate_payout_accounts')
+    .update({ payouts_enabled: enabled, updated_at: new Date().toISOString() })
+    .eq('stripe_account_id', accountId)
+    .select('mate_id')
+    .maybeSingle();
+  if (enabled && row) {
+    const { data: pending } = await admin.from('payments').select('id').eq('mate_id', row.mate_id).eq('status', 'release_pending');
+    for (const p of pending ?? []) await releaseToMate(p.id);
+  }
+  return enabled;
+}

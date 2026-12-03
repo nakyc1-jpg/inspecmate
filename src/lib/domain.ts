@@ -32,7 +32,8 @@ export interface Job {
   notes: string;
   url?: string;
   status: Status;
-  km: number;
+  /** Mate 기준 거리 (데모 값. 실서비스는 위치 기능 추가 전까지 없음) */
+  km?: number;
   applicants: string[];
   mateId?: string;
   /** 의뢰인이 Mate를 선택하면서 결제했는지. 결제 금액은 리포트 확인 전까지 보관(에스크로). */

@@ -41,3 +41,8 @@ example
 # generated native folders
 /ios
 /android
+
+# env (예시 파일은 커밋)
+.env
+supabase/functions/.env
+supabase/.temp/

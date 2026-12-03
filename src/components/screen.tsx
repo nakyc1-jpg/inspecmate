@@ -4,7 +4,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, S } from '@/constants/theme';
-import { MATES, ME_MATE } from '@/lib/domain';
 import { LANGS } from '@/lib/i18n';
 import { useStore, type Mode } from '@/lib/store';
 
@@ -13,7 +12,8 @@ import { ICONS, Icon } from './ui';
 /** 모든 화면 공통 틀: 브랜드 헤더 + 의뢰인/Mate 모드 전환 + 스크롤 영역 */
 export function Screen({ children, back }: { children: ReactNode; back?: string }) {
   const insets = useSafeAreaInsets();
-  const { mode, setMode, lang, setLang, t } = useStore();
+  const { mode, setMode, lang, setLang, t, live, profile, mates, meId, signOut } = useStore();
+  const myName = live ? profile?.full_name ?? '' : mates[meId]?.name ?? '';
 
   function switchMode(m: Mode) {
     if (m === mode) return;
@@ -37,9 +37,16 @@ export function Screen({ children, back }: { children: ReactNode; back?: string 
             ))}
           </View>
         </View>
-        <Text style={{ color: C.navyMuted, fontSize: 12, marginTop: -6 }}>
-          {mode === 'requester' ? t('who.requester') : t('who.mate', { name: MATES[ME_MATE].name })}
-        </Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: -6 }}>
+          <Text style={{ color: C.navyMuted, fontSize: 12 }}>
+            {mode === 'requester' ? (live ? t('who.requesterName', { name: myName }) : t('who.requester')) : t('who.mate', { name: myName })}
+          </Text>
+          {live && (
+            <Pressable onPress={signOut} accessibilityRole="button">
+              <Text style={{ color: C.navyMuted, fontSize: 12, textDecorationLine: 'underline' }}>{t('auth.signOut')}</Text>
+            </Pressable>
+          )}
+        </View>
         <View style={styles.seg} accessibilityRole="tablist">
           {(['requester', 'mate'] as Mode[]).map(m => (
             <Pressable key={m} onPress={() => switchMode(m)} style={[styles.segBtn, mode === m && styles.segOn]} accessibilityState={{ selected: mode === m }}>

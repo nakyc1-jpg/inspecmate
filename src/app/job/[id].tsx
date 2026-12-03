@@ -7,27 +7,29 @@ import { Field, StarPicker } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, ReportView, Row, Stars, T } from '@/components/ui';
 import { C } from '@/constants/theme';
-import { MATES, money, tierOf } from '@/lib/domain';
+import { money, tierOf } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { useJob, useStore } from '@/lib/store';
 
 export default function RequesterJob() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { update, bookAndPay, showToast, t, fmtDate } = useStore();
+  const { live, mates, bookAndPay, cancel, confirm, dispute, review, showToast, t, fmtDate } = useStore();
+  const [busy, setBusy] = useState(false);
   const [payFor, setPayFor] = useState<string | null>(null); // 결제 확인 중인 Mate
   const [stars, setStars] = useState(5);
   const [text, setText] = useState('');
 
   if (!job) return <Screen back={t('back.myRequests')}><T v="muted">{t('job.notFound')}</T></Screen>;
-  const mate = job.mateId ? MATES[job.mateId] : undefined;
+  const mate = job.mateId ? mates[job.mateId] : undefined;
   const tier = tierOf(job.tier);
   const tierName = t(`tier.${tier.id}` as Key);
   const where = `${job.address}, ${job.suburb}`;
 
   // Mate를 고른 직후 결제 확인 화면
   if (job.status === 'open' && payFor) {
-    const m = MATES[payFor];
+    const m = mates[payFor];
+    if (!m) return null;
     return (
       <Screen back={t('back.myRequests')}>
         <T v="h2">{t('pay.title')}</T>
@@ -47,7 +49,15 @@ export default function RequesterJob() {
           <T v="small" style={{ fontWeight: '700' }}>{t('pay.escrowTitle')}</T>
           <T v="small">{t('pay.escrowBody')}</T>
         </Callout>
-        <Button label={t('pay.button', { amount: money(tier.price) })} onPress={() => { bookAndPay(job.id, m.id); setPayFor(null); showToast(t('pay.done', { name: m.name })); }} />
+        <Button
+          label={t(live ? 'pay.buttonLive' : 'pay.button', { amount: money(tier.price) })}
+          disabled={busy}
+          onPress={async () => {
+            setBusy(true);
+            const paid = await bookAndPay(job.id, m.id);
+            setBusy(false);
+            if (paid) { setPayFor(null); showToast(t('pay.done', { name: m.name })); } else showToast(t('pay.notYet'));
+          }} />
         <Button kind="ghost" label={t('pay.cancel')} onPress={() => setPayFor(null)} />
       </Screen>
     );
@@ -72,10 +82,10 @@ export default function RequesterJob() {
         <>
           <T v="sec">{t('job.applicants', { n: job.applicants.length })}</T>
           {job.applicants.length === 0 && <Callout>{t('job.noApplicants')}</Callout>}
-          {job.applicants.map(mid => (
-            <MateCard key={mid} m={MATES[mid]} action={<Button label={t('job.choose')} onPress={() => setPayFor(mid)} />} />
+          {job.applicants.filter(mid => mates[mid]).map(mid => (
+            <MateCard key={mid} m={mates[mid]} action={<Button label={t('job.choose')} onPress={() => setPayFor(mid)} />} />
           ))}
-          <Button kind="danger" label={t('job.cancel')} onPress={() => { update(job.id, { status: 'cancelled' }); showToast(t('job.cancelled')); }} />
+          <Button kind="danger" label={t('job.cancel')} onPress={async () => { if (await cancel(job.id)) showToast(t('job.cancelled')); }} />
         </>
       )}
 
@@ -89,8 +99,8 @@ export default function RequesterJob() {
       {job.status === 'reported' && (
         <>
           <Callout icon={ICONS.lock}>{t('job.confirmNote')}</Callout>
-          <Button label={t('job.confirm')} onPress={() => { update(job.id, { status: 'completed' }); showToast(t('job.confirmed')); }} />
-          <Button kind="danger" label={t('job.dispute')} onPress={() => { update(job.id, { status: 'disputed' }); showToast(t('job.disputed')); }} />
+          <Button label={t('job.confirm')} disabled={busy} onPress={async () => { setBusy(true); const ok = await confirm(job.id); setBusy(false); if (ok) showToast(t('job.confirmed')); }} />
+          <Button kind="danger" label={t('job.dispute')} onPress={async () => { if (await dispute(job.id)) showToast(t('job.disputed')); }} />
         </>
       )}
       {job.status === 'disputed' && <Callout tone="amber">{t('job.disputeNote')}</Callout>}
@@ -100,7 +110,7 @@ export default function RequesterJob() {
           <T v="title">{t('job.reviewTitle', { name: mate.name })}</T>
           <StarPicker value={stars} onChange={setStars} />
           <Field label={t('job.reviewLabel')} placeholder={t('job.reviewPh')} value={text} onChangeText={setText} multiline />
-          <Button label={t('job.reviewSubmit')} onPress={() => { update(job.id, { review: { stars, text } }); showToast(t('job.reviewed')); }} />
+          <Button label={t('job.reviewSubmit')} onPress={async () => { if (await review(job.id, stars, text)) showToast(t('job.reviewed')); }} />
         </Card>
       )}
       {job.review && (

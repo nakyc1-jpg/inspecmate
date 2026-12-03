@@ -2,7 +2,10 @@
 
 호주 임대 인스펙션에 직접 가기 어려운 **의뢰인**과, 대신 다녀와 체크리스트·사진 리포트와 신청 링크를 전해주는 **Mate(대행인)** 를 연결하는 앱입니다.
 
-이 저장소는 MVP 앱(Expo + React Native + TypeScript)입니다. 지금은 서버 없이 앱 안의 예시 데이터로 전체 흐름이 동작합니다.
+이 저장소는 MVP 앱(Expo + React Native + TypeScript)입니다. 두 가지 모드로 동작합니다.
+
+- **데모 모드** (기본): `.env`가 없으면 서버 없이 앱 안의 예시 데이터로 전체 흐름이 동작합니다.
+- **실서비스 모드**: `.env`에 Supabase 키를 넣으면 이메일 코드 로그인, Supabase DB, Stripe 결제(Checkout)와 Mate 정산(Stripe Connect)으로 동작합니다. 설정 방법은 **[docs/SETUP_KO.md](docs/SETUP_KO.md)** 를 따라 하세요.
 
 ## 실행
 
@@ -38,7 +41,13 @@ src/
   constants/theme.ts      브랜드 컬러 (Primary #1F5EFF, Navy #0B1F44)
   lib/domain.ts           타입, 가격·수수료, 체크리스트, 상태, 예시 데이터
   lib/i18n.ts             화면 문구 (영어 기본, 한국어). 새 문구는 en에 추가하면 ko 누락을 타입 검사가 알려줌
-  lib/store.tsx           앱 상태와 현재 언어 (현재 메모리, 이후 Supabase로 교체)
+  lib/store.tsx           앱 상태와 동작 (데모: 메모리 / 실서비스: Supabase·Stripe)
+  lib/live.ts             Supabase 읽기·쓰기, 서버 함수 호출
+  lib/supabase.ts         Supabase 클라이언트 (.env 없으면 null → 데모 모드)
+supabase/
+  migrations/             DB 스키마, 권한 규칙, 상태 전환 함수 (SQL)
+  functions/              서버 함수 (Deno): create-checkout, release-payment, mate-onboarding, stripe-webhook
+docs/SETUP_KO.md          Supabase·Stripe 계정 만들기와 키 넣기 (한국어 단계별 안내)
 ```
 
 ## 사업 기준값
@@ -58,8 +67,9 @@ src/
 
 | 지금 (데모) | 실서비스 |
 | --- | --- |
-| 메모리 상태, 예시 데이터 | Supabase: Auth, `jobs`/`reports`/`reviews` 테이블, Realtime |
-| Mate 선택 시 결제 버튼만 있음 | Stripe Connect: Mate 선택 시 결제·보관, 리포트 확인 시 Mate에게 지급 |
+| ~~메모리 상태, 예시 데이터~~ | ✅ Supabase: 이메일 코드 로그인, 테이블·권한(RLS), Realtime, 사진 Storage |
+| ~~Mate 선택 시 결제 버튼만 있음~~ | ✅ Stripe Checkout 결제·보관, 리포트 확인 시 Stripe Connect로 Mate에게 80% 지급 |
+| 리포트 확인 48시간 후 자동 확정 (문구만) | Supabase 예약 작업(cron)으로 자동 확정 |
 | 언어 기본값은 영어 고정 | 기기 언어로 초기값, 선택 언어 저장 (expo-localization) |
 | 체크인 버튼 | expo-location으로 위치 확인, 서버에서 매물 반경 검증 |
 | 사진은 기기에만 | Supabase Storage 업로드, 촬영 시각 검증 |

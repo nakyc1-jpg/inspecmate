@@ -1,36 +1,86 @@
-// 앱 상태. MVP 데모에서는 메모리에만 보관합니다.
-// 실서비스에서는 이 훅의 내부를 Supabase(jobs, reports, reviews 테이블 + Realtime)로 바꾸면
-// 화면 코드는 그대로 둘 수 있게 인터페이스를 좁게 유지했습니다.
+// 앱 상태.
+// * Supabase 키가 없으면(데모 모드) 예시 데이터를 메모리에서만 다룹니다.
+// * 키가 있으면(실서비스 모드) 로그인한 사용자 기준으로 Supabase에서 읽고 쓰며,
+//   결제는 Stripe Checkout, Mate 정산은 Stripe Connect를 서버 함수로 처리합니다.
+// 화면은 두 모드 모두 같은 인터페이스(아래 Store)만 씁니다.
+import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 
-import { MATES, seedJobs, type Job } from './domain';
+import { MATES, ME_MATE, nowTime, seedJobs, type Job, type Mate, type Report } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
+import * as live from './live';
+import { LIVE, supabase } from './supabase';
 
 export type Mode = 'requester' | 'mate';
-type NewJob = Omit<Job, 'id' | 'status' | 'applicants' | 'km' | 'mine' | 'requester' | 'paid'>;
+export type NewJob = live.NewJobInput;
+export type ReportInput = Omit<Report, 'submittedAt'>;
 
 interface Store {
+  /** 실서비스 모드(Supabase 연결) 여부 */
+  live: boolean;
+  session: Session | null;
+  /** 로그인 세션 확인이 끝났는지 */
+  authReady: boolean;
+  profile: live.Profile | null;
+  signOut: () => Promise<void>;
+
   jobs: Job[];
+  mates: Record<string, Mate>;
+  /** Mate 모드에서의 내 id (데모는 m1) */
+  meId: string;
+  /** Mate로 등록돼 있는지 (데모는 항상 true) */
+  isMate: boolean;
+  loading: boolean;
+  refresh: () => Promise<unknown>;
+
   mode: Mode;
   setMode: (m: Mode) => void;
   lang: Lang;
   setLang: (l: Lang) => void;
   t: TFn;
   fmtDate: (iso: string) => string;
-  update: (id: string, patch: Partial<Job>) => void;
-  /** 의뢰 등록. 결제는 하지 않고 Mate 모집만 시작합니다. */
-  create: (job: NewJob) => string;
-  /** 의뢰인이 Mate를 선택하고 바로 결제. 금액은 리포트 확인 전까지 보관됩니다. */
-  bookAndPay: (jobId: string, mateId: string) => void;
-  reset: () => void;
   toast: string | null;
   showToast: (msg: string) => void;
+
+  /** 의뢰 등록. 결제는 하지 않고 Mate 모집만 시작합니다. 실패하면 null */
+  create: (job: NewJob) => Promise<string | null>;
+  cancel: (jobId: string) => Promise<boolean>;
+  apply: (jobId: string) => Promise<boolean>;
+  /** 의뢰인이 Mate를 선택하고 바로 결제. 결제가 확인되면 true. 금액은 리포트 확인 전까지 보관됩니다. */
+  bookAndPay: (jobId: string, mateId: string) => Promise<boolean>;
+  checkIn: (jobId: string, note: string) => Promise<boolean>;
+  submitReport: (jobId: string, report: ReportInput) => Promise<boolean>;
+  /** 리포트 확인 → 의뢰 완료, Mate에게 지급 */
+  confirm: (jobId: string) => Promise<boolean>;
+  dispute: (jobId: string) => Promise<boolean>;
+  review: (jobId: string, stars: number, text: string) => Promise<boolean>;
+  /** Mate 등록 + 정산 계좌 연결 (Stripe). 준비가 끝났으면 true */
+  setupPayouts: (checkOnly?: boolean) => Promise<boolean>;
+  reset: () => void;
 }
 
 const Ctx = createContext<Store | null>(null);
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+/** 결제·정산 화면(Stripe)을 열고, 끝나면 앱으로 돌아옵니다. */
+async function openStripe(url: string, returnUrl: string) {
+  if (Platform.OS === 'web') {
+    window.location.assign(url); // 웹은 같은 탭에서 이동했다가 returnUrl로 돌아옴
+    return;
+  }
+  await WebBrowser.openAuthSessionAsync(url, returnUrl);
+}
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [jobs, setJobs] = useState<Job[]>(seedJobs);
+  const [jobs, setJobs] = useState<Job[]>(() => (LIVE ? [] : seedJobs()));
+  const [mates, setMates] = useState<Record<string, Mate>>(() => (LIVE ? {} : MATES));
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(!LIVE);
+  const [profile, setProfile] = useState<live.Profile | null>(null);
+  const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<Mode>('requester');
   const [lang, setLang] = useState<Lang>('en'); // TODO: 기기 언어(expo-localization)로 초기값, 선택값 저장
   const [toast, setToast] = useState<string | null>(null);
@@ -38,6 +88,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const t = useMemo(() => makeT(lang), [lang]);
   const tRef = useRef(t);
   tRef.current = t;
+  const userId = session?.user.id;
+  const meId = LIVE ? userId ?? '' : ME_MATE;
 
   useEffect(() => {
     if (!toast) return;
@@ -46,11 +98,65 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [toast]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const update = useCallback((id: string, patch: Partial<Job>) => {
-    setJobs(js => js.map(j => (j.id === id ? { ...j, ...patch } : j)));
+  /* ---------- 실서비스: 로그인 세션 ---------- */
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthReady(true); });
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
   }, []);
 
-  const create = useCallback<Store['create']>(input => {
+  /** 서버에서 다시 불러오고, 불러온 의뢰 목록을 돌려줍니다. */
+  const refresh = useCallback(async (): Promise<Job[] | null> => {
+    if (!LIVE || !userId) return null;
+    try {
+      const [p, all] = await Promise.all([live.getProfile(userId), live.loadAll(userId)]);
+      setProfile(p);
+      setJobs(all.jobs);
+      setMates(all.mates);
+      return all.jobs;
+    } catch (e) {
+      setToast(tRef.current('error', { msg: (e as Error).message }));
+      return null;
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    if (!LIVE || !userId) { if (LIVE) { setJobs([]); setProfile(null); } return; }
+    setLoading(true);
+    refresh().finally(() => setLoading(false));
+    // 다른 사용자의 지원·결제·리포트가 바로 보이도록 실시간 구독
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const unsub = live.subscribe(() => { clearTimeout(pending); pending = setTimeout(refresh, 400); });
+    return () => { clearTimeout(pending); unsub(); };
+  }, [userId, refresh]);
+
+  const signOut = useCallback(async () => { await supabase?.auth.signOut(); setMode('requester'); }, []);
+
+  /* ---------- 공통 ---------- */
+  const patch = useCallback((id: string, p: Partial<Job>) => {
+    setJobs(js => js.map(j => (j.id === id ? { ...j, ...p } : j)));
+  }, []);
+
+  /** 실서비스 호출을 감싸서 실패 시 토스트, 성공 시 새로고침 */
+  const run = useCallback(async (fn: () => Promise<unknown>) => {
+    try {
+      await fn();
+      await refresh();
+      return true;
+    } catch (e) {
+      setToast(tRef.current('error', { msg: (e as Error).message }));
+      return false;
+    }
+  }, [refresh]);
+
+  /* ---------- 동작 ---------- */
+  const create = useCallback<Store['create']>(async input => {
+    if (LIVE) {
+      let id: string | null = null;
+      const ok = await run(async () => { id = await live.createJob(input); });
+      return ok ? id : null;
+    }
     const id = 'j' + Date.now();
     setJobs(js => [{ ...input, id, mine: true, requester: 'Me', status: 'open', km: 1.4, applicants: [] }, ...js]);
     // 데모: 잠시 후 다른 Mate가 지원하는 상황을 흉내냅니다.
@@ -64,19 +170,103 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setTimeout(() => applied && setToast(tRef.current('toast.applicantArrived', { name: MATES.m3.name })), 0);
     }, 4000));
     return id;
-  }, []);
+  }, [run]);
 
-  const bookAndPay = useCallback((jobId: string, mateId: string) => {
-    // TODO: Stripe PaymentSheet 결제 성공 후에만 배정 (서버에서 PaymentIntent 생성, 지급 보류)
-    setJobs(js => js.map(j => (j.id === jobId && j.status === 'open' ? { ...j, status: 'assigned', mateId, paid: true } : j)));
-  }, []);
+  const cancel = useCallback(async (jobId: string) => {
+    if (LIVE) return run(() => live.rpc('cancel_job', { p_job: jobId }));
+    patch(jobId, { status: 'cancelled' });
+    return true;
+  }, [run, patch]);
 
-  const reset = useCallback(() => { setJobs(seedJobs()); setMode('requester'); }, []);
+  const apply = useCallback(async (jobId: string) => {
+    if (LIVE) return run(() => live.apply(jobId, meId));
+    setJobs(js => js.map(j => (j.id === jobId ? { ...j, applicants: [...j.applicants, meId] } : j)));
+    return true;
+  }, [run, meId]);
+
+  const bookAndPay = useCallback(async (jobId: string, mateId: string) => {
+    if (!LIVE) {
+      setJobs(js => js.map(j => (j.id === jobId && j.status === 'open' ? { ...j, status: 'assigned', mateId, paid: true } : j)));
+      return true;
+    }
+    try {
+      const back = Linking.createURL(`/job/${jobId}`);
+      const { url } = await live.createCheckout(jobId, mateId, back);
+      await openStripe(url, back);
+      // 결제 확인은 Stripe 웹훅이 서버에서 처리합니다. 반영될 때까지 잠시 기다립니다.
+      for (let i = 0; i < 8; i++) {
+        const latest = await refresh();
+        if (latest?.find(j => j.id === jobId)?.paid) return true;
+        await sleep(1500);
+      }
+      return false;
+    } catch (e) {
+      setToast(tRef.current('error', { msg: (e as Error).message }));
+      return false;
+    }
+  }, [refresh]);
+
+  const checkIn = useCallback(async (jobId: string, note: string) => {
+    if (LIVE) return run(() => live.rpc('check_in', { p_job: jobId, p_note: note }));
+    patch(jobId, { status: 'checked_in', checkIn: { time: nowTime(), note } });
+    return true;
+  }, [run, patch]);
+
+  const submitReport = useCallback(async (jobId: string, report: ReportInput) => {
+    if (LIVE) return run(() => live.submitReport(jobId, report));
+    patch(jobId, { status: 'reported', report: { ...report, submittedAt: nowTime() } });
+    return true;
+  }, [run, patch]);
+
+  const confirm = useCallback(async (jobId: string) => {
+    if (LIVE) return run(() => live.releasePayment(jobId));
+    patch(jobId, { status: 'completed' });
+    return true;
+  }, [run, patch]);
+
+  const dispute = useCallback(async (jobId: string) => {
+    if (LIVE) return run(() => live.rpc('dispute_job', { p_job: jobId }));
+    patch(jobId, { status: 'disputed' });
+    return true;
+  }, [run, patch]);
+
+  const review = useCallback(async (jobId: string, stars: number, text: string) => {
+    if (LIVE) return run(() => live.rpc('leave_review', { p_job: jobId, p_stars: stars, p_body: text }));
+    patch(jobId, { review: { stars, text } });
+    return true;
+  }, [run, patch]);
+
+  const setupPayouts = useCallback(async (checkOnly = false) => {
+    if (!LIVE) return true;
+    try {
+      const back = Linking.createURL('/earnings');
+      const res = await live.mateOnboarding(back, checkOnly);
+      if (!res.ready && res.url) {
+        await openStripe(res.url, back);
+        const after = await live.mateOnboarding(back, true);
+        await refresh();
+        return after.ready;
+      }
+      await refresh();
+      return res.ready;
+    } catch (e) {
+      setToast(tRef.current('error', { msg: (e as Error).message }));
+      return false;
+    }
+  }, [refresh]);
+
+  const reset = useCallback(() => {
+    if (LIVE) { refresh(); return; }
+    setJobs(seedJobs()); setMode('requester');
+  }, [refresh]);
 
   const value = useMemo<Store>(() => ({
-    jobs, mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang),
-    update, create, bookAndPay, reset, toast, showToast: setToast,
-  }), [jobs, mode, lang, t, update, create, bookAndPay, reset, toast]);
+    live: LIVE, session, authReady, profile, signOut,
+    jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
+    mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
+    create, cancel, apply, bookAndPay, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset,
+  }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, t, toast,
+    create, cancel, apply, bookAndPay, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

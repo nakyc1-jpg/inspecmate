@@ -1,0 +1,15 @@
+# Supabase CLI 설정 (함수 배포용). project_id는 `supabase link`가 사용합니다.
+project_id = "inspecmate"
+
+[functions.create-checkout]
+verify_jwt = true
+
+[functions.release-payment]
+verify_jwt = true
+
+[functions.mate-onboarding]
+verify_jwt = true
+
+# Stripe가 직접 호출하므로 로그인 토큰 대신 Stripe 서명으로 검증합니다.
+[functions.stripe-webhook]
+verify_jwt = false

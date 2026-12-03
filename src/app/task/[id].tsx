@@ -8,24 +8,23 @@ import { Field, ScorePicker } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, ReportView, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
-import { CHECK_ITEMS, ME_MATE, money, nowTime, payout, tierOf, type Job, type Photo } from '@/lib/domain';
+import { CHECK_ITEMS, money, payout, tierOf, type Job, type Photo } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { useJob, useStore } from '@/lib/store';
 
 export default function MateTask() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { update, showToast, t, fmtDate } = useStore();
+  const { live, meId, isMate, apply, checkIn: doCheckIn, showToast, t, fmtDate } = useStore();
 
   if (!job) return <Screen back={t('back.list')}><T v="muted">{t('task.notFound')}</T></Screen>;
-  const applied = job.applicants.includes(ME_MATE);
-  const mine = job.mateId === ME_MATE;
+  const applied = job.applicants.includes(meId);
+  const mine = job.mateId === meId;
   const tier = tierOf(job.tier);
 
-  function checkIn() {
+  async function checkIn() {
     // TODO: expo-location으로 현재 위치를 받아 매물 좌표와 100m 이내인지 서버에서 검증
-    update(job!.id, { status: 'checked_in', checkIn: { time: nowTime(), note: t('task.checkinSim') } });
-    showToast(t('task.checkedIn'));
+    if (await doCheckIn(job!.id, t('task.checkinSim'))) showToast(t('task.checkedIn'));
   }
 
   return (
@@ -46,7 +45,7 @@ export default function MateTask() {
 
       {job.status === 'open' && (applied
         ? <Callout tone="green">{t('task.applied') + (job.mine ? t('task.appliedDemo') : '')}</Callout>
-        : <Button label={t('task.apply')} onPress={() => { update(job.id, { applicants: [...job.applicants, ME_MATE] }); showToast(t('task.appliedToast')); }} />)}
+        : (!live || !job.mine) && isMate && <Button label={t('task.apply')} onPress={async () => { if (await apply(job.id)) showToast(t('task.appliedToast')); }} />)}
 
       {mine && job.status === 'assigned' && (
         <>
@@ -67,7 +66,8 @@ export default function MateTask() {
 }
 
 function ReportForm({ job }: { job: Job }) {
-  const { update, showToast, t } = useStore();
+  const { live, submitReport, showToast, t } = useStore();
+  const [busy, setBusy] = useState(false);
   const [scores, setScores] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -82,12 +82,13 @@ function ReportForm({ job }: { job: Job }) {
     setPhotos(p => [...p, ...res.assets.map((a, i) => ({ uri: a.uri, label: a.fileName?.replace(/\.[^.]+$/, '').slice(0, 12) || t('form.photo', { n: p.length + i + 1 }) }))]);
   }
 
-  function submit() {
-    update(job.id, {
-      status: 'reported',
-      report: { scores, notes, photos: photos.length ? photos : [{ label: t('form.noPhotos') }], summary: summary || t('form.defaultSummary'), appLink, submittedAt: nowTime() },
+  async function submit() {
+    setBusy(true);
+    const ok = await submitReport(job.id, {
+      scores, notes, photos: photos.length ? photos : [{ label: t('form.noPhotos') }], summary: summary || t('form.defaultSummary'), appLink,
     });
-    showToast(t('form.submitted'));
+    setBusy(false);
+    if (ok) showToast(t('form.submitted'));
   }
 
   return (
@@ -105,12 +106,14 @@ function ReportForm({ job }: { job: Job }) {
       <Pressable onPress={pick} style={{ borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.line, borderRadius: 12, padding: 14, alignItems: 'center' }}>
         <T v="muted">{t('form.addPhotos')}</T>
       </Pressable>
-      <Pressable onPress={() => setPhotos(p => [...p, ...[0, 1, 2, 3, 4, 5].map(n => ({ label: t(`form.sample.${n}` as Key) }))])}>
-        <T v="small" style={{ color: C.primary, fontWeight: '600' }}>{t('form.samplePhotos')}</T>
-      </Pressable>
+      {!live && (
+        <Pressable onPress={() => setPhotos(p => [...p, ...[0, 1, 2, 3, 4, 5].map(n => ({ label: t(`form.sample.${n}` as Key) }))])}>
+          <T v="small" style={{ color: C.primary, fontWeight: '600' }}>{t('form.samplePhotos')}</T>
+        </Pressable>
+      )}
       <Field label={t('form.link')} placeholder={t('form.linkPh')} value={appLink} onChangeText={setAppLink} autoCapitalize="none" />
       <Field label={t('form.summary')} placeholder={t('form.summaryPh')} value={summary} onChangeText={setSummary} multiline />
-      <Button label={done ? t('form.submit') : t('form.incomplete')} disabled={!done} onPress={submit} />
+      <Button label={busy ? t('loading') : done ? t('form.submit') : t('form.incomplete')} disabled={!done || busy} onPress={submit} />
     </Card>
   );
 }

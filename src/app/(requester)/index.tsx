@@ -7,7 +7,7 @@ import { C } from '@/constants/theme';
 import { useStore } from '@/lib/store';
 
 export default function RequesterHome() {
-  const { jobs } = useStore();
+  const { jobs, t } = useStore();
   const mine = jobs.filter(j => j.mine);
   const isPast = (s: string) => s === 'completed' || s === 'cancelled';
   const active = mine.filter(j => !isPast(j.status));
@@ -17,18 +17,18 @@ export default function RequesterHome() {
   return (
     <Screen>
       <View style={styles.hero}>
-        <Text style={styles.heroTitle}>인스펙션, 못 가도 괜찮아요</Text>
-        <Text style={styles.heroBody}>매물 링크와 시간만 올리면 인증된 Mate가 대신 보고 사진·영상 리포트와 신청 링크를 전해드려요.</Text>
-        <Button kind="light" small label="인스펙션 의뢰하기" onPress={() => router.navigate('/new')} />
+        <Text style={styles.heroTitle}>{t('home.heroTitle')}</Text>
+        <Text style={styles.heroBody}>{t('home.heroBody')}</Text>
+        <Button kind="light" small label={t('home.heroCta')} onPress={() => router.navigate('/new')} />
       </View>
 
-      {needs.length > 0 && <Callout tone="amber">{`확인이 필요한 의뢰가 ${needs.length}건 있어요.`}</Callout>}
+      {needs.length > 0 && <Callout tone="amber">{t('home.needs', { n: needs.length })}</Callout>}
 
-      <T v="sec">진행 중 {active.length}</T>
-      {active.length === 0 && <T v="muted" style={{ textAlign: 'center', padding: 20 }}>진행 중인 의뢰가 없어요.</T>}
+      <T v="sec">{t('home.active', { n: active.length })}</T>
+      {active.length === 0 && <T v="muted" style={{ textAlign: 'center', padding: 20 }}>{t('home.empty')}</T>}
       {active.map(j => <JobSummary key={j.id} job={j} onPress={() => router.push(`/job/${j.id}`)} />)}
 
-      {past.length > 0 && <T v="sec">지난 의뢰 {past.length}</T>}
+      {past.length > 0 && <T v="sec">{t('home.past', { n: past.length })}</T>}
       {past.map(j => <JobSummary key={j.id} job={j} onPress={() => router.push(`/job/${j.id}`)} />)}
     </Screen>
   );

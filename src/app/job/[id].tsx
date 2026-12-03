@@ -1,81 +1,111 @@
-// 의뢰인용 의뢰 상세: 지원자 선택, 진행 상태, 리포트 확인·결제 확정, 리뷰
+// 의뢰인용 의뢰 상세: Mate 선택과 결제, 진행 상태, 리포트 확인·결제 확정, 리뷰
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { Text } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
 import { Screen } from '@/components/screen';
-import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, ReportView, Stars, T } from '@/components/ui';
-import { MATES, fmtDate, money, tierOf } from '@/lib/domain';
+import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, ReportView, Row, Stars, T } from '@/components/ui';
+import { C } from '@/constants/theme';
+import { MATES, money, tierOf } from '@/lib/domain';
+import type { Key } from '@/lib/i18n';
 import { useJob, useStore } from '@/lib/store';
 
 export default function RequesterJob() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { update, showToast } = useStore();
+  const { update, bookAndPay, showToast, t, fmtDate } = useStore();
+  const [payFor, setPayFor] = useState<string | null>(null); // 결제 확인 중인 Mate
   const [stars, setStars] = useState(5);
   const [text, setText] = useState('');
 
-  if (!job) return <Screen back="내 의뢰"><T v="muted">의뢰를 찾을 수 없어요.</T></Screen>;
+  if (!job) return <Screen back={t('back.myRequests')}><T v="muted">{t('job.notFound')}</T></Screen>;
   const mate = job.mateId ? MATES[job.mateId] : undefined;
   const tier = tierOf(job.tier);
+  const tierName = t(`tier.${tier.id}` as Key);
+  const where = `${job.address}, ${job.suburb}`;
+
+  // Mate를 고른 직후 결제 확인 화면
+  if (job.status === 'open' && payFor) {
+    const m = MATES[payFor];
+    return (
+      <Screen back={t('back.myRequests')}>
+        <T v="h2">{t('pay.title')}</T>
+        <MateCard m={m} />
+        <Card>
+          <KV rows={[
+            [t('pay.mate'), m.name],
+            [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
+            [t('job.service'), `${tierName} · ${t(`tier.${tier.id}.desc` as Key)}`],
+          ]} />
+          <Row between style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
+            <T v="title">{t('pay.total')}</T>
+            <T v="title">{money(tier.price)} <Text style={{ fontSize: 12, color: C.muted }}>{t('gst')}</Text></T>
+          </Row>
+        </Card>
+        <Callout icon={ICONS.lock}>
+          <T v="small" style={{ fontWeight: '700' }}>{t('pay.escrowTitle')}</T>
+          <T v="small">{t('pay.escrowBody')}</T>
+        </Callout>
+        <Button label={t('pay.button', { amount: money(tier.price) })} onPress={() => { bookAndPay(job.id, m.id); setPayFor(null); showToast(t('pay.done', { name: m.name })); }} />
+        <Button kind="ghost" label={t('pay.cancel')} onPress={() => setPayFor(null)} />
+      </Screen>
+    );
+  }
 
   return (
-    <Screen back="내 의뢰">
+    <Screen back={t('back.myRequests')}>
       <Pill status={job.status} />
-      <T v="h2">{job.address}, {job.suburb}</T>
+      <T v="h2">{where}</T>
       <Progress status={job.status} />
       <Card>
         <KV rows={[
-          ['일시', `${fmtDate(job.date)} ${job.time}`],
-          ['중개인', job.agent],
-          ['임대료', `주 ${money(job.rent)}`],
-          ['서비스', `${tier.name} · ${money(tier.price)} (보관 중)`],
-          ...(job.notes ? [['요청', job.notes] as [string, string]] : []),
+          [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
+          [t('job.agent'), job.agent],
+          [t('job.rent'), t('perWeek', { amount: money(job.rent) })],
+          [t('job.service'), `${tierName} · ${money(tier.price)} (${job.paid ? t('job.held') : t('job.unpaid')})`],
+          ...(job.notes ? [[t('job.notes'), job.notes] as [string, string]] : []),
         ]} />
       </Card>
 
       {job.status === 'open' && (
         <>
-          <T v="sec">지원한 Mate {job.applicants.length}</T>
-          {job.applicants.length === 0 && <Callout>근처 Mate들에게 알림을 보냈어요. 지원이 들어오면 여기에 표시됩니다.</Callout>}
+          <T v="sec">{t('job.applicants', { n: job.applicants.length })}</T>
+          {job.applicants.length === 0 && <Callout>{t('job.noApplicants')}</Callout>}
           {job.applicants.map(mid => (
-            <MateCard key={mid} m={MATES[mid]} action={
-              <Button label="이 Mate로 배정하기" onPress={() => { update(job.id, { status: 'assigned', mateId: mid }); showToast(`${MATES[mid].name} 님으로 배정했어요`); }} />
-            } />
+            <MateCard key={mid} m={MATES[mid]} action={<Button label={t('job.choose')} onPress={() => setPayFor(mid)} />} />
           ))}
-          <Button kind="danger" label="의뢰 취소 (전액 환불)" onPress={() => { update(job.id, { status: 'cancelled' }); showToast('의뢰를 취소했어요. 전액 환불됩니다.'); }} />
+          <Button kind="danger" label={t('job.cancel')} onPress={() => { update(job.id, { status: 'cancelled' }); showToast(t('job.cancelled')); }} />
         </>
       )}
 
-      {mate && job.status !== 'open' && (<><T v="sec">담당 Mate</T><MateCard m={mate} /></>)}
-      {job.status === 'assigned' && <Callout icon={ICONS.pin}>인스펙션 당일 Mate가 현장에서 GPS 체크인하면 바로 알려드릴게요.</Callout>}
+      {mate && job.status !== 'open' && (<><T v="sec">{t('job.yourMate')}</T><MateCard m={mate} /></>)}
+      {job.status === 'assigned' && <Callout icon={ICONS.pin}>{t('job.assignedNote')}</Callout>}
       {job.status === 'checked_in' && job.checkIn && (
-        <Callout tone="green" icon={ICONS.pin}>{`${job.checkIn.time} 현장 도착 · ${job.checkIn.note}. 리포트를 작성하고 있어요.`}</Callout>
+        <Callout tone="green" icon={ICONS.pin}>{t('job.onSite', { time: job.checkIn.time, note: job.checkIn.note })}</Callout>
       )}
       {job.report && <ReportView job={job} />}
 
       {job.status === 'reported' && (
         <>
-          <Callout icon={ICONS.lock}>리포트를 확인하면 보관 중인 금액이 Mate에게 지급돼요. 48시간 동안 확인하지 않으면 자동으로 확정됩니다.</Callout>
-          <Button label="리포트 확인 · 결제 확정" onPress={() => { update(job.id, { status: 'completed' }); showToast('결제를 확정했어요. 리뷰를 남겨주세요.'); }} />
-          <Button kind="danger" label="문제 신고" onPress={() => { update(job.id, { status: 'disputed' }); showToast('문제 신고를 접수했어요.'); }} />
+          <Callout icon={ICONS.lock}>{t('job.confirmNote')}</Callout>
+          <Button label={t('job.confirm')} onPress={() => { update(job.id, { status: 'completed' }); showToast(t('job.confirmed')); }} />
+          <Button kind="danger" label={t('job.dispute')} onPress={() => { update(job.id, { status: 'disputed' }); showToast(t('job.disputed')); }} />
         </>
       )}
-      {job.status === 'disputed' && (
-        <Callout tone="amber">신고를 접수했어요. 운영팀이 GPS 기록, 사진, 채팅을 확인해 48시간 안에 연락드립니다. 그동안 결제는 보류돼요.</Callout>
-      )}
+      {job.status === 'disputed' && <Callout tone="amber">{t('job.disputeNote')}</Callout>}
 
       {job.status === 'completed' && !job.review && mate && (
         <Card>
-          <T v="title">{mate.name} 님은 어땠나요?</T>
+          <T v="title">{t('job.reviewTitle', { name: mate.name })}</T>
           <StarPicker value={stars} onChange={setStars} />
-          <Field label="리뷰" placeholder="다른 의뢰인에게 도움이 될 한마디" value={text} onChangeText={setText} multiline />
-          <Button label="리뷰 남기기" onPress={() => { update(job.id, { review: { stars, text } }); showToast('리뷰를 남겼어요.'); }} />
+          <Field label={t('job.reviewLabel')} placeholder={t('job.reviewPh')} value={text} onChangeText={setText} multiline />
+          <Button label={t('job.reviewSubmit')} onPress={() => { update(job.id, { review: { stars, text } }); showToast(t('job.reviewed')); }} />
         </Card>
       )}
       {job.review && (
         <Card>
-          <T v="sec">내 리뷰</T>
+          <T v="sec">{t('job.myReview')}</T>
           <Stars n={job.review.stars} size={18} />
           {!!job.review.text && <T v="small">{job.review.text}</T>}
         </Card>

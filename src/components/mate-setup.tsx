@@ -1,5 +1,5 @@
 // 실서비스 모드의 Mate 등록·정산 설정 안내 (Stripe Connect). 데모 모드에서는 아무것도 표시하지 않습니다.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { FEE } from '@/lib/domain';
 import { useStore } from '@/lib/store';
@@ -9,6 +9,14 @@ import { Button, Callout, Card, ICONS, T } from './ui';
 export function MateSetup() {
   const { live, isMate, profile, setupPayouts, showToast, t } = useStore();
   const [busy, setBusy] = useState(false);
+  const checked = useRef(false);
+  const pending = live && isMate && !profile?.payouts_enabled;
+  // Stripe 정산 설정에서 돌아왔을 때(웹은 페이지가 새로 열림) 상태를 한 번 확인합니다.
+  useEffect(() => {
+    if (!pending || checked.current) return;
+    checked.current = true;
+    setupPayouts(true);
+  }, [pending, setupPayouts]);
   if (!live) return null;
   const pct = Math.round((1 - FEE) * 100);
 

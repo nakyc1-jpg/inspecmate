@@ -68,8 +68,10 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 /** 결제·정산 화면(Stripe)을 열고, 끝나면 앱으로 돌아옵니다. */
 async function openStripe(url: string, returnUrl: string) {
   if (Platform.OS === 'web') {
-    window.location.assign(url); // 웹은 같은 탭에서 이동했다가 returnUrl로 돌아옴
-    return;
+    // 웹은 같은 탭에서 Stripe로 이동했다가 returnUrl로 돌아옵니다(앱이 새로 열림).
+    // 이동 중에 뒤 코드가 실행되어 엉뚱한 안내가 뜨지 않도록 끝나지 않는 Promise를 돌려줍니다.
+    window.location.assign(url);
+    return new Promise<never>(() => {});
   }
   await WebBrowser.openAuthSessionAsync(url, returnUrl);
 }

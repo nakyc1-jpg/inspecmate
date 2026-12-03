@@ -36,19 +36,17 @@
 
 이 SQL이 만드는 것: 테이블(프로필, 의뢰, 지원, 리포트, 리뷰, 결제), 권한 규칙(본인 데이터만 보기·수정), 가격표(A$49/69/89), 리포트 사진 저장소.
 
-## 3단계. 로그인 이메일 설정 (3분)
+## 3단계. 로그인 방식 확인 (2분)
 
-앱은 비밀번호 없이 **이메일로 받은 6자리 코드**로 로그인합니다. 기본 이메일에는 링크만 있어서 코드가 보이도록 바꿔야 합니다.
+앱은 **이메일 + 비밀번호**로 가입·로그인합니다. 테스트하는 동안은 가입 확인 메일을 끄는 게 편해요.
+(Supabase 기본 메일은 시간당 몇 통만 보낼 수 있고, 메일 내용을 바꾸려면 별도 메일 서비스(SMTP)가 필요해서입니다)
 
-1. **Authentication → Emails → Templates → Magic Link** (메뉴 이름이 조금 다를 수 있어요. "Email Templates"를 찾으세요)
-2. 본문(Message body)을 아래로 바꾸고 저장
-   ```html
-   <h2>Your Inspecmate code</h2>
-   <p>Enter this code in the app: <strong>{{ .Token }}</strong></p>
-   ```
-3. 같은 방식으로 **Confirm signup** 템플릿에도 `{{ .Token }}`을 넣어주세요. (처음 가입하는 사람은 이 메일을 받습니다)
+1. 왼쪽 **Authentication → Sign In / Providers**
+2. **Email** 항목이 켜져 있는지 확인 (기본으로 켜져 있음)
+3. **Confirm email**을 **끄고** 저장
+   - 끄면 가입하자마자 바로 로그인돼요. 테스트용 가짜 이메일(예: `mate1@test.com`)도 쓸 수 있어요.
 
-> 참고: Supabase 기본 메일 발송은 시간당 몇 통으로 제한돼 있어요. 테스트에는 충분하지만, 출시 전에는 **Authentication → Emails → SMTP Settings**에서 Resend 같은 메일 서비스를 연결해야 합니다.
+> 출시 전에는 다시 켜야 합니다: **Authentication → Emails → Set up SMTP**에서 Resend 같은 메일 서비스를 연결하고(도메인 필요), **Confirm email**을 켜세요. 이때 메일 문구도 수정할 수 있어요.
 
 ## 4단계. 앱에 Supabase 키 넣기 (2분)
 
@@ -60,7 +58,7 @@
    EXPO_PUBLIC_SUPABASE_URL=https://abcdefgh.supabase.co
    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxx
    ```
-3. `npx expo start`로 앱을 다시 실행하면 로그인 화면이 나옵니다. 이메일로 코드를 받아 로그인해 보세요.
+3. `npx expo start`로 앱을 다시 실행하면 로그인 화면이 나옵니다. **계정 만들기**로 가입해 보세요.
 
 여기까지 하면 로그인·의뢰 등록·지원이 실제 DB로 동작합니다. 결제는 아래 Stripe 단계가 끝나야 됩니다.
 
@@ -117,7 +115,7 @@ Stripe가 "결제 완료"를 서버에 알려줘야 Mate가 배정됩니다.
 
 ## 8단계. 처음부터 끝까지 테스트 (15분)
 
-이메일 주소 2개가 필요합니다 (하나는 의뢰인, 하나는 Mate). 휴대폰 2대 또는 휴대폰 + 웹(`npx expo start --web`)으로 하면 편합니다.
+계정 2개가 필요합니다 (하나는 의뢰인, 하나는 Mate). 3단계에서 Confirm email을 껐다면 `client@test.com`, `mate@test.com` 같은 가짜 이메일로 만들어도 돼요. 휴대폰 2대 또는 휴대폰 + 웹(`npx expo start --web`)으로 하면 편합니다.
 
 1. **Mate 계정**으로 로그인 → 상단 **Mate** 탭 → **정산 설정하기**
    - Stripe 화면이 열립니다. 테스트 모드에서는 전화번호 인증에 `000 000`, 은행은 테스트용 값(BSB `110000`, 계좌 `000123456`)을 쓰면 됩니다. 화면 안내에 "test" 값 버튼이 있으면 그걸 누르세요.
@@ -149,8 +147,8 @@ Stripe가 "결제 완료"를 서버에 알려줘야 Mate가 배정됩니다.
 
 | 증상 | 확인할 것 |
 | --- | --- |
-| 로그인 메일에 코드가 없음 | 3단계 템플릿에 `{{ .Token }}`을 넣었는지 |
-| 메일이 안 옴 | 스팸함, Supabase 기본 발송 한도(시간당 몇 통) |
+| 가입 후 "확인 메일을 열어라"고 나옴 | 3단계 **Confirm email**을 껐는지. 이미 만든 계정은 Authentication → Users에서 지우고 다시 가입 |
+| "Invalid login credentials" | 이메일·비밀번호 확인. 가입을 먼저 했는지 |
 | 결제 후에도 "Mate booked"로 안 바뀜 | 7단계 웹훅 주소와 `STRIPE_WEBHOOK_SECRET`. Stripe 웹훅 화면에서 실패 기록 확인 |
 | "Missing secret: STRIPE_SECRET_KEY" 오류 | 6단계 4) `secrets set` 다시 실행 |
 | Mate 화면에 일감이 안 보임 | 그 계정에서 "정산 설정하기"를 한 번 눌렀는지 (눌러야 Mate로 등록됨) |

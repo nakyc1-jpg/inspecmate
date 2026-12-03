@@ -1,4 +1,4 @@
-// 이메일 코드 로그인 (실서비스 모드에서만 표시). 처음 로그인하면 계정이 자동으로 만들어집니다.
+// 이메일 + 비밀번호 로그인/가입 (실서비스 모드에서만 표시)
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,30 +14,29 @@ import { Button, T } from './ui';
 export function SignIn() {
   const insets = useSafeAreaInsets();
   const { t, lang, setLang, showToast } = useStore();
+  const [up, setUp] = useState(false); // true: 계정 만들기, false: 로그인
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [sent, setSent] = useState(false);
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const validEmail = /^\S+@\S+\.\S+$/.test(email.trim());
+  const [notice, setNotice] = useState<string | null>(null);
+  const valid = /^\S+@\S+\.\S+$/.test(email.trim()) && password.length >= 8 && (!up || name.trim().length > 0);
 
-  async function send() {
-    setBusy(true); setErr(null);
-    const { error } = await supabase!.auth.signInWithOtp({
-      email: email.trim(),
-      options: { shouldCreateUser: true, data: name.trim() ? { full_name: name.trim() } : undefined },
-    });
+  async function submit() {
+    setBusy(true); setErr(null); setNotice(null);
+    const creds = { email: email.trim(), password };
+    if (up) {
+      const { data, error } = await supabase!.auth.signUp({ ...creds, options: { data: { full_name: name.trim() } } });
+      if (error) setErr(error.message);
+      // 이메일 확인이 켜져 있으면 세션 없이 돌아옴 → 확인 메일 안내
+      else if (!data.session) { setNotice(t('auth.checkEmail', { email: creds.email })); setUp(false); }
+      else showToast(t('auth.signedIn'));
+    } else {
+      const { error } = await supabase!.auth.signInWithPassword(creds);
+      if (error) setErr(error.message); else showToast(t('auth.signedIn'));
+    }
     setBusy(false);
-    if (error) setErr(error.message); else setSent(true);
-  }
-
-  async function verify() {
-    setBusy(true); setErr(null);
-    const { error } = await supabase!.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
-    setBusy(false);
-    if (error) setErr(error.message);
-    else showToast(t('auth.signedIn'));
   }
 
   return (
@@ -54,22 +53,15 @@ export function SignIn() {
           </View>
         </View>
         <View style={{ backgroundColor: C.surface, borderRadius: 16, padding: 20, gap: 14 }}>
-          <T v="h2">{t('auth.title')}</T>
-          {!sent ? (
-            <>
-              <T v="muted">{t('auth.body')}</T>
-              <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" />
-              <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
-              <Button label={t('auth.send')} disabled={!validEmail || busy} onPress={send} />
-            </>
-          ) : (
-            <>
-              <T v="muted">{t('auth.sent', { email: email.trim() })}</T>
-              <Field label={t('auth.code')} value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="one-time-code" maxLength={10} />
-              <Button label={t('auth.verify')} disabled={code.trim().length < 6 || busy} onPress={verify} />
-              <Button kind="ghost" label={t('auth.change')} onPress={() => { setSent(false); setCode(''); }} />
-            </>
-          )}
+          <T v="h2">{t(up ? 'auth.titleUp' : 'auth.title')}</T>
+          <T v="muted">{t(up ? 'auth.bodyUp' : 'auth.body')}</T>
+          {!!notice && <T v="small" style={{ color: C.green }}>{notice}</T>}
+          {up && <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" />}
+          <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
+          <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"
+            autoComplete={up ? 'new-password' : 'current-password'} onSubmitEditing={() => valid && !busy && submit()} />
+          <Button label={t(up ? 'auth.signUp' : 'auth.signIn')} disabled={!valid || busy} onPress={submit} />
+          <Button kind="ghost" label={t(up ? 'auth.toSignIn' : 'auth.toSignUp')} onPress={() => { setUp(!up); setErr(null); }} />
           {busy && <ActivityIndicator color={C.primary} />}
           {!!err && <T v="small" style={{ color: C.red }}>{err}</T>}
         </View>

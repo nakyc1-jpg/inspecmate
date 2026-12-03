@@ -5,7 +5,7 @@
 이 저장소는 MVP 앱(Expo + React Native + TypeScript)입니다. 두 가지 모드로 동작합니다.
 
 - **데모 모드** (기본): `.env`가 없으면 서버 없이 앱 안의 예시 데이터로 전체 흐름이 동작합니다.
-- **실서비스 모드**: `.env`에 Supabase 키를 넣으면 이메일 코드 로그인, Supabase DB, Stripe 결제(Checkout)와 Mate 정산(Stripe Connect)으로 동작합니다. 설정 방법은 **[docs/SETUP_KO.md](docs/SETUP_KO.md)** 를 따라 하세요.
+- **실서비스 모드**: `.env`에 Supabase 키를 넣으면 이메일·비밀번호 로그인, Supabase DB, Stripe 결제(Checkout)와 Mate 정산(Stripe Connect)으로 동작합니다. 설정 방법은 **[docs/SETUP_KO.md](docs/SETUP_KO.md)** 를 따라 하세요.
 
 ## 실행
 
@@ -67,7 +67,7 @@ docs/SETUP_KO.md          Supabase·Stripe 계정 만들기와 키 넣기 (한�
 
 | 지금 (데모) | 실서비스 |
 | --- | --- |
-| ~~메모리 상태, 예시 데이터~~ | ✅ Supabase: 이메일 코드 로그인, 테이블·권한(RLS), Realtime, 사진 Storage |
+| ~~메모리 상태, 예시 데이터~~ | ✅ Supabase: 이메일·비밀번호 로그인, 테이블·권한(RLS), Realtime, 사진 Storage |
 | ~~Mate 선택 시 결제 버튼만 있음~~ | ✅ Stripe Checkout 결제·보관, 리포트 확인 시 Stripe Connect로 Mate에게 80% 지급 |
 | 리포트 확인 48시간 후 자동 확정 (문구만) | Supabase 예약 작업(cron)으로 자동 확정 |
 | 언어 기본값은 영어 고정 | 기기 언어로 초기값, 선택 언어 저장 (expo-localization) |

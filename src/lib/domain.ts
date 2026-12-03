@@ -1,6 +1,5 @@
 // 도메인 모델과 예시 데이터.
-// 가격, 수수료, 출시 도시는 2026-12-03 확정된 값입니다.
-// 대상(임대 인스펙션만)은 아직 확정 전입니다.
+// 가격, 수수료, 출시 도시(Brisbane), 대상(우선 임대만)은 2026-12-03 확정된 값입니다.
 
 export type TierId = 'basic' | 'standard' | 'premium';
 export type Status = 'open' | 'assigned' | 'checked_in' | 'reported' | 'completed' | 'disputed' | 'cancelled';

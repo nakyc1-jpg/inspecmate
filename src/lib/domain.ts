@@ -1,5 +1,5 @@
 // 도메인 모델과 예시 데이터.
-// 가격, 수수료, 출시 도시(브리즈번)는 사용자 확인 전 "가정값"입니다.
+// 가격, 수수료, 출시 도시(Brisbane), 대상(우선 임대만)은 2026-12-03 확정된 값입니다.
 
 export type TierId = 'basic' | 'standard' | 'premium';
 export type Status = 'open' | 'assigned' | 'checked_in' | 'reported' | 'completed' | 'disputed' | 'cancelled';
@@ -39,7 +39,7 @@ export interface Job {
   review?: { stars: number; text: string };
 }
 
-// 가정값: 가격(AUD, GST 포함)과 플랫폼 수수료
+// 확정값: 가격(AUD, GST 포함)과 플랫폼 수수료 20%, 출시 도시 Brisbane
 export const TIERS: Tier[] = [
   { id: 'basic', name: '기본', price: 49, desc: '체크리스트 + 사진 20장 이상' },
   { id: 'standard', name: '표준', price: 69, desc: '기본 + 영상 워크스루', tag: '가장 많이 선택' },

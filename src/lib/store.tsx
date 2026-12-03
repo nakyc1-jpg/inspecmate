@@ -57,8 +57,8 @@ interface Store {
   confirm: (jobId: string) => Promise<boolean>;
   dispute: (jobId: string) => Promise<boolean>;
   review: (jobId: string, stars: number, text: string) => Promise<boolean>;
-  /** Mate 등록 + 정산 계좌 연결 (Stripe). 준비가 끝났으면 true */
-  setupPayouts: (checkOnly?: boolean) => Promise<boolean>;
+  /** Mate 등록 + 정산 계좌 연결 (Stripe). 준비 완료 true, 미완료 false, 오류 null(오류 안내는 이미 표시) */
+  setupPayouts: (checkOnly?: boolean) => Promise<boolean | null>;
   reset: () => void;
 }
 
@@ -68,8 +68,10 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 /** 결제·정산 화면(Stripe)을 열고, 끝나면 앱으로 돌아옵니다. */
 async function openStripe(url: string, returnUrl: string) {
   if (Platform.OS === 'web') {
-    window.location.assign(url); // 웹은 같은 탭에서 이동했다가 returnUrl로 돌아옴
-    return;
+    // 웹은 같은 탭에서 Stripe로 이동했다가 returnUrl로 돌아옵니다(앱이 새로 열림).
+    // 이동 중에 뒤 코드가 실행되어 엉뚱한 안내가 뜨지 않도록 끝나지 않는 Promise를 돌려줍니다.
+    window.location.assign(url);
+    return new Promise<never>(() => {});
   }
   await WebBrowser.openAuthSessionAsync(url, returnUrl);
 }
@@ -251,7 +253,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return res.ready;
     } catch (e) {
       setToast(tRef.current('error', { msg: (e as Error).message }));
-      return false;
+      return null;
     }
   }, [refresh]);
 

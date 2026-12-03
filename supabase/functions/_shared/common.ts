@@ -94,11 +94,11 @@ export async function releaseToMate(paymentId: string) {
   return { ...p, status: 'released', transfer_id: transfer.id };
 }
 
-/** Stripe 계정 상태를 DB에 반영하고, 지급 대기 중인 건이 있으면 지급합니다. */
+/** Stripe 계정 상태를 DB에 반영하고, 지급 대기 중인 건이 있으면 지급합니다. (Accounts v2) */
 export async function syncPayoutAccount(accountId: string) {
-  const account = await stripe.accounts.retrieve(accountId);
-  // 지급(Transfer)을 받으려면 transfers 기능이 활성화돼 있어야 합니다.
-  const enabled = account.capabilities?.transfers === 'active';
+  const account = await stripe.v2.core.accounts.retrieve(accountId, { include: ['configuration.recipient'] });
+  // Mate가 지급(Transfer)을 받으려면 recipient 설정의 stripe_transfers 기능이 active여야 합니다.
+  const enabled = account.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status === 'active';
   const { data: row } = await admin.from('mate_payout_accounts')
     .update({ payouts_enabled: enabled, updated_at: new Date().toISOString() })
     .eq('stripe_account_id', accountId)

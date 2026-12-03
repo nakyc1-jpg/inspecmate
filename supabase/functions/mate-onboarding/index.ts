@@ -1,4 +1,4 @@
-// Mate 등록 + 정산 계좌 연결 (Stripe Connect Express)
+// Mate 등록 + 정산 계좌 연결 (Stripe Connect, Accounts v2 수취인 계정)
 // 요청: { return_url?, check_only? }
 // 응답: { ready: true } 이미 지급 받을 준비 완료
 //       { ready: false, url } 이 URL에서 신분·계좌 정보 입력 (Stripe 호스팅 화면)
@@ -13,14 +13,19 @@ Deno.serve(handler(async req => {
 
   let { data: acct } = await admin.from('mate_payout_accounts').select('*').eq('mate_id', user.id).maybeSingle();
   if (!acct) {
-    const account = await stripe.accounts.create({
-      type: 'express',
-      country: 'AU',
-      email: user.email,
-      business_type: 'individual',
-      capabilities: { transfers: { requested: true } },
+    // Stripe는 새 Connect 플랫폼에 Accounts v2를 요구합니다.
+    // Mate는 플랫폼에서 송금만 받는 '수취인(recipient)' 계정이고, Express 대시보드에서 정산 내역을 봅니다.
+    const { data: prof } = await admin.from('profiles').select('full_name').eq('id', user.id).single();
+    const account = await stripe.v2.core.accounts.create({
+      contact_email: user.email,
+      display_name: prof?.full_name || user.email,
+      identity: { country: 'au', entity_type: 'individual' },
+      dashboard: 'express',
+      defaults: { responsibilities: { fees_collector: 'application', losses_collector: 'application' } },
+      configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
       metadata: { user_id: user.id },
-    }, { idempotencyKey: `connect-${user.id}` });
+      include: ['configuration.recipient'],
+    }, { idempotencyKey: `connect-v2-${user.id}` });
     const { data, error } = await admin.from('mate_payout_accounts')
       .insert({ mate_id: user.id, stripe_account_id: account.id }).select().single();
     if (error) throw error;
@@ -31,11 +36,12 @@ Deno.serve(handler(async req => {
   if (ready || check_only) return json({ ready });
 
   const back = returnUrl(return_url);
-  const link = await stripe.accountLinks.create({
+  const link = await stripe.v2.core.accountLinks.create({
     account: acct.stripe_account_id,
-    type: 'account_onboarding',
-    refresh_url: back,
-    return_url: back,
+    use_case: {
+      type: 'account_onboarding',
+      account_onboarding: { refresh_url: back, return_url: back },
+    },
   });
   return json({ ready: false, url: link.url });
 }));

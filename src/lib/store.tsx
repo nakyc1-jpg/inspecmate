@@ -57,8 +57,8 @@ interface Store {
   confirm: (jobId: string) => Promise<boolean>;
   dispute: (jobId: string) => Promise<boolean>;
   review: (jobId: string, stars: number, text: string) => Promise<boolean>;
-  /** Mate 등록 + 정산 계좌 연결 (Stripe). 준비가 끝났으면 true */
-  setupPayouts: (checkOnly?: boolean) => Promise<boolean>;
+  /** Mate 등록 + 정산 계좌 연결 (Stripe). 준비 완료 true, 미완료 false, 오류 null(오류 안내는 이미 표시) */
+  setupPayouts: (checkOnly?: boolean) => Promise<boolean | null>;
   reset: () => void;
 }
 
@@ -253,7 +253,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return res.ready;
     } catch (e) {
       setToast(tRef.current('error', { msg: (e as Error).message }));
-      return false;
+      return null;
     }
   }, [refresh]);
 

@@ -24,7 +24,7 @@ export function MateSetup() {
     setBusy(true);
     const ready = await setupPayouts();
     setBusy(false);
-    showToast(t(ready ? 'mate.ready' : 'mate.notReady'));
+    if (ready !== null) showToast(t(ready ? 'mate.ready' : 'mate.notReady')); // 오류면 오류 안내를 그대로 둠
   }
 
   if (!isMate) {

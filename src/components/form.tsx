@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { C, R } from '@/constants/theme';
+import { useStore } from '@/lib/store';
 
 export function Field({ label, hint, ...input }: { label?: string; hint?: string } & TextInputProps) {
   return (
@@ -25,10 +26,11 @@ export function Checkbox({ checked, onChange, label }: { checked: boolean; onCha
 
 /** 1~5점 선택 */
 export function ScorePicker({ value, onChange }: { value?: number; onChange: (n: number) => void }) {
+  const { t } = useStore();
   return (
     <View style={{ flexDirection: 'row', gap: 4 }}>
       {[1, 2, 3, 4, 5].map(n => (
-        <Pressable key={n} onPress={() => onChange(n)} style={[styles.score, value === n && { backgroundColor: C.primary, borderColor: C.primary }]} accessibilityLabel={`${n}점`} accessibilityState={{ selected: value === n }}>
+        <Pressable key={n} onPress={() => onChange(n)} style={[styles.score, value === n && { backgroundColor: C.primary, borderColor: C.primary }]} accessibilityLabel={t('score', { n })} accessibilityState={{ selected: value === n }}>
           <Text style={{ fontWeight: '600', fontSize: 13, color: value === n ? '#fff' : C.fg }}>{n}</Text>
         </Pressable>
       ))}
@@ -37,10 +39,11 @@ export function ScorePicker({ value, onChange }: { value?: number; onChange: (n:
 }
 
 export function StarPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const { t } = useStore();
   return (
     <View style={{ flexDirection: 'row', gap: 6 }}>
       {[1, 2, 3, 4, 5].map(n => (
-        <Pressable key={n} onPress={() => onChange(n)} accessibilityLabel={`${n}점`}>
+        <Pressable key={n} onPress={() => onChange(n)} accessibilityLabel={t('score', { n })}>
           <Text style={{ fontSize: 30, color: n <= value ? C.star : C.line }}>★</Text>
         </Pressable>
       ))}

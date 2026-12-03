@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { C, R, S } from '@/constants/theme';
-import { BADGE, CHECK_ITEMS, STATUS, STEP_LABELS, fmtDate, money, payout, tierOf, type Job, type Mate, type Photo, type Status, type Tone } from '@/lib/domain';
+import { CHECK_ITEMS, STATUS, STEP_COUNT, money, payout, tierOf, type Job, type Mate, type Photo, type Status, type Tone } from '@/lib/domain';
+import type { Key } from '@/lib/i18n';
+import { useStore } from '@/lib/store';
 
 /* ---------- 아이콘 ---------- */
 type SymbolName = { ios: string; android: string };
@@ -93,27 +95,30 @@ const toneColors: Record<Tone, { bg: string; fg: string }> = {
   red: { bg: C.redTint, fg: C.red },
 };
 export function Pill({ status, label, tone }: { status?: Status; label?: string; tone?: Tone }) {
+  const { t: tr } = useStore();
   const t = toneColors[tone ?? STATUS[status!].tone];
   return (
     <View style={[styles.pill, { backgroundColor: t.bg }]}>
-      <Text style={{ color: t.fg, fontSize: 12, fontWeight: '600' }}>{label ?? STATUS[status!].label}</Text>
+      <Text style={{ color: t.fg, fontSize: 12, fontWeight: '600' }}>{label ?? tr(`status.${status!}` as Key)}</Text>
     </View>
   );
 }
 
 export function Progress({ status }: { status: Status }) {
+  const { t } = useStore();
   const s = STATUS[status].step;
   if (!s) return null;
+  const labels = Array.from({ length: STEP_COUNT }, (_, i) => t(`step.${i}` as Key));
   const done = status === 'completed';
   return (
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', gap: 4 }}>
-        {STEP_LABELS.map((_, i) => (
+        {labels.map((_, i) => (
           <View key={i} style={{ flex: 1, height: 4, borderRadius: 4, backgroundColor: i < s ? (done ? C.green : C.primary) : C.line }} />
         ))}
       </View>
       <View style={{ flexDirection: 'row', gap: 4 }}>
-        {STEP_LABELS.map((l, i) => (
+        {labels.map((l, i) => (
           <Text key={i} style={{ flex: 1, fontSize: 11, color: i === s - 1 ? C.fg : C.muted, fontWeight: i === s - 1 ? '600' : '400' }}>{l}</Text>
         ))}
       </View>
@@ -147,7 +152,7 @@ export function KV({ rows }: { rows: [string, ReactNode][] }) {
     <View style={{ gap: 6 }}>
       {rows.map(([k, v]) => (
         <View key={k} style={{ flexDirection: 'row', gap: 14 }}>
-          <Text style={{ width: 56, color: C.muted, fontSize: 14 }}>{k}</Text>
+          <Text style={{ width: 72, color: C.muted, fontSize: 14 }}>{k}</Text>
           <View style={{ flex: 1 }}>{typeof v === 'string' ? <T v="body" style={{ fontSize: 14 }}>{v}</T> : v}</View>
         </View>
       ))}
@@ -165,40 +170,43 @@ export function Avatar({ m }: { m: Mate }) {
 }
 
 export function MateCard({ m, action }: { m: Mate; action?: ReactNode }) {
+  const { t, lang } = useStore();
   return (
     <Card>
       <Row>
         <Avatar m={m} />
         <View style={{ flex: 1, gap: 2 }}>
           <T v="title">{m.name}</T>
-          <T v="muted"><Stars n={m.rating} /> {m.rating} · 완료 {m.done}건 · {m.langs}</T>
+          <T v="muted"><Stars n={m.rating} /> {t('mate.stats', { rating: m.rating, done: m.done, langs: m.langs })}</T>
         </View>
       </Row>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {m.badges.map(b => (
-          <View key={b} style={styles.badge}><Text style={{ color: C.green, fontSize: 11, fontWeight: '600' }}>✓ {BADGE[b]}</Text></View>
+          <View key={b} style={styles.badge}><Text style={{ color: C.green, fontSize: 11, fontWeight: '600' }}>✓ {t(`badge.${b}` as Key)}</Text></View>
         ))}
       </View>
-      <T v="muted">{m.bio}</T>
+      <T v="muted">{m.bio[lang]}</T>
       {action}
     </Card>
   );
 }
 
 export function JobSummary({ job, onPress, mateView }: { job: Job; onPress: () => void; mateView?: boolean }) {
+  const { t, fmtDate } = useStore();
   const tier = tierOf(job.tier);
+  const tierName = t(`tier.${tier.id}` as Key);
   return (
     <Card onPress={onPress}>
       <Row between>
         <Pill status={job.status} />
         {mateView
           ? <T v="muted"><Text style={{ color: C.fg, fontWeight: '700' }}>{money(payout(job))}</Text> · {job.km}km</T>
-          : <T v="muted">{tier.name} · {money(tier.price)}</T>}
+          : <T v="muted">{tierName} · {money(tier.price)}</T>}
       </Row>
       <View style={{ gap: 2 }}>
         <T v="title" numberOfLines={1}>{job.address}, {job.suburb}</T>
-        <T v="muted">{fmtDate(job.date)} {job.time} · 주 {money(job.rent)}</T>
-        {mateView && <T v="xs" numberOfLines={1}>{job.mine ? '[데모 · 내 의뢰] ' : ''}{job.requester} · {tier.name}</T>}
+        <T v="muted">{fmtDate(job.date)} {job.time} · {t('perWeek', { amount: money(job.rent) })}</T>
+        {mateView && <T v="xs" numberOfLines={1}>{job.mine ? t('jobs.mine') : ''}{job.requester} · {tierName}</T>}
       </View>
       {!mateView && <Progress status={job.status} />}
     </Card>
@@ -206,12 +214,13 @@ export function JobSummary({ job, onPress, mateView }: { job: Job; onPress: () =
 }
 
 export function PhotoTile({ p, onRemove }: { p: Photo; onRemove?: () => void }) {
+  const { t } = useStore();
   return (
     <View style={styles.ph}>
       {p.uri ? <Image source={{ uri: p.uri }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : <Icon name={ICONS.camera} color={C.primary} size={28} />}
       <View style={styles.phLabel}><Text style={{ color: '#fff', fontSize: 10, fontWeight: '600' }}>{p.label}</Text></View>
       {onRemove && (
-        <Pressable onPress={onRemove} style={styles.phRemove} accessibilityLabel="사진 삭제">
+        <Pressable onPress={onRemove} style={styles.phRemove} accessibilityLabel={t('removePhoto')}>
           <Text style={{ color: '#fff', fontSize: 13 }}>×</Text>
         </Pressable>
       )}
@@ -232,6 +241,7 @@ export function PhotoGrid({ photos, onRemove }: { photos: Photo[]; onRemove?: (i
 }
 
 export function ReportView({ job }: { job: Job }) {
+  const { t } = useStore();
   const r = job.report!;
   const vals = Object.values(r.scores);
   const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -239,37 +249,37 @@ export function ReportView({ job }: { job: Job }) {
     <Card>
       <Row between>
         <View style={{ gap: 2 }}>
-          <T v="sec">인스펙션 리포트</T>
-          <T v="xs">체크인 {job.checkIn?.time} · 제출 {r.submittedAt}</T>
+          <T v="sec">{t('report.title')}</T>
+          <T v="xs">{t('report.times', { checkin: job.checkIn?.time ?? '-', submitted: r.submittedAt })}</T>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <T v="big">{avg.toFixed(1)}</T>
-          <T v="xs">/ 5.0 종합</T>
+          <T v="xs">{t('report.overall')}</T>
         </View>
       </Row>
       <T v="small">{r.summary}</T>
       {!!r.appLink && (
         <Callout tone="green" icon={ICONS.shield}>
-          <T v="small" style={{ fontWeight: '700' }}>신청 링크 수령</T>
+          <T v="small" style={{ fontWeight: '700' }}>{t('report.link')}</T>
           <T v="small">{r.appLink}</T>
         </Callout>
       )}
       <View>
-        {CHECK_ITEMS.map((it, i) => {
-          const v = r.scores[it.id];
+        {CHECK_ITEMS.map((id, i) => {
+          const v = r.scores[id];
           const color = v <= 2 ? C.red : v === 3 ? C.amber : C.primary;
           return (
-            <View key={it.id} style={{ paddingVertical: 10, gap: 4, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
-              <Row between><T v="small" style={{ fontWeight: '600' }}>{it.label}</T><T v="small">{v}/5</T></Row>
+            <View key={id} style={{ paddingVertical: 10, gap: 4, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
+              <Row between><T v="small" style={{ fontWeight: '600' }}>{t(`check.${id}` as Key)}</T><T v="small">{v}/5</T></Row>
               <View style={{ height: 6, borderRadius: 6, backgroundColor: C.bg, overflow: 'hidden' }}>
                 <View style={{ width: `${(v / 5) * 100}%`, height: '100%', backgroundColor: color }} />
               </View>
-              {!!r.notes[it.id] && <T v="muted">{r.notes[it.id]}</T>}
+              {!!r.notes[id] && <T v="muted">{r.notes[id]}</T>}
             </View>
           );
         })}
       </View>
-      <T v="sec">사진 {r.photos.length}장</T>
+      <T v="sec">{t('report.photos', { n: r.photos.length })}</T>
       <PhotoGrid photos={r.photos} />
     </Card>
   );

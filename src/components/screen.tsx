@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, S } from '@/constants/theme';
 import { MATES, ME_MATE } from '@/lib/domain';
+import { LANGS } from '@/lib/i18n';
 import { useStore, type Mode } from '@/lib/store';
 
 import { ICONS, Icon } from './ui';
@@ -12,7 +13,7 @@ import { ICONS, Icon } from './ui';
 /** 모든 화면 공통 틀: 브랜드 헤더 + 의뢰인/Mate 모드 전환 + 스크롤 영역 */
 export function Screen({ children, back }: { children: ReactNode; back?: string }) {
   const insets = useSafeAreaInsets();
-  const { mode, setMode } = useStore();
+  const { mode, setMode, lang, setLang, t } = useStore();
 
   function switchMode(m: Mode) {
     if (m === mode) return;
@@ -28,14 +29,21 @@ export function Screen({ children, back }: { children: ReactNode; back?: string 
             <Logo />
             <Text style={styles.brand}>Inspecmate</Text>
           </View>
-          <Text style={{ color: C.navyMuted, fontSize: 12 }}>
-            {mode === 'requester' ? '의뢰인 · Minji' : `Mate · ${MATES[ME_MATE].name}`}
-          </Text>
+          <View style={styles.lang} accessibilityRole="radiogroup" accessibilityLabel="Language">
+            {LANGS.map(l => (
+              <Pressable key={l.id} onPress={() => setLang(l.id)} style={[styles.langBtn, lang === l.id && styles.langOn]} accessibilityRole="radio" accessibilityState={{ checked: lang === l.id }}>
+                <Text style={[styles.langText, lang === l.id && { color: C.navy }]}>{l.label}</Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
+        <Text style={{ color: C.navyMuted, fontSize: 12, marginTop: -6 }}>
+          {mode === 'requester' ? t('who.requester') : t('who.mate', { name: MATES[ME_MATE].name })}
+        </Text>
         <View style={styles.seg} accessibilityRole="tablist">
           {(['requester', 'mate'] as Mode[]).map(m => (
             <Pressable key={m} onPress={() => switchMode(m)} style={[styles.segBtn, mode === m && styles.segOn]} accessibilityState={{ selected: mode === m }}>
-              <Text style={[styles.segText, mode === m && { color: C.fg }]}>{m === 'requester' ? '의뢰인' : 'Mate'}</Text>
+              <Text style={[styles.segText, mode === m && { color: C.fg }]}>{t(m === 'requester' ? 'mode.requester' : 'mode.mate')}</Text>
             </Pressable>
           ))}
         </View>
@@ -81,5 +89,9 @@ const styles = StyleSheet.create({
   segBtn: { flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: 'center' },
   segOn: { backgroundColor: '#fff' },
   segText: { color: C.navyMuted, fontWeight: '600', fontSize: 14 },
+  lang: { flexDirection: 'row', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: 8, padding: 2, gap: 2 },
+  langBtn: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  langOn: { backgroundColor: '#fff' },
+  langText: { color: C.navyMuted, fontSize: 12, fontWeight: '600' },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 24, backgroundColor: C.navy, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, maxWidth: '90%' },
 });

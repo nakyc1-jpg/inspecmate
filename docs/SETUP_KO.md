@@ -32,7 +32,8 @@
 
 1. 왼쪽 메뉴 **SQL Editor** → **New query**
 2. 저장소의 `supabase/migrations/20261203000000_init.sql` 파일 내용을 **전부 복사해서 붙여넣고 Run**
-3. "Success. No rows returned"가 나오면 끝입니다. 왼쪽 **Table Editor**에 `jobs`, `profiles`, `payments` 등이 보이면 성공.
+3. "Success. No rows returned"가 나오면, **New query**를 하나 더 열어 `supabase/migrations/20261203010000_grants.sql`도 같은 방법으로 Run 합니다. (앱이 표에 접근할 수 있게 하는 권한. 이게 없으면 앱에서 "permission denied" 오류가 나요)
+4. 둘 다 Success가 나오면 끝입니다. 왼쪽 **Table Editor**에 `jobs`, `profiles`, `payments` 등이 보이면 성공.
 
 이 SQL이 만드는 것: 테이블(프로필, 의뢰, 지원, 리포트, 리뷰, 결제), 권한 규칙(본인 데이터만 보기·수정), 가격표(A$49/69/89), 리포트 사진 저장소.
 
@@ -148,6 +149,7 @@ Stripe가 "결제 완료"를 서버에 알려줘야 Mate가 배정됩니다.
 | 증상 | 확인할 것 |
 | --- | --- |
 | 가입 후 "확인 메일을 열어라"고 나옴 | 3단계 **Confirm email**을 껐는지. 이미 만든 계정은 Authentication → Users에서 지우고 다시 가입 |
+| "permission denied for table ..." | 2단계의 두 번째 SQL(`..._grants.sql`)을 Run 했는지 |
 | "Invalid login credentials" | 이메일·비밀번호 확인. 가입을 먼저 했는지 |
 | 결제 후에도 "Mate booked"로 안 바뀜 | 7단계 웹훅 주소와 `STRIPE_WEBHOOK_SECRET`. Stripe 웹훅 화면에서 실패 기록 확인 |
 | "Missing secret: STRIPE_SECRET_KEY" 오류 | 6단계 4) `secrets set` 다시 실행 |

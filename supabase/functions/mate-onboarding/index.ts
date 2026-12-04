@@ -26,10 +26,11 @@ Deno.serve(handler(async req => {
       metadata: { user_id: user.id },
       include: ['configuration.recipient'],
     }, { idempotencyKey: `connect-v2-${user.id}` });
-    const { data, error } = await admin.from('mate_payout_accounts')
-      .insert({ mate_id: user.id, stripe_account_id: account.id }).select().single();
+    // 화면 진입 시 자동 확인과 버튼 클릭이 동시에 와도 부딪히지 않게, 이미 있으면 그대로 둡니다.
+    const { error } = await admin.from('mate_payout_accounts')
+      .upsert({ mate_id: user.id, stripe_account_id: account.id }, { onConflict: 'mate_id', ignoreDuplicates: true });
     if (error) throw error;
-    acct = data;
+    ({ data: acct } = await admin.from('mate_payout_accounts').select('*').eq('mate_id', user.id).single());
   }
 
   const ready = await syncPayoutAccount(acct.stripe_account_id);

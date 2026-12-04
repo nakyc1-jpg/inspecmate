@@ -49,7 +49,11 @@ export function handler(fn: (req: Request) => Promise<Response>) {
     } catch (e) {
       const status = e instanceof HttpError ? e.status : 500;
       console.error(e);
-      return json({ error: e instanceof Error ? e.message : String(e) }, status);
+      // DB(PostgREST) 오류는 Error가 아닌 객체라서 message를 직접 꺼냅니다.
+      const msg = e instanceof Error ? e.message
+        : (e && typeof e === 'object' && 'message' in e) ? String((e as { message: unknown }).message)
+        : String(e);
+      return json({ error: msg }, status);
     }
   };
 }

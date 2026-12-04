@@ -6,9 +6,9 @@ import { Pressable, View } from 'react-native';
 
 import { Field, ScorePicker } from '@/components/form';
 import { Screen } from '@/components/screen';
-import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, ReportView, Row, T } from '@/components/ui';
+import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, ReportView, Row, T, areaLabel } from '@/components/ui';
 import { C } from '@/constants/theme';
-import { CHECK_ITEMS, money, payout, tierOf, type Job, type Photo } from '@/lib/domain';
+import { DEFAULT_ROOMS, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type Job, type Photo, type RoomKind } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { useJob, useStore } from '@/lib/store';
 
@@ -68,52 +68,116 @@ export default function MateTask() {
 function ReportForm({ job }: { job: Job }) {
   const { live, submitReport, showToast, t } = useStore();
   const [busy, setBusy] = useState(false);
+  const [rooms, setRooms] = useState<string[]>(DEFAULT_ROOMS);
   const [scores, setScores] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [summary, setSummary] = useState('');
   const [appLink, setAppLink] = useState('');
-  const done = CHECK_ITEMS.every(id => scores[id]);
+  const items = [...rooms, ...PROPERTY_CHECKS];
+  const left = items.filter(id => !scores[id]).length;
 
-  async function pick() {
-    // TODO: 업로드는 Supabase Storage, 촬영 시각(EXIF) 검증
+  const setScore = (id: string) => (n: number) => setScores(s => ({ ...s, [id]: n }));
+  const setNote = (id: string) => (v: string) => setNotes(s => ({ ...s, [id]: v }));
+
+  function addRoom(kind: RoomKind) {
+    setRooms(r => sortRooms([...r, nextRoomId(r, kind)]));
+  }
+  function removeRoom(id: string) {
+    setRooms(r => r.filter(x => x !== id));
+    setPhotos(p => p.filter(x => x.area !== id));
+  }
+
+  /** area가 없으면 '기타 사진' */
+  async function pick(area?: string) {
+    // TODO: 촬영 시각(EXIF) 검증
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, quality: 0.6, selectionLimit: 12 });
     if (res.canceled) return;
-    setPhotos(p => [...p, ...res.assets.map((a, i) => ({ uri: a.uri, label: a.fileName?.replace(/\.[^.]+$/, '').slice(0, 12) || t('form.photo', { n: p.length + i + 1 }) }))]);
+    setPhotos(p => {
+      const count = p.filter(x => x.area === area).length;
+      const label = (n: number) => (area ? `${areaLabel(area, t)} · ${n}` : t('form.photo', { n }));
+      return [...p, ...res.assets.map((a, i) => ({ uri: a.uri, area, label: label(count + i + 1) }))];
+    });
   }
 
   async function submit() {
     setBusy(true);
+    // 삭제한 공간의 점수·메모는 빼고 보냅니다.
+    const keep = <V,>(o: Record<string, V>) => Object.fromEntries(Object.entries(o).filter(([k, v]) => items.includes(k) && v !== ''));
     const ok = await submitReport(job.id, {
-      scores, notes, photos: photos.length ? photos : [{ label: t('form.noPhotos') }], summary: summary || t('form.defaultSummary'), appLink,
+      scores: keep(scores), notes: keep(notes), photos: photos.length ? photos : [{ label: t('form.noPhotos') }],
+      summary: summary || t('form.defaultSummary'), appLink,
     });
     setBusy(false);
     if (ok) showToast(t('form.submitted'));
   }
 
+  const photoButton = (area?: string) => (
+    <Pressable onPress={() => pick(area)} style={{ borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.line, borderRadius: 10, padding: 10, alignItems: 'center' }}>
+      <T v="small" style={{ color: C.primary, fontWeight: '600' }}>{area ? t('form.roomPhotos') : t('form.addPhotos')}</T>
+    </Pressable>
+  );
+  const removePhoto = (target: Photo) => setPhotos(p => p.filter(x => x !== target));
+
   return (
     <Card>
       <T v="sec">{t('form.title')}</T>
-      {CHECK_ITEMS.map(id => (
+      <Callout icon={ICONS.info}>{t('form.scale')}</Callout>
+
+      <T v="title">{t('form.rooms')}</T>
+      <T v="muted">{t('form.roomsHint')}</T>
+      {rooms.map(id => {
+        const kind = roomKind(id)!;
+        const mine = photos.filter(p => p.area === id);
+        return (
+          <View key={id} style={{ gap: 6, borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 12 }}>
+            <Row between>
+              <View style={{ flex: 1 }}>
+                <T v="small" style={{ fontWeight: '700' }}>{areaLabel(id, t)}</T>
+                <T v="xs">{t(`room.hint.${kind}` as Key)}</T>
+              </View>
+              {!DEFAULT_ROOMS.slice(0, 3).includes(id) && (
+                <Pressable onPress={() => removeRoom(id)} accessibilityLabel={t('form.removeRoom', { room: areaLabel(id, t) })} hitSlop={8}>
+                  <T v="small" style={{ color: C.muted }}>✕</T>
+                </Pressable>
+              )}
+            </Row>
+            <ScorePicker value={scores[id]} onChange={setScore(id)} />
+            <Field placeholder={t('form.notePh')} value={notes[id] ?? ''} onChangeText={setNote(id)} style={{ paddingVertical: 8 }} />
+            {mine.length > 0 && <PhotoGrid photos={mine} onRemove={i => removePhoto(mine[i])} />}
+            {photoButton(id)}
+          </View>
+        );
+      })}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {ROOM_KINDS.filter(k => MULTI_ROOMS.includes(k) || !rooms.includes(k)).map(k => (
+          <Button key={k} small kind="ghost" label={t('form.addRoom', { room: t(`room.${k}` as Key) })} onPress={() => addRoom(k)} />
+        ))}
+      </View>
+
+      <T v="title">{t('form.property')}</T>
+      {PROPERTY_CHECKS.map(id => (
         <View key={id} style={{ gap: 6 }}>
-          <T v="small" style={{ fontWeight: '600' }}>{t(`check.${id}` as Key)}</T>
-          <ScorePicker value={scores[id]} onChange={n => setScores(s => ({ ...s, [id]: n }))} />
-          <Field placeholder={t('form.notePh')} value={notes[id] ?? ''} onChangeText={v => setNotes(s => ({ ...s, [id]: v }))} style={{ paddingVertical: 8 }} />
+          <View>
+            <T v="small" style={{ fontWeight: '700' }}>{t(`check.${id}` as Key)}</T>
+            <T v="xs">{t(`check.hint.${id}` as Key)}</T>
+          </View>
+          <ScorePicker value={scores[id]} onChange={setScore(id)} />
+          <Field placeholder={t('form.notePh')} value={notes[id] ?? ''} onChangeText={setNote(id)} style={{ paddingVertical: 8 }} />
         </View>
       ))}
-      <T v="small" style={{ fontWeight: '600' }}>{t('form.photos')}</T>
-      {photos.length > 0 && <PhotoGrid photos={photos} onRemove={i => setPhotos(p => p.filter((_, k) => k !== i))} />}
-      <Pressable onPress={pick} style={{ borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.line, borderRadius: 12, padding: 14, alignItems: 'center' }}>
-        <T v="muted">{t('form.addPhotos')}</T>
-      </Pressable>
+
+      <T v="small" style={{ fontWeight: '600' }}>{t('form.otherPhotos')}</T>
+      {photos.some(p => !p.area) && <PhotoGrid photos={photos.filter(p => !p.area)} onRemove={i => removePhoto(photos.filter(p => !p.area)[i])} />}
+      {photoButton()}
       {!live && (
-        <Pressable onPress={() => setPhotos(p => [...p, ...[0, 1, 2, 3, 4, 5].map(n => ({ label: t(`form.sample.${n}` as Key) }))])}>
+        <Pressable onPress={() => setPhotos(p => [...p, ...rooms.map(area => ({ area, label: areaLabel(area, t) }))])}>
           <T v="small" style={{ color: C.primary, fontWeight: '600' }}>{t('form.samplePhotos')}</T>
         </Pressable>
       )}
       <Field label={t('form.link')} placeholder={t('form.linkPh')} value={appLink} onChangeText={setAppLink} autoCapitalize="none" />
       <Field label={t('form.summary')} placeholder={t('form.summaryPh')} value={summary} onChangeText={setSummary} multiline />
-      <Button label={busy ? t('loading') : done ? t('form.submit') : t('form.incomplete')} disabled={!done || busy} onPress={submit} />
+      <Button label={busy ? t('loading') : left === 0 ? t('form.submit') : t('form.incomplete', { n: left })} disabled={left > 0 || busy} onPress={submit} />
     </Card>
   );
 }

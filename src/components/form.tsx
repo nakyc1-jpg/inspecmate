@@ -28,12 +28,19 @@ export function Checkbox({ checked, onChange, label }: { checked: boolean; onCha
 export function ScorePicker({ value, onChange }: { value?: number; onChange: (n: number) => void }) {
   const { t } = useStore();
   return (
-    <View style={{ flexDirection: 'row', gap: 4 }}>
-      {[1, 2, 3, 4, 5].map(n => (
-        <Pressable key={n} onPress={() => onChange(n)} style={[styles.score, value === n && { backgroundColor: C.primary, borderColor: C.primary }]} accessibilityLabel={t('score', { n })} accessibilityState={{ selected: value === n }}>
-          <Text style={{ fontWeight: '600', fontSize: 13, color: value === n ? '#fff' : C.fg }}>{n}</Text>
-        </Pressable>
-      ))}
+    <View style={{ gap: 3 }}>
+      <View style={{ flexDirection: 'row', gap: 4 }}>
+        {[1, 2, 3, 4, 5].map(n => (
+          <Pressable key={n} onPress={() => onChange(n)} style={[styles.score, value === n && { backgroundColor: C.primary, borderColor: C.primary }]} accessibilityLabel={t('score', { n })} accessibilityState={{ selected: value === n }}>
+            <Text style={{ fontWeight: '600', fontSize: 13, color: value === n ? '#fff' : C.fg }}>{n}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {/* 1과 5 중 어느 쪽이 좋은지 항상 보이게 */}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 11, color: C.red }}>{t('form.scaleLow')}</Text>
+        <Text style={{ fontSize: 11, color: C.primary }}>{t('form.scaleHigh')}</Text>
+      </View>
     </View>
   );
 }

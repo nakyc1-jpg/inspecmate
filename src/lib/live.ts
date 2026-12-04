@@ -67,7 +67,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
     const report: Report | undefined = rep && {
       scores: rep.scores,
       notes: rep.notes ?? {},
-      photos: (rep.photos ?? []).map((p: { path?: string; label: string }): Photo => ({ label: p.label, uri: p.path ? signed[p.path] : undefined })),
+      photos: (rep.photos ?? []).map((p: { path?: string; label: string; area?: string }): Photo => ({ label: p.label, area: p.area, uri: p.path ? signed[p.path] : undefined })),
       summary: rep.summary,
       appLink: rep.app_link,
       submittedAt: hhmm(rep.submitted_at),
@@ -120,13 +120,14 @@ export const rpc = async (fn: string, args: Record<string, unknown>) => { ok(awa
 
 /** 사진을 Storage에 올리고 리포트 제출 */
 export async function submitReport(jobId: string, r: Omit<Report, 'submittedAt'>) {
-  const photos: { path?: string; label: string }[] = [];
+  // area: 사진이 속한 공간 (예: 'bedroom-2'). DB의 photos jsonb에 그대로 저장됩니다.
+  const photos: { path?: string; label: string; area?: string }[] = [];
   for (const [i, p] of r.photos.entries()) {
-    if (!p.uri) { photos.push({ label: p.label }); continue; }
+    if (!p.uri) { photos.push({ label: p.label, area: p.area }); continue; }
     const blob = await (await fetch(p.uri)).arrayBuffer();
     const path = `${jobId}/${Date.now()}-${i}.jpg`;
     ok(await db().storage.from('report-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
-    photos.push({ path, label: p.label });
+    photos.push({ path, label: p.label, area: p.area });
   }
   await rpc('submit_report', { p_job: jobId, p_scores: r.scores, p_notes: r.notes, p_photos: photos, p_summary: r.summary, p_app_link: r.appLink });
 }

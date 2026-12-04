@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { C, R, S } from '@/constants/theme';
-import { CHECK_ITEMS, STATUS, STEP_COUNT, money, payout, tierOf, type Job, type Mate, type Photo, type Status, type Tone } from '@/lib/domain';
-import type { Key } from '@/lib/i18n';
+import { MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type Status, type Tone } from '@/lib/domain';
+import type { Key, TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 
 /* ---------- 아이콘 ---------- */
@@ -240,11 +240,39 @@ export function PhotoGrid({ photos, onRemove }: { photos: Photo[]; onRemove?: (i
   );
 }
 
+/** 공간·항목 이름. 예: 'bedroom-2' → "Bedroom 2", 'kitchen' → "Kitchen", 'mould' → "Mould & leaks" */
+export function areaLabel(id: string, t: TFn) {
+  const kind = roomKind(id);
+  if (!kind) return t(`check.${id}` as Key);
+  const n = roomNum(id);
+  const numbered = kind === 'bedroom' || kind === 'bathroom' || n > 1;
+  return t(`room.${kind}` as Key) + (MULTI_ROOMS.includes(kind) && numbered && n ? ` ${n}` : '');
+}
+
+function ScoreBar({ label, v, note, first, children }: { label: string; v: number; note?: string; first?: boolean; children?: ReactNode }) {
+  const color = v <= 2 ? C.red : v === 3 ? C.amber : C.primary;
+  return (
+    <View style={{ paddingVertical: 10, gap: 6, borderTopWidth: first ? 0 : 1, borderTopColor: C.line }}>
+      <Row between><T v="small" style={{ fontWeight: '600' }}>{label}</T><T v="small">{v}/5</T></Row>
+      <View style={{ height: 6, borderRadius: 6, backgroundColor: C.bg, overflow: 'hidden' }}>
+        <View style={{ width: `${(v / 5) * 100}%`, height: '100%', backgroundColor: color }} />
+      </View>
+      {!!note && <T v="muted">{note}</T>}
+      {children}
+    </View>
+  );
+}
+
 export function ReportView({ job }: { job: Job }) {
   const { t } = useStore();
   const r = job.report!;
+  const ids = Object.keys(r.scores);
   const vals = Object.values(r.scores);
-  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
+  const rooms = sortRooms(ids.filter(id => roomKind(id)));
+  const checks = ids.filter(id => !roomKind(id));
+  const photosOf = (id: string) => r.photos.filter(p => p.area === id);
+  const other = r.photos.filter(p => !p.area || !rooms.includes(p.area));
   return (
     <Card>
       <Row between>
@@ -257,6 +285,7 @@ export function ReportView({ job }: { job: Job }) {
           <T v="xs">{t('report.overall')}</T>
         </View>
       </Row>
+      <T v="xs">{t('report.scale')}</T>
       <T v="small">{r.summary}</T>
       {!!r.appLink && (
         <Callout tone="green" icon={ICONS.shield}>
@@ -264,23 +293,30 @@ export function ReportView({ job }: { job: Job }) {
           <T v="small">{r.appLink}</T>
         </Callout>
       )}
-      <View>
-        {CHECK_ITEMS.map((id, i) => {
-          const v = r.scores[id];
-          const color = v <= 2 ? C.red : v === 3 ? C.amber : C.primary;
-          return (
-            <View key={id} style={{ paddingVertical: 10, gap: 4, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
-              <Row between><T v="small" style={{ fontWeight: '600' }}>{t(`check.${id}` as Key)}</T><T v="small">{v}/5</T></Row>
-              <View style={{ height: 6, borderRadius: 6, backgroundColor: C.bg, overflow: 'hidden' }}>
-                <View style={{ width: `${(v / 5) * 100}%`, height: '100%', backgroundColor: color }} />
-              </View>
-              {!!r.notes[id] && <T v="muted">{r.notes[id]}</T>}
-            </View>
-          );
-        })}
-      </View>
-      <T v="sec">{t('report.photos', { n: r.photos.length })}</T>
-      <PhotoGrid photos={r.photos} />
+      {rooms.length > 0 && (
+        <View>
+          <T v="sec">{t('report.rooms')}</T>
+          {rooms.map((id, i) => (
+            <ScoreBar key={id} first={i === 0} label={areaLabel(id, t)} v={r.scores[id]} note={r.notes[id]}>
+              {photosOf(id).length > 0 && <PhotoGrid photos={photosOf(id)} />}
+            </ScoreBar>
+          ))}
+        </View>
+      )}
+      {checks.length > 0 && (
+        <View>
+          <T v="sec">{t('report.property')}</T>
+          {checks.filter(isPropertyCheck).concat(checks.filter(id => !isPropertyCheck(id))).map((id, i) => (
+            <ScoreBar key={id} first={i === 0} label={areaLabel(id, t)} v={r.scores[id]} note={r.notes[id]} />
+          ))}
+        </View>
+      )}
+      {other.length > 0 && (
+        <>
+          <T v="sec">{rooms.some(id => photosOf(id).length) ? t('report.otherPhotos') : t('report.photos', { n: other.length })}</T>
+          <PhotoGrid photos={other} />
+        </>
+      )}
     </Card>
   );
 }

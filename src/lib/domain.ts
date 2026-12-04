@@ -5,12 +5,13 @@ export type TierId = 'basic' | 'standard' | 'premium';
 export type Status = 'open' | 'assigned' | 'checked_in' | 'reported' | 'completed' | 'disputed' | 'cancelled';
 export type Tone = 'amber' | 'blue' | 'green' | 'grey' | 'red';
 export type BadgeId = 'id' | 'police' | 'abn';
-export type CheckId = (typeof CHECK_ITEMS)[number];
 
 export interface Tier { id: TierId; price: number; popular?: boolean }
 export interface Mate { id: string; name: string; rating: number; done: number; langs: string; badges: BadgeId[]; color: string; bio: { en: string; ko: string } }
-export interface Photo { uri?: string; label: string }
+/** area: 사진이 속한 공간 id (예: 'bedroom-2'). 없으면 '기타 사진' */
+export interface Photo { uri?: string; label: string; area?: string }
 export interface Report {
+  /** 공간·항목 id → 1~5점 (5가 가장 좋음). 공간 id는 'kitchen', 'bedroom-2'처럼 종류-번호 */
   scores: Record<string, number>;
   notes: Record<string, string>;
   photos: Photo[];
@@ -55,7 +56,36 @@ export const LAUNCH_CITY = 'Brisbane';
 export const tierOf = (id: TierId) => TIERS.find(t => t.id === id)!;
 export const payout = (job: Job) => +(tierOf(job.tier).price * (1 - FEE)).toFixed(2);
 
-export const CHECK_ITEMS = ['exterior', 'kitchen', 'bath', 'mould', 'light', 'noise', 'parking', 'area'] as const;
+/*
+ * 리포트 구조 (DB 변경 없이 scores/notes의 키로 표현)
+ * - 공간(ROOM_KINDS): 방마다 점수·메모·사진. 침실·욕실·거실은 여러 개 추가 가능 ('bedroom-1', 'bedroom-2' ...)
+ * - 집 전체 항목(PROPERTY_CHECKS): 곰팡이·채광·소음·주차·주변 환경
+ * 점수는 1 = 문제 많음, 3 = 보통, 5 = 아주 좋음/문제 없음
+ */
+export const ROOM_KINDS = ['exterior', 'living', 'kitchen', 'bedroom', 'bathroom', 'laundry', 'outdoor'] as const;
+export type RoomKind = (typeof ROOM_KINDS)[number];
+/** 여러 개 추가할 수 있는 공간 (번호가 붙음) */
+export const MULTI_ROOMS: RoomKind[] = ['bedroom', 'bathroom', 'living'];
+export const DEFAULT_ROOMS = ['exterior', 'living', 'kitchen', 'bedroom-1', 'bathroom-1'];
+export const PROPERTY_CHECKS = ['mould', 'light', 'noise', 'parking', 'area'] as const;
+/** 예전 리포트의 항목 id (화면 표시용) */
+const LEGACY_ROOMS: Record<string, RoomKind> = { bath: 'bathroom' };
+
+export const roomKind = (id: string): RoomKind | undefined => {
+  const k = id.split('-')[0];
+  return (ROOM_KINDS as readonly string[]).includes(k) ? (k as RoomKind) : LEGACY_ROOMS[id];
+};
+export const roomNum = (id: string) => Number(id.split('-')[1]) || 0;
+export const isPropertyCheck = (id: string) => (PROPERTY_CHECKS as readonly string[]).includes(id);
+/** 공간을 종류 순서(외관 → 거실 → 주방 → 침실 → 욕실 ...)와 번호 순으로 정렬 */
+export const sortRooms = (ids: string[]) =>
+  [...ids].sort((a, b) => ROOM_KINDS.indexOf(roomKind(a)!) - ROOM_KINDS.indexOf(roomKind(b)!) || roomNum(a) - roomNum(b));
+/** 새로 추가할 공간 id. 예: 침실이 2개면 'bedroom-3' */
+export const nextRoomId = (rooms: string[], kind: RoomKind) => {
+  if (!MULTI_ROOMS.includes(kind)) return kind;
+  const nums = rooms.filter(r => roomKind(r) === kind).map(r => roomNum(r) || 1);
+  return `${kind}-${(nums.length ? Math.max(...nums) : 0) + 1}`;
+};
 
 export const MATES: Record<string, Mate> = {
   m1: { id: 'm1', name: 'Jiwoo Park', rating: 4.9, done: 42, langs: 'Korean · English', badges: ['id', 'police', 'abn'], color: '#1F5EFF',
@@ -87,20 +117,24 @@ export const money = (n: number) => `A$${Number.isInteger(n) ? n : n.toFixed(2)}
 
 /* 예시 데이터 (영어 사용자 대상 서비스라 예시도 영어) */
 export function seedJobs(): Job[] {
-  const photos = (labels: string[]): Photo[] => labels.map(label => ({ label }));
   return [
     { id: 'j1', mine: true, requester: 'Me', address: '12/48 Grey St', suburb: 'South Brisbane', rent: 720, date: addDays(-1), time: '11:15', agent: 'Ray White South Brisbane · Emma', tier: 'standard', notes: 'Please check the washing machine connection and which way the balcony faces.', status: 'reported', km: 1.2, applicants: ['m2', 'm3'], mateId: 'm2', paid: true,
       checkIn: { time: '11:09', note: 'within 30 m of the property' },
       report: {
-        scores: { exterior: 4, kitchen: 5, bath: 4, mould: 3, light: 5, noise: 3, parking: 4, area: 5 },
+        scores: { exterior: 4, living: 5, kitchen: 5, 'bedroom-1': 4, 'bedroom-2': 4, 'bathroom-1': 4, laundry: 4, outdoor: 5, mould: 3, light: 5, noise: 3, parking: 4, area: 5 },
         notes: {
-          bath: 'Good water pressure. Exhaust fan is a little noisy.',
-          mould: 'One small mark in the bathroom ceiling corner (photo 6). Agent says it will be treated before move-in.',
+          'bedroom-2': 'Smaller room, fits a queen bed. Built-in wardrobe.',
+          'bathroom-1': 'Good water pressure. Exhaust fan is a little noisy.',
+          mould: 'One small mark in the bathroom ceiling corner (see Bathroom photos). Agent says it will be treated before move-in.',
           noise: 'Easy to talk with the Grey St windows closed. Buses are audible with them open.',
           light: 'Living room faces north. Bright without lights at 1 pm.',
           parking: 'One basement car space plus a storage cage.',
         },
-        photos: photos(['Living', 'Kitchen', 'Bedroom 1', 'Bedroom 2', 'Bathroom', 'Bath ceiling', 'Balcony', 'Laundry', 'Car park']),
+        photos: [
+          { label: 'Living', area: 'living' }, { label: 'Kitchen', area: 'kitchen' }, { label: 'Bedroom 1', area: 'bedroom-1' },
+          { label: 'Bedroom 2', area: 'bedroom-2' }, { label: 'Bathroom', area: 'bathroom-1' }, { label: 'Bath ceiling', area: 'bathroom-1' },
+          { label: 'Balcony', area: 'outdoor' }, { label: 'Laundry', area: 'laundry' }, { label: 'Car park' },
+        ],
         summary: 'Well kept overall. Worth confirming the bathroom ceiling mark is fixed before move-in. I got the application link from Emma and attached it below.',
         appLink: 'apply.example.com/12-48-grey-st',
         submittedAt: '11:52',
@@ -108,7 +142,7 @@ export function seedJobs(): Job[] {
     { id: 'j2', mine: true, requester: 'Me', address: '5 Sylvan Rd', suburb: 'Toowong', rent: 560, date: addDays(2), time: '16:30', agent: 'Place Toowong · Marcus', tier: 'basic', notes: 'How far is the nearest bus stop to UQ?', status: 'open', km: 2.4, applicants: ['m3', 'm2'] },
     { id: 'j3', mine: true, requester: 'Me', address: '3/17 Merthyr Rd', suburb: 'New Farm', rent: 650, date: addDays(-9), time: '10:00', agent: 'McGrath New Farm · Lily', tier: 'basic', notes: '', status: 'completed', km: 3.1, applicants: ['m1'], mateId: 'm1', paid: true,
       checkIn: { time: '09:55', note: 'within 20 m of the property' },
-      report: { scores: { exterior: 4, kitchen: 3, bath: 4, mould: 5, light: 4, noise: 4, parking: 2, area: 5 }, notes: { parking: 'No off-street parking, street parking only.' }, photos: photos(['Living', 'Kitchen', 'Bathroom']), summary: 'Quiet street. Parking is the biggest downside.', appLink: 'apply.example.com/3-17-merthyr', submittedAt: '10:31' },
+      report: { scores: { exterior: 4, living: 4, kitchen: 3, 'bedroom-1': 4, 'bathroom-1': 4, mould: 5, light: 4, noise: 4, parking: 2, area: 5 }, notes: { parking: 'No off-street parking, street parking only.' }, photos: [{ label: 'Living', area: 'living' }, { label: 'Kitchen', area: 'kitchen' }, { label: 'Bathroom', area: 'bathroom-1' }], summary: 'Quiet street. Parking is the biggest downside.', appLink: 'apply.example.com/3-17-merthyr', submittedAt: '10:31' },
       review: { stars: 5, text: 'The video was so thorough it felt like I was there.' } },
     { id: 'j4', requester: 'Hannah · moving from Seoul', address: '807/31 Musk Ave', suburb: 'Kelvin Grove', rent: 610, date: addDays(1), time: '10:00', agent: 'LJ Hooker Kelvin Grove', tier: 'premium', notes: "I'd like to join on a live video call.", status: 'open', km: 2.1, applicants: [] },
     { id: 'j5', requester: 'Lucas · Sydney', address: '22 Ross St', suburb: 'Paddington', rent: 780, date: addDays(3), time: '12:45', agent: 'Belle Property Paddington', tier: 'standard', notes: 'How steep is the hill, and how many steps to the door?', status: 'open', km: 3.4, applicants: ['m2'] },

@@ -2,7 +2,7 @@
 // 화면은 이 파일을 직접 쓰지 않고 store.tsx를 통해서만 씁니다.
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { BadgeId, Job, Mate, Photo, Report, Status, TierId } from './domain';
+import type { BadgeId, Credit, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
 import { callFunction, supabase } from './supabase';
 
 export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; payouts_enabled: boolean }
@@ -152,6 +152,26 @@ export async function submitReport(jobId: string, r: Omit<Report, 'submittedAt'>
 
 export const createCheckout = (jobId: string, mateId: string, returnUrl: string) =>
   callFunction<{ url: string }>('create-checkout', { job_id: jobId, mate_id: mateId, return_url: returnUrl });
+
+/* ---------- 할인: 3회 묶음권 · 신규 쿠폰 ---------- */
+/** 할인 SQL을 아직 실행하지 않았으면 할인 없음으로 답합니다. */
+export async function loadPromos(): Promise<Promos> {
+  const [w, c] = await Promise.all([
+    db().rpc('welcome_eligible'),
+    db().from('credits').select('id, tier, expires_at').eq('status', 'available')
+      .gt('expires_at', new Date().toISOString()).order('expires_at'),
+  ]);
+  return {
+    welcome: !w.error && w.data === true,
+    credits: c.error ? [] : (c.data as { id: string; tier: string; expires_at: string }[])
+      .map((r): Credit => ({ id: r.id, tier: r.tier as TierId, expiresAt: r.expires_at })),
+  };
+}
+
+export const buyBundle = (tier: TierId, returnUrl: string) =>
+  callFunction<{ url: string }>('buy-bundle', { tier, return_url: returnUrl });
+
+export const bookWithCredit = (jobId: string, mateId: string) => rpc('book_with_credit', { p_job: jobId, p_mate: mateId });
 
 export const releasePayment = (jobId: string) =>
   callFunction<{ status: 'released' | 'release_pending' }>('release-payment', { job_id: jobId });

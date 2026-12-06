@@ -15,7 +15,18 @@ async function verify(body: string, sig: string): Promise<Stripe.Event> {
   throw last ?? new Error('No webhook secret configured');
 }
 
+/** 3회 묶음권 결제 확인 → 쿠폰 3장 발급 (두 번 와도 한 번만) */
+async function onBundlePaid(session: Stripe.Checkout.Session) {
+  const bundleId = session.metadata?.bundle_id;
+  if (!bundleId || session.payment_status !== 'paid') return;
+  const pi = await stripe.paymentIntents.retrieve(session.payment_intent as string);
+  const chargeId = typeof pi.latest_charge === 'string' ? pi.latest_charge : pi.latest_charge?.id;
+  const { error } = await admin.rpc('fulfil_bundle', { p_bundle: bundleId, p_payment_intent: pi.id, p_charge: chargeId ?? null });
+  if (error) throw error;
+}
+
 async function onCheckoutPaid(session: Stripe.Checkout.Session) {
+  if (session.metadata?.kind === 'bundle') return onBundlePaid(session);
   const jobId = session.metadata?.job_id;
   const mateId = session.metadata?.mate_id;
   if (!jobId || !mateId || session.payment_status !== 'paid') return;
@@ -59,6 +70,8 @@ Deno.serve(async req => {
         await onCheckoutPaid(event.data.object as Stripe.Checkout.Session);
         break;
       case 'checkout.session.expired':
+        await admin.from('bundles').update({ status: 'expired' })
+          .eq('checkout_session_id', (event.data.object as Stripe.Checkout.Session).id).eq('status', 'pending');
         await admin.from('payments').update({ status: 'expired', updated_at: new Date().toISOString() })
           .eq('checkout_session_id', (event.data.object as Stripe.Checkout.Session).id).eq('status', 'pending');
         break;

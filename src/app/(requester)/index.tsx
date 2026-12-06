@@ -2,12 +2,12 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
-import { Button, Callout, JobSummary, T } from '@/components/ui';
+import { Button, Callout, Card, ICONS, Icon, JobSummary, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { useStore } from '@/lib/store';
 
 export default function RequesterHome() {
-  const { jobs, t } = useStore();
+  const { jobs, t, promos } = useStore();
   const mine = jobs.filter(j => j.mine);
   const isPast = (s: string) => s === 'completed' || s === 'cancelled';
   const active = mine.filter(j => !isPast(j.status));
@@ -23,6 +23,14 @@ export default function RequesterHome() {
       </View>
 
       {needs.length > 0 && <Callout tone="amber">{t('home.needs', { n: needs.length })}</Callout>}
+      {promos.welcome && <Callout tone="green">{t('home.welcome')}</Callout>}
+      <Card onPress={() => router.push('/bundles')}>
+        <Row>
+          <Icon name={ICONS.wallet} color={C.primary} />
+          <T v="title" style={{ flex: 1 }}>{promos.credits.length ? t('home.credits', { n: promos.credits.length }) : t('home.bundle')}</T>
+        </Row>
+        <T v="muted">{t('home.bundleBody')}</T>
+      </Card>
 
       <T v="sec">{t('home.active', { n: active.length })}</T>
       {active.length === 0 && <T v="muted" style={{ textAlign: 'center', padding: 20 }}>{t('home.empty')}</T>}

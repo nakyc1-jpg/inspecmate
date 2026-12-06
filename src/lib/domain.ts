@@ -61,6 +61,26 @@ export const FEE = 0.2;
 export const LAUNCH_CITY = 'Brisbane';
 
 export const tierOf = (id: TierId) => TIERS.find(t => t.id === id)!;
+
+/*
+ * 할인 (2026-12-06 YC 결정). 할인은 플랫폼 수수료에서 부담하고 Mate는 언제나 원래 가격의 80%를 받습니다.
+ * - 3회 묶음권: 같은 등급 3회를 10% 할인해 미리 결제. 쿠폰은 산 날로부터 1년 동안, 같은 등급 의뢰에만 사용.
+ * - 신규 가입 쿠폰: 첫 예약을 카드로 결제할 때 자동 10% 할인 (1인 1회, 묶음권과 중복 안 됨).
+ * 실제 금액은 서버(DB 가격표 + 할인율)가 계산하고, 여기 값은 화면 표시용입니다.
+ */
+export const BUNDLE_SIZE = 3;
+export const BUNDLE_DISCOUNT = 0.1;
+export const WELCOME_DISCOUNT = 0.1;
+const cents = (n: number) => Math.round(n * 100) / 100;
+/** 묶음권 총액 (예: Standard 3회 207 → 186.30) */
+export const bundlePrice = (id: TierId) => cents(tierOf(id).price * BUNDLE_SIZE * (1 - BUNDLE_DISCOUNT));
+/** 신규 쿠폰 적용 금액 */
+export const welcomePrice = (id: TierId) => cents(tierOf(id).price * (1 - WELCOME_DISCOUNT));
+
+/** 묶음권 쿠폰 1장 */
+export interface Credit { id: string; tier: TierId; expiresAt: string }
+/** 내 할인 현황: 신규 쿠폰 대상 여부 + 사용 가능한 묶음권 쿠폰 (유효기간 빠른 순) */
+export interface Promos { welcome: boolean; credits: Credit[] }
 export const payout = (job: Job) => +(tierOf(job.tier).price * (1 - FEE)).toFixed(2);
 
 /*

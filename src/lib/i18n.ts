@@ -203,6 +203,37 @@ const en = {
   'pay.cancel': 'Choose a different Mate',
   'pay.done': 'Paid. {name} is booked for your inspection.',
 
+  // 할인: 신규 쿠폰 · 3회 묶음권
+  'pay.price': 'Price',
+  'pay.welcome': 'Welcome 10% off',
+  'pay.creditLine': '3-pack credit',
+  'pay.method': 'How would you like to pay?',
+  'pay.useCredit': 'Use a 3-pack credit',
+  'pay.useCreditSub': '{n} left · valid until {date}',
+  'pay.useCard': 'Pay by card',
+  'pay.useCardSub': '{amount} now',
+  'pay.creditButton': 'Book with credit',
+  'pay.creditDone': 'Booked with a 3-pack credit. {name} is on the way.',
+  'pay.creditNote': 'Your credit is held like a payment: your Mate is paid only after you check the report. If your Mate doesn’t show or the inspection is cancelled, you get the credit back.',
+  'pay.bundleTip': 'Viewing more homes? Save 10% with a 3-pack',
+  'home.welcome': 'Welcome! You get 10% off your first booking. It is applied automatically when you pay.',
+  'home.bundle': '3-pack: save 10%',
+  'home.bundleBody': 'Pay for 3 inspections up front and save 10%. Use them any time within a year.',
+  'home.credits': 'You have {n} inspection credit(s)',
+  'bundle.title': '3-pack: save 10%',
+  'bundle.body': 'Viewing several homes? Buy 3 inspections of the same service up front at 10% off. When you pick a Mate, choose “Use a 3-pack credit” instead of paying.',
+  'bundle.rules': 'Credits are valid for 1 year from purchase and work for the same service level. Unused credits can be refunded (see Refund Policy).',
+  'bundle.each': '{amount} per inspection',
+  'bundle.was': 'Usually {amount}',
+  'bundle.buy': 'Buy 3-pack · {amount}',
+  'bundle.buyDemo': 'Buy 3-pack · {amount} (demo)',
+  'bundle.bought': 'Done! 3 credits added.',
+  'bundle.notYet': "We haven't received the payment yet. If you paid, your credits will show here in a moment.",
+  'bundle.mine': 'My credits',
+  'bundle.none': 'No credits yet.',
+  'bundle.row': '{tier} · {n} left',
+  'bundle.until': 'Valid until {date}',
+
   // 리포트
   'report.title': 'Inspection report',
   'report.times': 'Check-in {checkin} · Submitted {submitted}',
@@ -488,6 +519,37 @@ const ko: Record<Key, string> = {
   'pay.cancel': '다른 Mate 선택하기',
   'pay.done': '결제 완료. {name} 님으로 배정했어요.',
 
+  // 할인: 신규 쿠폰 · 3회 묶음권
+  'pay.price': '가격',
+  'pay.welcome': '신규 가입 10% 할인',
+  'pay.creditLine': '3회 묶음권 쿠폰',
+  'pay.method': '결제 방법',
+  'pay.useCredit': '묶음권 쿠폰 사용하기',
+  'pay.useCreditSub': '{n}장 남음 · {date}까지',
+  'pay.useCard': '카드로 결제',
+  'pay.useCardSub': '지금 {amount} 결제',
+  'pay.creditButton': '쿠폰으로 예약하기',
+  'pay.creditDone': '쿠폰으로 예약했어요. {name} 님으로 배정했어요.',
+  'pay.creditNote': '쿠폰도 결제처럼 보관돼요. 리포트를 확인한 뒤에 Mate에게 지급되고, Mate가 오지 않거나 인스펙션이 취소되면 쿠폰을 돌려드려요.',
+  'pay.bundleTip': '여러 집을 보시나요? 3회 묶음권으로 10% 할인',
+  'home.welcome': '환영해요! 첫 예약은 10% 할인돼요. 결제할 때 자동으로 적용됩니다.',
+  'home.bundle': '3회 묶음권 10% 할인',
+  'home.bundleBody': '3회를 미리 결제하면 10% 할인. 1년 안에 언제든 쓸 수 있어요.',
+  'home.credits': '사용 가능한 쿠폰 {n}장',
+  'bundle.title': '3회 묶음권 10% 할인',
+  'bundle.body': '여러 집을 보신다면 같은 서비스 3회를 10% 할인된 값으로 미리 구매하세요. Mate를 고른 뒤 결제 화면에서 “묶음권 쿠폰 사용하기”를 선택하면 돼요.',
+  'bundle.rules': '쿠폰은 구매일로부터 1년 동안, 같은 서비스 등급에 쓸 수 있어요. 안 쓴 쿠폰은 환불받을 수 있어요(환불 정책 참고).',
+  'bundle.each': '1회 {amount}',
+  'bundle.was': '정가 {amount}',
+  'bundle.buy': '3회 묶음권 구매 · {amount}',
+  'bundle.buyDemo': '3회 묶음권 구매 · {amount} (데모)',
+  'bundle.bought': '완료! 쿠폰 3장이 추가됐어요.',
+  'bundle.notYet': '아직 결제가 확인되지 않았어요. 결제하셨다면 잠시 후 쿠폰이 여기에 보여요.',
+  'bundle.mine': '내 쿠폰',
+  'bundle.none': '아직 쿠폰이 없어요.',
+  'bundle.row': '{tier} · {n}장 남음',
+  'bundle.until': '{date}까지 사용 가능',
+
   'report.title': '인스펙션 리포트',
   'report.times': '체크인 {checkin} · 제출 {submitted}',
   'report.overall': '/ 5.0 종합',
@@ -603,6 +665,12 @@ const WD: Record<Lang, string[]> = {
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/** 연도까지 표시 (쿠폰 유효기간 등). ISO 날짜·시각 모두 받음 */
+export function formatFullDate(s: string, lang: Lang) {
+  const d = new Date(s.length <= 10 ? s + 'T00:00' : s);
+  return lang === 'ko' ? `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일` : `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+}
 
 export function formatDate(s: string, lang: Lang) {
   const d = new Date(s + 'T00:00');

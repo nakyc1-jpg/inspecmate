@@ -1,23 +1,24 @@
 // 의뢰인용 의뢰 상세: Mate 선택과 결제, 진행 상태, 리포트 확인·결제 확정, 리뷰
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, ReportView, Row, Stars, T, checkinText } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
-import { money, tierOf } from '@/lib/domain';
-import type { Key } from '@/lib/i18n';
+import { money, tierOf, welcomePrice } from '@/lib/domain';
+import { formatFullDate, type Key } from '@/lib/i18n';
 import { useJob, useStore } from '@/lib/store';
 
 export default function RequesterJob() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { live, mates, hasUnread, bookAndPay, cancel, confirm, dispute, review, showToast, t, fmtDate } = useStore();
+  const { live, mates, hasUnread, bookAndPay, bookWithCredit, promos, cancel, confirm, dispute, review, showToast, t, fmtDate, lang } = useStore();
   const [busy, setBusy] = useState(false);
   const [payFor, setPayFor] = useState<string | null>(null); // 결제 확인 중인 Mate
+  const [payByCard, setPayByCard] = useState(false); // 묶음권 쿠폰이 있어도 카드로 결제
   const [stars, setStars] = useState(5);
   const [text, setText] = useState('');
 
@@ -31,6 +32,19 @@ export default function RequesterJob() {
   if (job.status === 'open' && payFor) {
     const m = mates[payFor];
     if (!m) return null;
+    // 같은 등급 묶음권 쿠폰이 있으면 기본으로 쿠폰 사용. 신규 쿠폰은 카드 결제에만 자동 적용.
+    const credits = promos.credits.filter(c => c.tier === job.tier);
+    const withCredit = credits.length > 0 && !payByCard;
+    const welcome = !withCredit && promos.welcome;
+    const total = withCredit ? 0 : welcome ? welcomePrice(tier.id) : tier.price;
+    const minus = (n: number) => `−${money(n)}`;
+    const option = (on: boolean, title: string, sub: string, onPress: () => void) => (
+      <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }}
+        style={{ borderWidth: 1.5, borderColor: on ? C.primary : C.line, backgroundColor: on ? C.tint : C.surface, borderRadius: 12, padding: 14, gap: 2 }}>
+        <T v="body" style={{ fontWeight: '600' }}>{title}</T>
+        <T v="xs">{sub}</T>
+      </Pressable>
+    );
     return (
       <Screen back={t('back.myRequests')}>
         <T v="h2">{t('pay.title')}</T>
@@ -40,25 +54,37 @@ export default function RequesterJob() {
             [t('pay.mate'), m.name],
             [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
             [t('job.service'), `${tierName} · ${t(`tier.${tier.id}.desc` as Key)}`],
+            ...(withCredit || welcome ? [[t('pay.price'), money(tier.price)] as [string, string]] : []),
+            ...(withCredit ? [[t('pay.creditLine'), minus(tier.price)] as [string, string]] : []),
+            ...(welcome ? [[t('pay.welcome'), minus(tier.price - total)] as [string, string]] : []),
           ]} />
           <Row between style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
             <T v="title">{t('pay.total')}</T>
-            <T v="title">{money(tier.price)} <Text style={{ fontSize: 12, color: C.muted }}>{t('gst')}</Text></T>
+            <T v="title">{money(total)} <Text style={{ fontSize: 12, color: C.muted }}>{t('gst')}</Text></T>
           </Row>
         </Card>
+        {credits.length > 0 && (
+          <View style={{ gap: 8 }} accessibilityRole="radiogroup">
+            <T v="small" style={{ fontWeight: '600' }}>{t('pay.method')}</T>
+            {option(withCredit, t('pay.useCredit'), t('pay.useCreditSub', { n: credits.length, date: formatFullDate(credits[0].expiresAt, lang) }), () => setPayByCard(false))}
+            {option(!withCredit, t('pay.useCard'), t('pay.useCardSub', { amount: money(promos.welcome ? welcomePrice(tier.id) : tier.price) }), () => setPayByCard(true))}
+          </View>
+        )}
         <Callout icon={ICONS.lock}>
           <T v="small" style={{ fontWeight: '700' }}>{t('pay.escrowTitle')}</T>
-          <T v="small">{t('pay.escrowBody')}</T>
+          <T v="small">{t(withCredit ? 'pay.creditNote' : 'pay.escrowBody')}</T>
         </Callout>
         <Button
-          label={t(live ? 'pay.buttonLive' : 'pay.button', { amount: money(tier.price) })}
+          label={withCredit ? t('pay.creditButton') : t(live ? 'pay.buttonLive' : 'pay.button', { amount: money(total) })}
           disabled={busy}
           onPress={async () => {
             setBusy(true);
-            const paid = await bookAndPay(job.id, m.id);
+            const paid = withCredit ? await bookWithCredit(job.id, m.id) : await bookAndPay(job.id, m.id);
             setBusy(false);
-            if (paid) { setPayFor(null); showToast(t('pay.done', { name: m.name })); } else showToast(t('pay.notYet'));
+            if (paid) { setPayFor(null); showToast(t(withCredit ? 'pay.creditDone' : 'pay.done', { name: m.name })); }
+            else if (!withCredit) showToast(t('pay.notYet'));
           }} />
+        {credits.length === 0 && <Button kind="ghost" small label={t('pay.bundleTip')} onPress={() => router.push('/bundles')} />}
         <Button kind="ghost" label={t('pay.cancel')} onPress={() => setPayFor(null)} />
       </Screen>
     );

@@ -13,3 +13,6 @@ verify_jwt = true
 # Stripe가 직접 호출하므로 로그인 토큰 대신 Stripe 서명으로 검증합니다.
 [functions.stripe-webhook]
 verify_jwt = false
+
+[functions.check-in]
+verify_jwt = true

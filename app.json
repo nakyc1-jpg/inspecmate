@@ -43,6 +43,12 @@
         }
       ],
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Inspecmate checks your location when you check in at a property, to confirm you're on site."
+        }
+      ],
+      [
         "expo-notifications",
         {
           "color": "#1F5EFF"

@@ -16,7 +16,7 @@ import { ICONS, Icon } from './ui';
 export function Screen({ children, back, footer, stickToBottom }: { children: ReactNode; back?: string; footer?: ReactNode; stickToBottom?: boolean }) {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
-  const { mode, setMode, lang, setLang, t, live, profile, mates, meId, signOut } = useStore();
+  const { mode, setMode, lang, setLang, t, live, session, profile, mates, meId, signOut } = useStore();
   const myName = live ? profile?.full_name ?? '' : mates[meId]?.name ?? '';
 
   function switchMode(m: Mode) {
@@ -45,7 +45,7 @@ export function Screen({ children, back, footer, stickToBottom }: { children: Re
           <Text style={{ color: C.navyMuted, fontSize: 12 }}>
             {mode === 'requester' ? (live ? t('who.requesterName', { name: myName }) : t('who.requester')) : t('who.mate', { name: myName })}
           </Text>
-          {live && (
+          {live && !!session && (
             <Pressable onPress={signOut} accessibilityRole="button">
               <Text style={{ color: C.navyMuted, fontSize: 12, textDecorationLine: 'underline' }}>{t('auth.signOut')}</Text>
             </Pressable>

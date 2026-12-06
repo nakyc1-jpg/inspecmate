@@ -4,11 +4,13 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C } from '@/constants/theme';
-import { LANGS } from '@/lib/i18n';
+import { LANGS, type Key } from '@/lib/i18n';
+import { LEGAL_IDS, LEGAL_VERSION, type LegalId } from '@/lib/legal';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 
-import { Field } from './form';
+import { Checkbox, Field } from './form';
+import { LegalBody } from './legal-view';
 import { Button, T } from './ui';
 
 export function SignIn() {
@@ -21,13 +23,15 @@ export function SignIn() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const valid = /^\S+@\S+\.\S+$/.test(email.trim()) && password.length >= 8 && (!up || name.trim().length > 0);
+  const [agreed, setAgreed] = useState(false);
+  const [reading, setReading] = useState<LegalId | null>(null); // 가입 전 약관 읽기
+  const valid = /^\S+@\S+\.\S+$/.test(email.trim()) && password.length >= 8 && (!up || (name.trim().length > 0 && agreed));
 
   async function submit() {
     setBusy(true); setErr(null); setNotice(null);
     const creds = { email: email.trim(), password };
     if (up) {
-      const { data, error } = await supabase!.auth.signUp({ ...creds, options: { data: { full_name: name.trim() } } });
+      const { data, error } = await supabase!.auth.signUp({ ...creds, options: { data: { full_name: name.trim(), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() } } });
       if (error) setErr(error.message);
       // 이메일 확인이 켜져 있으면 세션 없이 돌아옴 → 확인 메일 안내
       else if (!data.session) { setNotice(t('auth.checkEmail', { email: creds.email })); setUp(false); }
@@ -37,6 +41,16 @@ export function SignIn() {
       if (error) setErr(error.message); else showToast(t('auth.signedIn'));
     }
     setBusy(false);
+  }
+
+  if (reading) {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 18, paddingTop: insets.top + 18, gap: 14, paddingBottom: 40 }}>
+        <Button kind="ghost" label={t('back.list')} onPress={() => setReading(null)} />
+        <LegalBody id={reading} />
+        <Button label={t('back.list')} onPress={() => setReading(null)} />
+      </ScrollView>
+    );
   }
 
   return (
@@ -60,6 +74,15 @@ export function SignIn() {
           <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
           <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"
             autoComplete={up ? 'new-password' : 'current-password'} onSubmitEditing={() => valid && !busy && submit()} />
+          {up && <Checkbox checked={agreed} onChange={setAgreed} label={t('auth.agree')} />}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+            <T v="xs">{t('auth.read')}</T>
+            {LEGAL_IDS.map(id => (
+              <Pressable key={id} onPress={() => setReading(id)} accessibilityRole="link">
+                <Text style={{ color: C.primary, fontSize: 12, textDecorationLine: 'underline' }}>{t(`legal.${id}` as Key)}</Text>
+              </Pressable>
+            ))}
+          </View>
           <Button label={t(up ? 'auth.signUp' : 'auth.signIn')} disabled={!valid || busy} onPress={submit} />
           <Button kind="ghost" label={t(up ? 'auth.toSignIn' : 'auth.toSignUp')} onPress={() => { setUp(!up); setErr(null); }} />
           {busy && <ActivityIndicator color={C.primary} />}

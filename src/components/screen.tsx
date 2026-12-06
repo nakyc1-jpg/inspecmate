@@ -12,7 +12,7 @@ import { ICONS, Icon } from './ui';
 /** 모든 화면 공통 틀: 브랜드 헤더 + 의뢰인/Mate 모드 전환 + 스크롤 영역 */
 export function Screen({ children, back }: { children: ReactNode; back?: string }) {
   const insets = useSafeAreaInsets();
-  const { mode, setMode, lang, setLang, t, live, profile, mates, meId, signOut } = useStore();
+  const { mode, setMode, lang, setLang, t, live, session, profile, mates, meId, signOut } = useStore();
   const myName = live ? profile?.full_name ?? '' : mates[meId]?.name ?? '';
 
   function switchMode(m: Mode) {
@@ -41,7 +41,7 @@ export function Screen({ children, back }: { children: ReactNode; back?: string 
           <Text style={{ color: C.navyMuted, fontSize: 12 }}>
             {mode === 'requester' ? (live ? t('who.requesterName', { name: myName }) : t('who.requester')) : t('who.mate', { name: myName })}
           </Text>
-          {live && (
+          {live && !!session && (
             <Pressable onPress={signOut} accessibilityRole="button">
               <Text style={{ color: C.navyMuted, fontSize: 12, textDecorationLine: 'underline' }}>{t('auth.signOut')}</Text>
             </Pressable>

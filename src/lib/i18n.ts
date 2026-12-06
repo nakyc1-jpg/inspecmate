@@ -37,6 +37,16 @@ const en = {
   'auth.checkEmail': 'Account created. Open the confirmation email we sent to {email}, then sign in here.',
   'auth.signOut': 'Sign out',
   'auth.signedIn': 'Signed in.',
+  'auth.agree': 'I am 18 or older and agree to the Terms of Service, Refund Policy and Privacy Policy.',
+  'auth.read': 'Read:',
+
+  // 약관 문서
+  'legal.terms': 'Terms of Service',
+  'legal.refunds': 'Refund Policy',
+  'legal.privacy': 'Privacy Policy',
+  'legal.section': 'Policies',
+  'legal.updated': 'Last updated {date}',
+  'legal.draft': 'Draft for review. This text has not yet been checked by a lawyer and may change before launch.',
 
   // Mate 등록·정산 (실서비스 모드)
   'mate.joinTitle': 'Become a Mate',
@@ -208,7 +218,7 @@ const en = {
   'trust.r3.k': '24h+',
   'trust.r3.v': 'Full refund if you cancel 24h or more before',
   'trust.r4.k': '<24h',
-  'trust.r4.v': 'Partial fee (policy not final)',
+  'trust.r4.v': '75% refund (see Refund Policy)',
   'trust.reset': 'Reset demo data',
   'trust.resetDone': 'Demo data reset.',
 
@@ -300,6 +310,16 @@ const ko: Record<Key, string> = {
   'auth.checkEmail': '계정을 만들었어요. {email}(으)로 보낸 확인 메일의 링크를 누른 뒤 여기서 로그인하세요.',
   'auth.signOut': '로그아웃',
   'auth.signedIn': '로그인했어요.',
+  'auth.agree': '만 18세 이상이며 이용약관, 환불 정책, 개인정보 처리방침에 동의합니다.',
+  'auth.read': '읽어보기:',
+
+  // 약관 문서
+  'legal.terms': '이용약관',
+  'legal.refunds': '환불 정책',
+  'legal.privacy': '개인정보 처리방침',
+  'legal.section': '약관 및 정책',
+  'legal.updated': '최종 수정 {date}',
+  'legal.draft': '검토용 초안입니다. 아직 변호사 검토 전이라 출시 전에 바뀔 수 있어요. 영어본이 기준이며 한국어는 참고용 번역입니다.',
 
   'mate.joinTitle': 'Mate로 활동하기',
   'mate.joinBody': '다녀온 인스펙션마다 의뢰 금액의 {pct}%를 받아요. Stripe에서 정산 설정(신분 확인, 호주 은행 계좌)을 마치면 일감에 지원할 수 있어요.',
@@ -459,7 +479,7 @@ const ko: Record<Key, string> = {
   'trust.r3.k': '24h 전',
   'trust.r3.v': '24시간 전 취소는 전액 환불',
   'trust.r4.k': '24h 이내',
-  'trust.r4.v': '수수료 일부 차감 (기준 확정 전)',
+  'trust.r4.v': '75% 환불 (환불 정책 참고)',
   'trust.reset': '데모 데이터 초기화',
   'trust.resetDone': '데모 데이터를 처음 상태로 돌렸어요.',
 

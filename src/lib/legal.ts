@@ -1,0 +1,272 @@
+// 이용약관 · 환불 정책 · 개인정보 처리방침 (초안)
+// ⚠️ 출시 전 호주 변호사 검토가 필요한 초안입니다. 영어본이 기준이고 한국어는 참고용 번역입니다.
+// 사업자 정보가 정해지면 아래 BUSINESS 값만 바꾸면 세 문서에 모두 반영됩니다.
+
+import type { Lang } from './i18n';
+
+export const BUSINESS = {
+  name: '[Business name]',          // 예: Inspecmate Pty Ltd
+  abn: '[ABN]',                     // 사업자 번호 (ABN)
+  email: '[support email]',         // 예: support@inspecmate.com.au
+};
+
+/** 문서가 바뀌면 날짜를 올려 주세요. 가입 시 사용자 정보(user metadata)에 함께 저장됩니다. */
+export const LEGAL_VERSION = '2026-12-06';
+
+/** 점검 24시간 이내 의뢰인 취소 시 환불 비율 (%) */
+export const LATE_CANCEL_REFUND_PCT = 75;
+
+export type LegalId = 'terms' | 'refunds' | 'privacy';
+export const LEGAL_IDS: LegalId[] = ['terms', 'refunds', 'privacy'];
+export type LegalDoc = { title: string; sections: { h: string; p: string[] }[] };
+
+const B = BUSINESS;
+const late = LATE_CANCEL_REFUND_PCT;
+const lateEn = late >= 100 ? 'Full refund.' : late <= 0 ? 'No refund. The Mate has already set aside the time.'
+  : `${late}% refund. The other ${100 - late}% compensates your Mate for the time they set aside (less our service fee).`;
+const lateKo = late >= 100 ? '전액 환불해요.' : late <= 0 ? '환불되지 않아요. Mate가 이미 시간을 비워 두었기 때문이에요.'
+  : `${late}%를 환불해요. 나머지 ${100 - late}%는 시간을 비워 둔 Mate에게 보상으로 지급돼요(서비스 수수료 제외).`;
+
+const en: Record<LegalId, LegalDoc> = {
+  terms: {
+    title: 'Terms of Service',
+    sections: [
+      { h: '1. About these terms', p: [
+        `These terms are an agreement between you and ${B.name} (ABN ${B.abn}) ("Inspecmate", "we", "us"), which operates the Inspecmate app. By creating an account or using the app, you agree to these terms, our Refund Policy and our Privacy Policy.`,
+        'You must be at least 18 years old to use Inspecmate.',
+      ] },
+      { h: '2. What Inspecmate does', p: [
+        'Inspecmate is a marketplace. It connects people who want a rental property viewed ("Clients") with independent people who attend the open inspection for them and send a photo report ("Mates").',
+        'We currently operate in Brisbane, Queensland, for residential rental properties only.',
+        'Inspecmate is not a real estate agent, property manager, building inspector or pest inspector. A report is a visual record of what the Mate saw during the inspection. It is not a building, pest, safety or compliance inspection, and it is not advice about whether to rent a property. We cannot guarantee that a rental application will succeed.',
+      ] },
+      { h: '3. Your account', p: [
+        'Give accurate information, keep your password safe and tell us if you think someone else has used your account. You are responsible for activity on your account. One account can be used both as a Client and as a Mate.',
+      ] },
+      { h: '4. Prices and payment', p: [
+        'Prices are Basic A$49, Standard A$69 and Premium A$89, including GST.',
+        'Posting a request is free. You pay the full price when you select a Mate. Payments are processed by Stripe; we do not store your card details.',
+        'We hold your payment until you confirm the report. If you neither confirm the report nor report a problem within 48 hours of receiving it, the report is confirmed automatically. The payment is then released to the Mate, less our service fee.',
+      ] },
+      { h: '5. Cancellations and refunds', p: [
+        'Cancellations and refunds are covered by our Refund Policy, which forms part of these terms.',
+      ] },
+      { h: '6. Clients', p: [
+        'Give the correct address, inspection time and agent details, and tell us promptly if the inspection changes. Some agents require attendees to register in advance; it is up to you to arrange this where needed.',
+        'Only ask a Mate to view the property and report on it. Do not ask a Mate to sign documents, pay money, give personal details on your behalf or enter a property without the agent’s permission.',
+      ] },
+      { h: '7. Mates', p: [
+        'Mates are independent contractors, not employees or agents of Inspecmate. To accept jobs, a Mate must hold an ABN, complete identity verification and set up payouts with Stripe.',
+        'Mates must arrive on time, check in at the property, follow the agent’s instructions and the law, and give an honest, accurate report. Photos must not show the occupants or their personal documents.',
+        'For each completed job the Mate receives 80% of the price paid and Inspecmate keeps 20% as its service fee. Payouts are made through Stripe Connect and are subject to Stripe’s Connected Account Agreement. Mates are responsible for their own tax, superannuation and GST obligations.',
+        'We may suspend a Mate for no-shows, late cancellations, false reports or other breaches of these terms.',
+      ] },
+      { h: '8. Rules for everyone', p: [
+        'Do not harass or threaten anyone, give false information, misuse other people’s personal information or break the law. Do not arrange to pay for, or be paid for, a job outside Inspecmate once you have met through the app.',
+      ] },
+      { h: '9. Reports and content', p: [
+        'Mates keep ownership of the photos and notes they upload, and give Inspecmate and the Client a licence to use them to provide and improve the service and to help the Client decide about the property.',
+      ] },
+      { h: '10. Problems and disputes', p: [
+        'If something is wrong with a report, use “Report a problem” within 48 hours of receiving it. The payment stays on hold while we review the check-in record, photos and messages. We will tell you the outcome, which may be a full or partial refund.',
+      ] },
+      { h: '11. Australian Consumer Law', p: [
+        'Our services come with guarantees that cannot be excluded under the Australian Consumer Law. Nothing in these terms excludes, restricts or modifies any right or remedy you have under that law.',
+      ] },
+      { h: '12. Our liability', p: [
+        'To the extent the law allows, our liability for a booking is limited to supplying the service again or refunding the amount you paid for it, and we are not liable for indirect or consequential loss, including loss arising from a decision to rent or not rent a property.',
+      ] },
+      { h: '13. Suspending or closing accounts', p: [
+        'You can stop using Inspecmate and ask us to close your account at any time. We may suspend or close an account that breaches these terms, after finishing or refunding any open bookings.',
+      ] },
+      { h: '14. Changes', p: [
+        'We may update these terms. We will tell you in the app before important changes take effect. If you keep using Inspecmate after that, the new terms apply.',
+      ] },
+      { h: '15. Governing law and contact', p: [
+        'These terms are governed by the laws of Queensland, Australia.',
+        `Questions: ${B.email}`,
+      ] },
+    ],
+  },
+  refunds: {
+    title: 'Refund Policy',
+    sections: [
+      { h: 'How payment works', p: [
+        'Posting a request is free. You pay when you select a Mate, and we hold the payment until you confirm the report (or 48 hours after you receive it, if you do nothing).',
+      ] },
+      { h: 'When you get a refund', p: [
+        '• You cancel before selecting a Mate: nothing is charged.',
+        '• You cancel 24 hours or more before the inspection time: full refund.',
+        `• You cancel less than 24 hours before the inspection time: ${lateEn}`,
+        '• The Mate cancels or does not show up: full refund.',
+        '• The agent cancels the inspection, or the property is no longer available: full refund.',
+        '• Something is wrong with the report: use “Report a problem” within 48 hours of receiving it. The payment stays on hold while we review, and we contact you within 48 hours. Depending on what happened, you may get a full or partial refund.',
+      ] },
+      { h: 'How to cancel', p: [
+        'Before you select a Mate, tap “Cancel request” on the request.',
+        `After you have booked a Mate, email ${B.email} with the property address and inspection time. The time we receive your email is used for the 24-hour rule.`,
+      ] },
+      { h: 'How refunds are paid', p: [
+        'Refunds go back to the card you paid with, through Stripe. They usually appear within 5 to 10 business days, depending on your bank.',
+      ] },
+      { h: 'Your rights under Australian law', p: [
+        'This policy does not limit your rights under the Australian Consumer Law. If there is a major failure with our service, you are entitled to a refund or other remedy under that law.',
+        `Questions: ${B.email}`,
+      ] },
+    ],
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    sections: [
+      { h: 'About this policy', p: [
+        `${B.name} (ABN ${B.abn}) handles personal information in line with the Privacy Act 1988 (Cth) and the Australian Privacy Principles. This policy explains what we collect and why.`,
+      ] },
+      { h: 'What we collect', p: [
+        '• Account details: name, email address and password (stored only in encrypted form).',
+        '• Requests: property address, inspection time, agent details and your notes.',
+        '• Reports: photos, scores and notes uploaded by Mates.',
+        '• Mates: check-in time and location at the property, ratings and earnings.',
+        '• Payments: handled by Stripe. We receive the payment status and basic details such as the card brand and last four digits, never your full card number. Mate identity checks and bank details are collected by Stripe.',
+      ] },
+      { h: 'Why we use it', p: [
+        'To run the service, take and release payments, keep users safe, handle problems and refunds, answer your questions and meet our legal obligations. We do not sell personal information.',
+      ] },
+      { h: 'Who can see it', p: [
+        'A Mate who applies for or takes your job sees the property address, inspection time, agent details and your notes. You see the Mate’s name, rating and report.',
+        'We use service providers to run Inspecmate, including Supabase (database, login and file storage), Stripe (payments and identity checks) and an email provider (account emails). Some of them store or process information outside Australia, including in the United States.',
+        'We may also disclose information where the law requires it.',
+      ] },
+      { h: 'Keeping it safe', p: [
+        'Information is sent over encrypted connections and access is limited by account. We keep it only as long as we need it for the service, for disputes and for legal (including tax) record-keeping.',
+      ] },
+      { h: 'Access, correction and complaints', p: [
+        `You can ask to see or correct your personal information, or to delete your account, by emailing ${B.email}. If you have a privacy complaint, contact us first. If you are not satisfied with our answer, you can complain to the Office of the Australian Information Commissioner (oaic.gov.au).`,
+      ] },
+    ],
+  },
+};
+
+const ko: Record<LegalId, LegalDoc> = {
+  terms: {
+    title: '이용약관',
+    sections: [
+      { h: '1. 약관에 대하여', p: [
+        `이 약관은 Inspecmate 앱을 운영하는 ${B.name} (ABN ${B.abn}, 이하 "Inspecmate" 또는 "저희")와 이용자 사이의 계약입니다. 계정을 만들거나 앱을 이용하면 이 약관, 환불 정책, 개인정보 처리방침에 동의한 것으로 봅니다.`,
+        '만 18세 이상만 이용할 수 있어요.',
+      ] },
+      { h: '2. Inspecmate가 하는 일', p: [
+        'Inspecmate는 중개 플랫폼입니다. 임대 매물을 대신 봐 줄 사람이 필요한 분("의뢰인")과, 오픈 인스펙션에 대신 참석해 사진 리포트를 보내는 독립 대행인("Mate")을 연결해요.',
+        '현재 퀸즐랜드 브리즈번의 주거용 임대 매물만 다룹니다.',
+        'Inspecmate는 부동산 중개인, 관리인, 건물 점검사, 해충 점검사가 아닙니다. 리포트는 Mate가 인스펙션에서 본 내용을 기록한 것이며 건물·해충·안전·법규 점검이나 임대 여부에 대한 조언이 아니에요. 임대 신청 승인도 보장하지 않습니다.',
+      ] },
+      { h: '3. 계정', p: [
+        '정확한 정보를 입력하고 비밀번호를 안전하게 관리해 주세요. 다른 사람이 계정을 쓴 것 같으면 알려 주세요. 계정에서 일어난 활동은 계정 주인이 책임집니다. 계정 하나로 의뢰인과 Mate 모두 이용할 수 있어요.',
+      ] },
+      { h: '4. 가격과 결제', p: [
+        '가격은 베이직 A$49, 스탠다드 A$69, 프리미엄 A$89이며 GST 포함입니다.',
+        '의뢰 등록은 무료이고, Mate를 선택할 때 전액을 결제합니다. 결제는 Stripe가 처리하며 저희는 카드 정보를 저장하지 않아요.',
+        '결제 금액은 의뢰인이 리포트를 확인할 때까지 저희가 보관합니다. 리포트를 받은 뒤 48시간 안에 확인이나 문제 신고가 없으면 자동으로 확정되고, 수수료를 뺀 금액이 Mate에게 지급돼요.',
+      ] },
+      { h: '5. 취소와 환불', p: [
+        '취소와 환불은 이 약관의 일부인 환불 정책을 따릅니다.',
+      ] },
+      { h: '6. 의뢰인', p: [
+        '정확한 주소, 인스펙션 시간, 중개인 정보를 입력하고 일정이 바뀌면 바로 알려 주세요. 사전 등록이 필요한 중개인도 있으니 필요하면 직접 등록해 주세요.',
+        'Mate에게는 매물을 보고 리포트를 작성하는 일만 요청할 수 있어요. 서류 서명, 돈 지불, 의뢰인 대신 개인정보 제공, 중개인 허락 없는 출입은 요청하면 안 됩니다.',
+      ] },
+      { h: '7. Mate', p: [
+        'Mate는 Inspecmate의 직원이나 대리인이 아닌 독립 계약자입니다. 일을 받으려면 ABN이 있어야 하고 신원 확인과 Stripe 정산 설정을 마쳐야 해요.',
+        'Mate는 시간을 지키고, 현장에서 체크인하고, 중개인 안내와 법을 따르며, 정직하고 정확한 리포트를 작성해야 합니다. 사진에 거주자나 거주자의 개인 서류가 나오면 안 돼요.',
+        '완료한 의뢰마다 Mate는 결제 금액의 80%를 받고, Inspecmate는 20%를 서비스 수수료로 가져갑니다. 지급은 Stripe Connect로 이루어지며 Stripe 연결 계정 약관을 따릅니다. 세금, 연금(super), GST는 Mate 본인이 책임져요.',
+        '노쇼, 직전 취소, 허위 리포트 등 약관 위반이 있으면 Mate 활동을 정지할 수 있어요.',
+      ] },
+      { h: '8. 모두가 지킬 규칙', p: [
+        '괴롭힘·위협, 허위 정보, 타인 개인정보 오용, 불법 행위는 금지됩니다. 앱에서 만난 뒤 앱 밖에서 따로 돈을 주고받으며 의뢰를 진행하면 안 돼요.',
+      ] },
+      { h: '9. 리포트와 콘텐츠', p: [
+        'Mate가 올린 사진과 메모의 소유권은 Mate에게 있으며, Inspecmate와 의뢰인이 서비스 제공·개선과 매물 판단을 위해 사용할 수 있도록 허락하는 것으로 봅니다.',
+      ] },
+      { h: '10. 문제 신고와 분쟁', p: [
+        '리포트에 문제가 있으면 받은 뒤 48시간 안에 "문제 신고"를 눌러 주세요. 검토하는 동안 결제는 보류되고, 체크인 기록·사진·메시지를 확인한 뒤 결과(전액 또는 일부 환불 등)를 알려 드려요.',
+      ] },
+      { h: '11. 호주 소비자법', p: [
+        '저희 서비스에는 호주 소비자법(Australian Consumer Law)상 배제할 수 없는 보장이 있습니다. 이 약관의 어떤 내용도 그 법에 따른 권리나 구제를 배제·제한·변경하지 않아요.',
+      ] },
+      { h: '12. 책임 제한', p: [
+        '법이 허용하는 범위에서, 한 건의 의뢰에 대한 저희 책임은 서비스를 다시 제공하거나 결제 금액을 환불하는 것으로 제한되며, 매물 임대 여부 결정 등으로 생긴 간접 손해는 책임지지 않습니다.',
+      ] },
+      { h: '13. 계정 정지와 해지', p: [
+        '언제든 이용을 중단하고 계정 삭제를 요청할 수 있어요. 약관을 위반한 계정은 진행 중인 의뢰를 마치거나 환불한 뒤 정지·해지할 수 있습니다.',
+      ] },
+      { h: '14. 약관 변경', p: [
+        '약관은 바뀔 수 있으며, 중요한 변경은 적용 전에 앱에서 알려 드려요. 그 뒤에도 계속 이용하면 새 약관이 적용됩니다.',
+      ] },
+      { h: '15. 준거법과 문의', p: [
+        '이 약관은 호주 퀸즐랜드주 법을 따릅니다.',
+        `문의: ${B.email}`,
+      ] },
+    ],
+  },
+  refunds: {
+    title: '환불 정책',
+    sections: [
+      { h: '결제 방식', p: [
+        '의뢰 등록은 무료예요. Mate를 선택할 때 결제하고, 금액은 리포트를 확인할 때까지(아무것도 하지 않으면 리포트를 받은 뒤 48시간까지) 저희가 보관합니다.',
+      ] },
+      { h: '환불 기준', p: [
+        '• Mate를 선택하기 전에 취소: 결제된 금액이 없어요.',
+        '• 인스펙션 시작 24시간 이상 전에 취소: 전액 환불해요.',
+        `• 인스펙션 시작 24시간 이내 취소: ${lateKo}`,
+        '• Mate가 취소하거나 오지 않음: 전액 환불해요.',
+        '• 중개인이 인스펙션을 취소했거나 매물이 더 이상 없음: 전액 환불해요.',
+        '• 리포트에 문제가 있음: 받은 뒤 48시간 안에 "문제 신고"를 눌러 주세요. 검토 중에는 결제가 보류되고 48시간 안에 연락드려요. 상황에 따라 전액 또는 일부를 환불합니다.',
+      ] },
+      { h: '취소하는 방법', p: [
+        'Mate를 선택하기 전이라면 의뢰 화면에서 "의뢰 취소"를 누르세요.',
+        `Mate를 예약한 뒤라면 매물 주소와 인스펙션 시간을 적어 ${B.email}(으)로 이메일을 보내 주세요. 24시간 기준은 이메일이 도착한 시각으로 판단해요.`,
+      ] },
+      { h: '환불 받는 방법', p: [
+        '환불은 Stripe를 통해 결제한 카드로 돌아가요. 은행에 따라 보통 영업일 5~10일 안에 보입니다.',
+      ] },
+      { h: '호주 법에 따른 권리', p: [
+        '이 정책은 호주 소비자법에 따른 권리를 제한하지 않아요. 서비스에 중대한 결함이 있으면 그 법에 따라 환불 등 구제를 받을 수 있습니다.',
+        `문의: ${B.email}`,
+      ] },
+    ],
+  },
+  privacy: {
+    title: '개인정보 처리방침',
+    sections: [
+      { h: '이 방침에 대하여', p: [
+        `${B.name} (ABN ${B.abn})는 호주 개인정보보호법(Privacy Act 1988)과 호주 개인정보 원칙(APPs)에 따라 개인정보를 다룹니다. 무엇을 왜 수집하는지 설명드려요.`,
+      ] },
+      { h: '수집하는 정보', p: [
+        '• 계정: 이름, 이메일, 비밀번호(암호화된 형태로만 저장).',
+        '• 의뢰: 매물 주소, 인스펙션 시간, 중개인 정보, 요청 메모.',
+        '• 리포트: Mate가 올린 사진, 점수, 메모.',
+        '• Mate: 현장 체크인 시각과 위치, 평점, 수익.',
+        '• 결제: Stripe가 처리해요. 저희는 결제 상태와 카드 종류·끝 4자리 같은 기본 정보만 받고 카드 번호 전체는 받지 않아요. Mate 신원 확인과 은행 정보도 Stripe가 수집합니다.',
+      ] },
+      { h: '이용 목적', p: [
+        '서비스 운영, 결제와 지급, 이용자 안전, 문제·환불 처리, 문의 응대, 법적 의무 이행에 씁니다. 개인정보를 판매하지 않아요.',
+      ] },
+      { h: '정보를 볼 수 있는 사람', p: [
+        '의뢰에 지원하거나 맡은 Mate는 매물 주소, 시간, 중개인 정보, 요청 메모를 봐요. 의뢰인은 Mate의 이름, 평점, 리포트를 봅니다.',
+        '서비스 운영을 위해 Supabase(데이터베이스·로그인·파일 저장), Stripe(결제·신원 확인), 이메일 발송 업체를 이용해요. 일부는 미국 등 호주 밖에서 정보를 저장하거나 처리합니다.',
+        '법이 요구하는 경우 정보를 제공할 수 있어요.',
+      ] },
+      { h: '보호와 보관', p: [
+        '정보는 암호화된 연결로 전송되고 계정별로 접근이 제한돼요. 서비스, 분쟁 처리, 법정(세무 포함) 기록 보관에 필요한 기간만 보관합니다.',
+      ] },
+      { h: '열람·정정·불만 제기', p: [
+        `${B.email}(으)로 이메일을 보내 내 정보를 확인·정정하거나 계정 삭제를 요청할 수 있어요. 개인정보 관련 불만은 먼저 저희에게 알려 주시고, 답변이 만족스럽지 않으면 호주 정보위원회(OAIC, oaic.gov.au)에 제기할 수 있습니다.`,
+      ] },
+    ],
+  },
+};
+
+const DOCS: Record<Lang, Record<LegalId, LegalDoc>> = { en, ko };
+
+export function legalDoc(id: LegalId, lang: Lang): LegalDoc {
+  return DOCS[lang][id];
+}

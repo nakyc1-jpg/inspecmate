@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
@@ -31,7 +32,7 @@ export function Screen({ children, back, footer, stickToBottom }: { children: Re
         <View style={styles.brandRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Logo />
-            <Text style={styles.brand}>Inspecmate</Text>
+            <Text style={styles.brand}>Inspec<Text style={{ color: '#93C5FD' }}>mate</Text></Text>
           </View>
           <View style={styles.lang} accessibilityRole="radiogroup" accessibilityLabel="Language">
             {LANGS.map(l => (
@@ -91,9 +92,7 @@ function Toast() {
 /** 임시 로고: 집 윤곽 + 체크 */
 function Logo() {
   return (
-    <View style={{ width: 26, height: 26, borderRadius: 6, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>✓</Text>
-    </View>
+    <Image source={require('@/assets/images/logo-mark-white.png')} style={{ width: 28, height: 28 }} contentFit="contain" />
   );
 }
 

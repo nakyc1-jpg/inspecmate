@@ -1,4 +1,5 @@
 // 이메일 + 비밀번호 로그인/가입 (실서비스 모드에서만 표시)
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -57,7 +58,12 @@ export function SignIn() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.navy }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, paddingTop: insets.top + 24, gap: 18 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 22 }}>Inspecmate</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Image source={require('@/assets/images/logo-mark-white.png')} style={{ width: 40, height: 40 }} contentFit="contain" />
+            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 24, letterSpacing: -0.5 }}>
+              Inspec<Text style={{ color: '#93C5FD' }}>mate</Text>
+            </Text>
+          </View>
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {LANGS.map(l => (
               <Pressable key={l.id} onPress={() => setLang(l.id)} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: lang === l.id ? '#fff' : 'transparent' }}>

@@ -5,6 +5,7 @@
 // 화면은 두 모드 모두 같은 인터페이스(아래 Store)만 씁니다.
 import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
+import * as Location from 'expo-location';
 import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
@@ -51,7 +52,8 @@ interface Store {
   apply: (jobId: string) => Promise<boolean>;
   /** 의뢰인이 Mate를 선택하고 바로 결제. 결제가 확인되면 true. 금액은 리포트 확인 전까지 보관됩니다. */
   bookAndPay: (jobId: string, mateId: string) => Promise<boolean>;
-  checkIn: (jobId: string, note: string) => Promise<boolean>;
+  /** GPS 체크인: 기기 위치를 받아 서버가 매물과의 거리를 확인. 데모는 위치 확인 없이 note로 체크인 */
+  checkIn: (jobId: string, demoNote: string) => Promise<boolean>;
   submitReport: (jobId: string, report: ReportInput) => Promise<boolean>;
   /** 리포트 확인 → 의뢰 완료, Mate에게 지급 */
   confirm: (jobId: string) => Promise<boolean>;
@@ -208,11 +210,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh]);
 
-  const checkIn = useCallback(async (jobId: string, note: string) => {
-    if (LIVE) return run(() => live.rpc('check_in', { p_job: jobId, p_note: note }));
-    patch(jobId, { status: 'checked_in', checkIn: { time: nowTime(), note } });
-    return true;
-  }, [run, patch]);
+  const checkIn = useCallback(async (jobId: string, demoNote: string) => {
+    if (!LIVE) {
+      patch(jobId, { status: 'checked_in', checkIn: { time: nowTime(), note: demoNote } });
+      return true;
+    }
+    const t = tRef.current;
+    let pos: Location.LocationObject;
+    try {
+      const perm = await Location.requestForegroundPermissionsAsync();
+      if (!perm.granted) { setToast(t('checkin.noPermission')); return false; }
+      pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
+    } catch {
+      setToast(t('checkin.noLocation'));
+      return false;
+    }
+    try {
+      await live.checkIn(jobId, {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: pos.coords.accuracy,
+        mocked: pos.mocked,
+      });
+      await refresh();
+      return true;
+    } catch (e) {
+      const d = ((e as { details?: Record<string, unknown> }).details ?? {}) as { code?: string; distance_m?: number; limit_m?: number };
+      setToast(
+        d.code === 'too_far' ? t('checkin.tooFar', { m: String(d.distance_m), limit: String(d.limit_m) })
+        : d.code === 'weak_gps' ? t('checkin.weakGps')
+        : d.code === 'mock_location' ? t('checkin.mock')
+        : t('error', { msg: (e as Error).message }),
+      );
+      return false;
+    }
+  }, [refresh, patch]);
 
   const submitReport = useCallback(async (jobId: string, report: ReportInput) => {
     if (LIVE) return run(() => live.submitReport(jobId, report));

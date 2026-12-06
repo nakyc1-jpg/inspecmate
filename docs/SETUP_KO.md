@@ -88,14 +88,14 @@ npx supabase login
 # 2) 내 프로젝트와 연결. <project-ref>는 Project URL의 abcdefgh 부분
 npx supabase link --project-ref <project-ref>
 
-# 3) 서버 함수 5개 한 번에 올리기
+# 3) 서버 함수 6개 한 번에 올리기
 npx supabase functions deploy
 
 # 4) Stripe 비밀키 등록
 npx supabase secrets set STRIPE_SECRET_KEY=sk_test_xxxxxxxx
 ```
 
-함수가 잘 올라갔는지는 Supabase **Edge Functions** 메뉴에서 `create-checkout`, `release-payment`, `mate-onboarding`, `stripe-webhook`, `auto-confirm` 5개가 보이면 확인됩니다.
+함수가 잘 올라갔는지는 Supabase **Edge Functions** 메뉴에서 `create-checkout`, `release-payment`, `mate-onboarding`, `stripe-webhook`, `check-in`, `auto-confirm` 6개가 보이면 확인됩니다.
 
 ## 7단계. Stripe 웹훅 연결 (5분)
 
@@ -162,9 +162,10 @@ select net.http_post(
 - **Mate 정산 설정 전 확정된 건**: 지급 대기(`release_pending`)로 두었다가, Mate가 설정을 마치면 자동 지급합니다.
 - **실제 결제로 전환**: Stripe에서 사업자 정보(ABN 등)를 완성하고 라이브 모드의 `sk_live_...`와 라이브 웹훅 시크릿으로 6·7단계를 다시 하면 됩니다. 라이브 전환 전에 이용약관·환불 정책 페이지가 필요합니다.
 
+- **GPS 체크인**: Mate가 체크인하면 서버 함수 `check-in`이 휴대폰 위치와 매물 주소 사이 거리를 잽니다. 매물 좌표는 처음 체크인할 때 OpenStreetMap(무료, 키 필요 없음)으로 주소를 찾아 저장합니다. 번지까지 찾으면 100m, 도로까지만 찾으면 300m 안에서만 체크인돼요(GPS 오차는 50m까지 봐줌). 주소를 지도에서 아예 못 찾으면 체크인은 되고 위치만 기록합니다(`jobs.geo_precision = 'none'`, `checkin_lat/lng`). 안드로이드의 가짜 위치 앱은 막습니다. 체크인 위치는 Table Editor의 `jobs` 표에서 볼 수 있어요.
+
 ## 아직 남은 것 (다음 작업 후보)
 
-- 체크인 시 실제 GPS로 매물 반경 확인
 - 푸시 알림, 채팅
 - Mate 신분 배지(ID/경찰 확인/ABN)는 지금은 운영자가 DB `profiles.badges`에 직접 넣어야 함
 - 앱 스토어 빌드에서는 결제 후 복귀 주소를 유니버설 링크(https)로 바꾸는 것을 권장

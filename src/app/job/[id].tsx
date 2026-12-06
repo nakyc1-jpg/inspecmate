@@ -5,7 +5,7 @@ import { Text } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
 import { Screen } from '@/components/screen';
-import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, ReportView, Row, Stars, T } from '@/components/ui';
+import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, ReportView, Row, Stars, T, checkinText } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { money, tierOf } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
@@ -92,7 +92,7 @@ export default function RequesterJob() {
       {mate && job.status !== 'open' && (<><T v="sec">{t('job.yourMate')}</T><MateCard m={mate} /></>)}
       {job.status === 'assigned' && <Callout icon={ICONS.pin}>{t('job.assignedNote')}</Callout>}
       {job.status === 'checked_in' && job.checkIn && (
-        <Callout tone="green" icon={ICONS.pin}>{t('job.onSite', { time: job.checkIn.time, note: job.checkIn.note })}</Callout>
+        <Callout tone="green" icon={ICONS.pin}>{t('job.onSite', { time: job.checkIn.time, note: checkinText(job.checkIn, t) })}</Callout>
       )}
       {job.report && <ReportView job={job} />}
 

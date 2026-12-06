@@ -41,7 +41,8 @@ export interface Job {
   mateId?: string;
   /** 의뢰인이 Mate를 선택하면서 결제했는지. 결제 금액은 리포트 확인 전까지 보관(에스크로). */
   paid?: boolean;
-  checkIn?: { time: string; note: string };
+  /** distanceM: 서버가 확인한 매물까지 거리(m). 없으면 note만 표시 */
+  checkIn?: { time: string; note: string; distanceM?: number | null };
   report?: Report;
   review?: { stars: number; text: string };
 }

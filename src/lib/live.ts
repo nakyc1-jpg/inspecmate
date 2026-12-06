@@ -98,7 +98,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       applicants: (r.applications ?? []).map((a: { mate_id: string }) => a.mate_id),
       mateId: r.mate_id ?? undefined,
       paid: r.paid,
-      checkIn: r.checkin_at ? { time: hhmm(r.checkin_at), note: r.checkin_note ?? '' } : undefined,
+      checkIn: r.checkin_at ? { time: hhmm(r.checkin_at), note: r.checkin_note ?? '', distanceM: r.checkin_distance_m ?? null } : undefined,
       report,
       review: rev ? { stars: rev.stars, text: rev.body } : undefined,
     };
@@ -146,6 +146,11 @@ export const createCheckout = (jobId: string, mateId: string, returnUrl: string)
 
 export const releasePayment = (jobId: string) =>
   callFunction<{ status: 'released' | 'release_pending' }>('release-payment', { job_id: jobId });
+
+export interface CheckInPosition { lat: number; lng: number; accuracy: number | null; mocked?: boolean }
+/** GPS 체크인: 서버가 매물까지 거리를 확인하고 체크인 처리 */
+export const checkIn = (jobId: string, p: CheckInPosition) =>
+  callFunction<{ distance_m: number | null; precision: string }>('check-in', { job_id: jobId, ...p });
 
 export const mateOnboarding = (returnUrl: string, checkOnly = false) =>
   callFunction<{ ready: boolean; url?: string }>('mate-onboarding', { return_url: returnUrl, check_only: checkOnly });

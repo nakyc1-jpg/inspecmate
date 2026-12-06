@@ -241,6 +241,11 @@ export function PhotoGrid({ photos, onRemove }: { photos: Photo[]; onRemove?: (i
 }
 
 /** 공간·항목 이름. 예: 'bedroom-2' → "Bedroom 2", 'kitchen' → "Kitchen", 'mould' → "Mould & leaks" */
+/** 체크인 위치 문구: 서버가 잰 거리가 있으면 사용자 언어로, 없으면 저장된 메모 그대로 */
+export function checkinText(c: NonNullable<Job['checkIn']>, t: TFn) {
+  return c.distanceM != null ? t('checkin.distance', { m: c.distanceM }) : c.note;
+}
+
 export function areaLabel(id: string, t: TFn) {
   const kind = roomKind(id);
   if (!kind) return t(`check.${id}` as Key);

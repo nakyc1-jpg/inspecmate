@@ -31,12 +31,14 @@ export async function callFunction<T>(name: string, body: Record<string, unknown
   const { data, error } = await supabase.functions.invoke<T>(name, { body });
   if (error) {
     let msg = error.message;
+    let details: Record<string, unknown> = {};
     try {
       const res = (error as { context?: Response }).context;
       const j = res ? await res.json() : null;
-      if (j?.error) msg = j.error;
+      if (j?.error) { msg = j.error; details = j; }
     } catch {}
-    throw new Error(msg);
+    // 서버가 보낸 code 등(예: { code: 'too_far', distance_m: 320 })을 붙여서 던집니다.
+    throw Object.assign(new Error(msg), { details });
   }
   return data as T;
 }

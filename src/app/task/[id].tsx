@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 
 import { Field, ScorePicker } from '@/components/form';
 import { Screen } from '@/components/screen';
-import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, ReportView, Row, T, areaLabel } from '@/components/ui';
+import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, ReportView, Row, T, areaLabel, checkinText } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { DEFAULT_ROOMS, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type Job, type Photo, type RoomKind } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
@@ -16,6 +16,7 @@ export default function MateTask() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
   const { live, meId, isMate, apply, checkIn: doCheckIn, showToast, t, fmtDate } = useStore();
+  const [locating, setLocating] = useState(false);
 
   if (!job) return <Screen back={t('back.list')}><T v="muted">{t('task.notFound')}</T></Screen>;
   const applied = job.applicants.includes(meId);
@@ -23,8 +24,13 @@ export default function MateTask() {
   const tier = tierOf(job.tier);
 
   async function checkIn() {
-    // TODO: expo-location으로 현재 위치를 받아 매물 좌표와 100m 이내인지 서버에서 검증
-    if (await doCheckIn(job!.id, t('task.checkinSim'))) showToast(t('task.checkedIn'));
+    // 기기 GPS 위치를 받아 서버(check-in 함수)가 매물과 100m 이내인지 확인합니다.
+    setLocating(true);
+    try {
+      if (await doCheckIn(job!.id, t('task.checkinSim'))) showToast(t('task.checkedIn'));
+    } finally {
+      setLocating(false);
+    }
   }
 
   return (
@@ -50,12 +56,12 @@ export default function MateTask() {
       {mine && job.status === 'assigned' && (
         <>
           <Callout icon={ICONS.pin}>{t('task.checkinNote')}</Callout>
-          <Button label={t('task.checkin')} onPress={checkIn} />
+          <Button label={locating ? t('checkin.locating') : t('task.checkin')} onPress={checkIn} disabled={locating} />
         </>
       )}
       {mine && job.status === 'checked_in' && job.checkIn && (
         <>
-          <Callout tone="green" icon={ICONS.pin}>{t('task.checkedInAt', { time: job.checkIn.time, note: job.checkIn.note })}</Callout>
+          <Callout tone="green" icon={ICONS.pin}>{t('task.checkedInAt', { time: job.checkIn.time, note: checkinText(job.checkIn, t) })}</Callout>
           <ReportForm job={job} />
         </>
       )}

@@ -53,9 +53,12 @@ const en = {
   'chat.ph': 'Write a message…',
   'chat.send': 'Send',
   'chat.new': 'New message',
-  'chat.safety': 'Keep payments and bookings inside Inspecmate. Never share card or bank details in chat.',
+  'chat.safety': 'Keep payments and bookings inside Inspecmate, where your payment is protected. Phone numbers, emails and links are hidden automatically, and arranging jobs outside the app can lead to account suspension.',
   'chat.empty': 'No messages yet. Say hi to {name} and share anything they should know.',
   'chat.closed': 'This chat is closed because the request was cancelled.',
+  'chat.closedDone': 'This chat closed {days} days after the job was completed. You can still read past messages.',
+  'chat.hidden': '[contact hidden]',
+  'chat.maskedToast': 'Contact details were hidden. Please keep bookings and payments in Inspecmate.',
   'chat.demoReply': 'Thanks, got it! (demo reply)',
 
   // Mate 등록·정산 (실서비스 모드)
@@ -345,9 +348,12 @@ const ko: Record<Key, string> = {
   'chat.ph': '메시지 입력…',
   'chat.send': '보내기',
   'chat.new': '새 메시지',
-  'chat.safety': '결제와 예약은 Inspecmate 안에서만 해주세요. 카드·계좌 정보는 채팅으로 보내지 마세요.',
+  'chat.safety': '결제와 예약은 결제가 보호되는 Inspecmate 안에서만 해주세요. 전화번호·이메일·링크는 자동으로 가려지고, 앱 밖 거래를 유도하면 계정이 정지될 수 있어요.',
   'chat.empty': '아직 메시지가 없어요. {name} 님에게 인사하고 알려줄 내용을 보내보세요.',
   'chat.closed': '의뢰가 취소되어 채팅이 닫혔어요.',
+  'chat.closedDone': '의뢰 완료 {days}일이 지나 채팅이 닫혔어요. 지난 메시지는 계속 볼 수 있어요.',
+  'chat.hidden': '[연락처 숨김]',
+  'chat.maskedToast': '연락처는 가려서 보냈어요. 예약과 결제는 Inspecmate 안에서 해주세요.',
   'chat.demoReply': '네, 확인했어요! (데모 답장)',
 
   'mate.joinTitle': 'Mate로 활동하기',

@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { Screen } from '@/components/screen';
 import { Callout, ICONS, T } from '@/components/ui';
 import { C, R } from '@/constants/theme';
-import { canChat, useChat, type Message } from '@/lib/chat';
+import { CHAT_DAYS_AFTER_DONE, HIDDEN, canChat, chatWritable, useChat, type Message } from '@/lib/chat';
 import { setOpenScreen } from '@/lib/push';
 import { useJob, useStore } from '@/lib/store';
 
@@ -32,7 +32,7 @@ export default function Chat() {
   // 내가 의뢰인이면 상대는 Mate, 아니면 의뢰인
   const iAmClient = live ? !!job.mine : mode === 'requester';
   const otherName = iAmClient ? mates[job.mateId ?? '']?.name ?? 'Mate' : job.requester || t('task.client');
-  const open = canChat(job);
+  const open = chatWritable(job);
 
   async function submit() {
     if (!text.trim() || sending) return;
@@ -70,7 +70,7 @@ export default function Chat() {
         <T v="muted">{job.address}, {job.suburb} · {fmtDate(job.date)} {job.time}</T>
       </View>
       <Callout icon={ICONS.lock}>{t('chat.safety')}</Callout>
-      {!open && <Callout tone="amber">{t('chat.closed')}</Callout>}
+      {!open && <Callout tone="amber">{canChat(job) ? t('chat.closedDone', { days: CHAT_DAYS_AFTER_DONE }) : t('chat.closed')}</Callout>}
       {loading && <ActivityIndicator color={C.primary} />}
       {!loading && messages.length === 0 && open && <T v="muted" style={{ textAlign: 'center' }}>{t('chat.empty', { name: otherName })}</T>}
       <View style={{ gap: 6 }}>
@@ -79,7 +79,7 @@ export default function Chat() {
           return (
             <View key={m.id} style={{ gap: 6 }}>
               {showDay && <T v="xs" style={{ textAlign: 'center', marginTop: 6 }}>{fmtDate(localDay(m.at))}</T>}
-              <Bubble m={m} mine={m.senderId === myId} />
+              <Bubble m={m} mine={m.senderId === myId} hidden={t('chat.hidden')} />
             </View>
           );
         })}
@@ -92,10 +92,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const localTime = (iso: string) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 
-function Bubble({ m, mine }: { m: Message; mine: boolean }) {
+function Bubble({ m, mine, hidden }: { m: Message; mine: boolean; hidden: string }) {
   return (
     <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
-      <Text style={{ color: mine ? '#fff' : C.fg, fontSize: 15, lineHeight: 21 }}>{m.body}</Text>
+      <Text style={{ color: mine ? '#fff' : C.fg, fontSize: 15, lineHeight: 21 }}>{m.body.split(HIDDEN).join(hidden)}</Text>
       <Text style={{ color: mine ? 'rgba(255,255,255,0.75)' : C.muted, fontSize: 11, alignSelf: 'flex-end' }}>{localTime(m.at)}</Text>
     </View>
   );

@@ -62,7 +62,8 @@ const en: Record<LegalId, LegalDoc> = {
         'We may suspend a Mate for no-shows, late cancellations, false reports or other breaches of these terms.',
       ] },
       { h: '8. Rules for everyone', p: [
-        'Do not harass or threaten anyone, give false information, misuse other people’s personal information or break the law. Do not arrange to pay for, or be paid for, a job outside Inspecmate once you have met through the app.',
+        'Do not harass or threaten anyone, give false information, misuse other people’s personal information or break the law. Do not arrange to pay for, or be paid for, a job outside Inspecmate once you have met through the app, including later jobs with the same person.',
+        'To protect both sides, in-app chat opens once a job is paid, closes 7 days after the job is completed, and automatically hides phone numbers, email addresses and links. We may review flagged messages and suspend accounts that repeatedly try to move jobs or payments outside Inspecmate.',
       ] },
       { h: '9. Reports and content', p: [
         'Mates keep ownership of the photos and notes they upload, and give Inspecmate and the Client a licence to use them to provide and improve the service and to help the Client decide about the property.',
@@ -126,6 +127,7 @@ const en: Record<LegalId, LegalDoc> = {
         '• Requests: property address, inspection time, agent details and your notes.',
         '• Reports: photos, scores and notes uploaded by Mates.',
         '• Mates: check-in time and location at the property, ratings and earnings.',
+        '• Chat messages between a Client and their Mate. Messages are checked automatically to hide contact details and flag attempts to deal outside the app, and may be reviewed to resolve problems.',
         '• Payments: handled by Stripe. We receive the payment status and basic details such as the card brand and last four digits, never your full card number. Mate identity checks and bank details are collected by Stripe.',
       ] },
       { h: 'Why we use it', p: [
@@ -181,7 +183,8 @@ const ko: Record<LegalId, LegalDoc> = {
         '노쇼, 직전 취소, 허위 리포트 등 약관 위반이 있으면 Mate 활동을 정지할 수 있어요.',
       ] },
       { h: '8. 모두가 지킬 규칙', p: [
-        '괴롭힘·위협, 허위 정보, 타인 개인정보 오용, 불법 행위는 금지됩니다. 앱에서 만난 뒤 앱 밖에서 따로 돈을 주고받으며 의뢰를 진행하면 안 돼요.',
+        '괴롭힘·위협, 허위 정보, 타인 개인정보 오용, 불법 행위는 금지됩니다. 앱에서 만난 뒤 앱 밖에서 따로 돈을 주고받으며 의뢰를 진행하면 안 돼요. 같은 사람과의 다음 의뢰도 마찬가지예요.',
+        '양쪽을 보호하기 위해 앱 채팅은 결제 후에 열리고, 의뢰 완료 7일 뒤 닫히며, 전화번호·이메일·링크는 자동으로 가려집니다. 표시된 메시지는 운영자가 확인할 수 있고, 의뢰나 결제를 반복해서 앱 밖으로 옮기려는 계정은 정지될 수 있어요.',
       ] },
       { h: '9. 리포트와 콘텐츠', p: [
         'Mate가 올린 사진과 메모의 소유권은 Mate에게 있으며, Inspecmate와 의뢰인이 서비스 제공·개선과 매물 판단을 위해 사용할 수 있도록 허락하는 것으로 봅니다.',
@@ -245,6 +248,7 @@ const ko: Record<LegalId, LegalDoc> = {
         '• 의뢰: 매물 주소, 인스펙션 시간, 중개인 정보, 요청 메모.',
         '• 리포트: Mate가 올린 사진, 점수, 메모.',
         '• Mate: 현장 체크인 시각과 위치, 평점, 수익.',
+        '• 채팅: 의뢰인과 Mate가 주고받은 메시지. 연락처를 가리고 앱 밖 거래 시도를 표시하기 위해 자동으로 확인하며, 문제 해결을 위해 운영자가 볼 수 있어요.',
         '• 결제: Stripe가 처리해요. 저희는 결제 상태와 카드 종류·끝 4자리 같은 기본 정보만 받고 카드 번호 전체는 받지 않아요. Mate 신원 확인과 은행 정보도 Stripe가 수집합니다.',
       ] },
       { h: '이용 목적', p: [

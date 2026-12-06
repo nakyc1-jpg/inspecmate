@@ -102,3 +102,18 @@
 | 메시지 보낼 때 "permission denied" / "row-level security" | 그 의뢰의 의뢰인이나 배정된 Mate 계정이 아니에요. |
 | push_tokens 표가 비어 있음 | 웹·Expo Go에서는 토큰이 안 생겨요. 3단계의 개발용 앱에서 로그인하고 알림을 허용했는지 확인. `app.json`에 projectId가 있는지 확인. |
 | notifications 표엔 있는데 알림이 안 옴 | 3-2단계(Firebase, FCM 키 업로드)를 확인하세요. 휴대폰 설정에서 Inspecmate 알림이 켜져 있는지도 확인. |
+
+---
+
+## 직거래 방지 (채팅 SQL 다음에 한 번 실행)
+
+`supabase/migrations/20261206040000_chat_guard.sql`을 SQL Editor에서 Run 하면:
+
+- 채팅에 **전화번호·이메일·링크**를 쓰면 저장 전에 `[연락처 숨김]`으로 바뀝니다. (숫자 사이 띄어쓰기, "at/dot"으로 쓴 이메일도 잡아요. 완벽하진 않아요)
+- 연락처를 가렸거나 카톡·WhatsApp·현금·계좌 같은 말이 들어간 메시지는 **flagged**로 표시돼요.
+  - 확인: **Table Editor → messages** 에서 `flagged` = true로 필터
+  - 사람별 횟수: SQL Editor에서 `select * from flagged_chat_senders;`
+- 의뢰 **완료 7일 뒤** 채팅을 닫아요(지난 메시지는 계속 볼 수 있어요).
+- 약관 8조와 개인정보 처리방침에 같은 내용이 들어갔어요.
+
+여러 번 실행해도 괜찮아요.

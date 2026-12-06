@@ -98,6 +98,23 @@ export async function releaseToMate(paymentId: string) {
   return { ...p, status: 'released', transfer_id: transfer.id };
 }
 
+/**
+ * 리포트 확정: 의뢰를 완료(completed)로 바꾸고 보관 중인 결제를 Mate에게 지급.
+ * 의뢰인의 "결제 확정" 버튼(release-payment)과 48시간 자동 확정(auto-confirm)이 함께 씁니다.
+ */
+export async function completeAndRelease(jobId: string) {
+  const { data: payment } = await admin.from('payments').select('id')
+    .eq('job_id', jobId).in('status', ['held', 'release_pending', 'released']).maybeSingle();
+  if (!payment) throw new HttpError(409, 'No held payment for this job');
+
+  // 상태를 먼저 완료로 바꿔 중복 확정을 막고, 지급은 멱등 키로 한 번만
+  const { data: done } = await admin.from('jobs').update({ status: 'completed' })
+    .eq('id', jobId).eq('status', 'reported').select('id').maybeSingle();
+  if (!done) throw new HttpError(409, 'Already confirmed');
+
+  return await releaseToMate(payment.id);
+}
+
 /** Stripe 계정 상태를 DB에 반영하고, 지급 대기 중인 건이 있으면 지급합니다. (Accounts v2) */
 export async function syncPayoutAccount(accountId: string) {
   const account = await stripe.v2.core.accounts.retrieve(accountId, { include: ['configuration.recipient'] });

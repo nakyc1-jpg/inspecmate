@@ -21,6 +21,14 @@ const hhmm = (iso?: string | null) => {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
+/** 리포트 제출 48시간 후 자동 확정 (서버 auto-confirm 함수와 같은 기준) */
+export const AUTO_CONFIRM_HOURS = 48;
+const autoConfirmOf = (submitted?: string | null) => {
+  if (!submitted) return undefined;
+  const d = new Date(Date.parse(submitted) + AUTO_CONFIRM_HOURS * 3600e3);
+  const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return { date, time: hhmm(d.toISOString()) };
+};
 
 const COLORS = ['#1F5EFF', '#127F4D', '#9A6300', '#7A3FD1', '#C2410C', '#0E7490'];
 const colorFor = (id: string) => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
@@ -72,6 +80,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       summary: rep.summary,
       appLink: rep.app_link,
       submittedAt: hhmm(rep.submitted_at),
+      autoConfirm: autoConfirmOf(rep.submitted_at),
     };
     return {
       id: r.id,

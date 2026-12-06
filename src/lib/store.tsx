@@ -13,6 +13,7 @@ import { Platform } from 'react-native';
 import { MATES, ME_MATE, nowTime, seedJobs, type Job, type Mate, type Report } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
+import { authStorage } from './auth-storage';
 import { getPushToken } from './push';
 import { LIVE, supabase } from './supabase';
 
@@ -63,6 +64,16 @@ interface Store {
   /** Mate 등록 + 정산 계좌 연결 (Stripe). 준비 완료 true, 미완료 false, 오류 null(오류 안내는 이미 표시) */
   setupPayouts: (checkOnly?: boolean) => Promise<boolean | null>;
   reset: () => void;
+
+  /** 이 의뢰에 아직 안 읽은 채팅 메시지가 있는지 */
+  hasUnread: (job: Job) => boolean;
+  /** 채팅을 읽음으로 표시 (채팅 화면에서 호출) */
+  markChatRead: (jobId: string, at?: string) => void;
+}
+
+const READ_KEY = 'inspecmate.chatRead';
+function loadReads(): Record<string, string> {
+  try { return JSON.parse(authStorage?.getItem(READ_KEY) ?? '{}') ?? {}; } catch { return {}; }
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -93,6 +104,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const pushToken = useRef<string | null>(null);
   const langSynced = useRef<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  // 채팅을 마지막으로 읽은 시각 (의뢰 id → ISO). 이 기기에만 저장합니다.
+  const [reads, setReads] = useState<Record<string, string>>(loadReads);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const t = useMemo(() => makeT(lang), [lang]);
   const tRef = useRef(t);
@@ -328,6 +341,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh]);
 
+  const hasUnread = useCallback((job: Job) => !!job.lastMessageAt && (!reads[job.id] || job.lastMessageAt > reads[job.id]), [reads]);
+  const markChatRead = useCallback((jobId: string, at?: string) => {
+    const now = new Date().toISOString();
+    const when = at && at > now ? at : now; // 기기 시계가 서버보다 느려도 읽음으로 처리
+    setReads(r => {
+      if (r[jobId] && r[jobId] >= when) return r;
+      const next = { ...r, [jobId]: when };
+      try { authStorage?.setItem(READ_KEY, JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, []);
+
   const reset = useCallback(() => {
     if (LIVE) { refresh(); return; }
     setJobs(seedJobs()); setMode('requester');
@@ -338,8 +363,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
     create, cancel, apply, bookAndPay, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset,
+    hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast,
-    create, cancel, apply, bookAndPay, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset]);
+    create, cancel, apply, bookAndPay, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

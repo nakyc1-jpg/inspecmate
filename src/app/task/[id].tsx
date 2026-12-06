@@ -16,7 +16,7 @@ import { useJob, useStore } from '@/lib/store';
 export default function MateTask() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { live, meId, isMate, apply, checkIn: doCheckIn, showToast, t, fmtDate } = useStore();
+  const { live, meId, isMate, apply, checkIn: doCheckIn, showToast, t, fmtDate, hasUnread } = useStore();
   const [locating, setLocating] = useState(false);
 
   if (!job) return <Screen back={t('back.list')}><T v="muted">{t('task.notFound')}</T></Screen>;
@@ -54,7 +54,7 @@ export default function MateTask() {
         ? <Callout tone="green">{t('task.applied') + (job.mine ? t('task.appliedDemo') : '')}</Callout>
         : (!live || !job.mine) && isMate && <Button label={t('task.apply')} onPress={async () => { if (await apply(job.id)) showToast(t('task.appliedToast')); }} />)}
 
-      {mine && canChat(job) && <Button kind="ghost" label={t('chat.open', { name: job.requester || t('task.client') })} onPress={() => router.push(`/chat/${job.id}`)} />}
+      {mine && canChat(job) && <Button kind="ghost" label={t('chat.open', { name: job.requester || t('task.client') }) + (hasUnread(job) ? ` · ${t('chat.new')}` : '')} onPress={() => router.push(`/chat/${job.id}`)} />}
       {mine && job.status === 'assigned' && (
         <>
           <Callout icon={ICONS.pin}>{t('task.checkinNote')}</Callout>

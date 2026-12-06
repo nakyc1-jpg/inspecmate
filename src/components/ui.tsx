@@ -192,13 +192,16 @@ export function MateCard({ m, action }: { m: Mate; action?: ReactNode }) {
 }
 
 export function JobSummary({ job, onPress, mateView }: { job: Job; onPress: () => void; mateView?: boolean }) {
-  const { t, fmtDate } = useStore();
+  const { t, fmtDate, hasUnread } = useStore();
   const tier = tierOf(job.tier);
   const tierName = t(`tier.${tier.id}` as Key);
   return (
     <Card onPress={onPress}>
       <Row between>
-        <Pill status={job.status} />
+        <Row>
+          <Pill status={job.status} />
+          {hasUnread(job) && <Pill tone="red" label={t('chat.new')} />}
+        </Row>
         {mateView
           ? <T v="muted"><Text style={{ color: C.fg, fontWeight: '700' }}>{money(payout(job))}</Text>{job.km != null ? ` · ${job.km}km` : ''}</T>
           : <T v="muted">{tierName} · {money(tier.price)}</T>}

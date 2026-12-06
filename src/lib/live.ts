@@ -105,6 +105,13 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
     };
   });
 
+  // 상대방이 보낸 최신 메시지 시각 (새 메시지 표시용). 채팅 SQL 실행 전이면 표가 없어서 건너뜁니다.
+  const lastMsg: Record<string, string> = {};
+  const msgs = await db().from('messages').select('job_id, created_at').neq('sender_id', userId)
+    .order('created_at', { ascending: false }).limit(500);
+  if (!msgs.error) (msgs.data as { job_id: string; created_at: string }[]).forEach(m => { lastMsg[m.job_id] ??= m.created_at; });
+  jobs.forEach(j => { j.lastMessageAt = lastMsg[j.id]; });
+
   const ids = [...new Set([userId, ...jobs.flatMap(j => [...j.applicants, ...(j.mateId ? [j.mateId] : [])])])];
   const profs = ok(await db().from('profiles').select('id, full_name, is_mate, mate_bio, mate_langs, badges, rating, jobs_done').in('id', ids)) as ProfileRow[];
   const mates: Record<string, Mate> = {};
@@ -161,6 +168,7 @@ export function subscribe(onChange: () => void) {
   const ch = db().channel('inspecmate-changes')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, onChange)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, onChange)
     .subscribe();
   return () => { db().removeChannel(ch); };
 }

@@ -48,6 +48,15 @@ const en = {
   'legal.updated': 'Last updated {date}',
   'legal.draft': 'Draft for review. This text has not yet been checked by a lawyer and may change before launch.',
 
+  // 채팅
+  'chat.open': 'Message {name}',
+  'chat.ph': 'Write a message…',
+  'chat.send': 'Send',
+  'chat.safety': 'Keep payments and bookings inside Inspecmate. Never share card or bank details in chat.',
+  'chat.empty': 'No messages yet. Say hi to {name} and share anything they should know.',
+  'chat.closed': 'This chat is closed because the request was cancelled.',
+  'chat.demoReply': 'Thanks, got it! (demo reply)',
+
   // Mate 등록·정산 (실서비스 모드)
   'mate.joinTitle': 'Become a Mate',
   'mate.joinBody': 'Earn {pct}% of every inspection you attend. Set up payouts with Stripe (ID check and an Australian bank account), then start applying for jobs.',
@@ -328,6 +337,15 @@ const ko: Record<Key, string> = {
   'legal.section': '약관 및 정책',
   'legal.updated': '최종 수정 {date}',
   'legal.draft': '검토용 초안입니다. 아직 변호사 검토 전이라 출시 전에 바뀔 수 있어요. 영어본이 기준이며 한국어는 참고용 번역입니다.',
+
+  // 채팅
+  'chat.open': '{name} 님과 채팅',
+  'chat.ph': '메시지 입력…',
+  'chat.send': '보내기',
+  'chat.safety': '결제와 예약은 Inspecmate 안에서만 해주세요. 카드·계좌 정보는 채팅으로 보내지 마세요.',
+  'chat.empty': '아직 메시지가 없어요. {name} 님에게 인사하고 알려줄 내용을 보내보세요.',
+  'chat.closed': '의뢰가 취소되어 채팅이 닫혔어요.',
+  'chat.demoReply': '네, 확인했어요! (데모 답장)',
 
   'mate.joinTitle': 'Mate로 활동하기',
   'mate.joinBody': '다녀온 인스펙션마다 의뢰 금액의 {pct}%를 받아요. Stripe에서 정산 설정(신분 확인, 호주 은행 계좌)을 마치면 일감에 지원할 수 있어요.',

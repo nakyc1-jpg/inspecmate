@@ -1,6 +1,6 @@
 // Mate용 일감 상세: 지원, GPS 체크인, 리포트 작성·제출
 import * as ImagePicker from 'expo-image-picker';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { Field, ScorePicker } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, ReportView, Row, T, areaLabel, checkinText } from '@/components/ui';
 import { C } from '@/constants/theme';
+import { canChat } from '@/lib/chat';
 import { DEFAULT_ROOMS, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type Job, type Photo, type RoomKind } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { useJob, useStore } from '@/lib/store';
@@ -53,6 +54,7 @@ export default function MateTask() {
         ? <Callout tone="green">{t('task.applied') + (job.mine ? t('task.appliedDemo') : '')}</Callout>
         : (!live || !job.mine) && isMate && <Button label={t('task.apply')} onPress={async () => { if (await apply(job.id)) showToast(t('task.appliedToast')); }} />)}
 
+      {mine && canChat(job) && <Button kind="ghost" label={t('chat.open', { name: job.requester || t('task.client') })} onPress={() => router.push(`/chat/${job.id}`)} />}
       {mine && job.status === 'assigned' && (
         <>
           <Callout icon={ICONS.pin}>{t('task.checkinNote')}</Callout>

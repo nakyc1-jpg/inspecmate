@@ -98,7 +98,11 @@ export default function RequesterJob() {
 
       {job.status === 'reported' && (
         <>
-          <Callout icon={ICONS.lock}>{t('job.confirmNote')}</Callout>
+          <Callout icon={ICONS.lock}>
+            {job.report?.autoConfirm
+              ? t('job.confirmNoteAt', { when: `${fmtDate(job.report.autoConfirm.date)} ${job.report.autoConfirm.time}` })
+              : t('job.confirmNote')}
+          </Callout>
           <Button label={t('job.confirm')} disabled={busy} onPress={async () => { setBusy(true); const ok = await confirm(job.id); setBusy(false); if (ok) showToast(t('job.confirmed')); }} />
           <Button kind="danger" label={t('job.dispute')} onPress={async () => { if (await dispute(job.id)) showToast(t('job.disputed')); }} />
         </>

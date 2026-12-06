@@ -88,14 +88,14 @@ npx supabase login
 # 2) 내 프로젝트와 연결. <project-ref>는 Project URL의 abcdefgh 부분
 npx supabase link --project-ref <project-ref>
 
-# 3) 서버 함수 4개 한 번에 올리기
+# 3) 서버 함수 6개 한 번에 올리기
 npx supabase functions deploy
 
 # 4) Stripe 비밀키 등록
 npx supabase secrets set STRIPE_SECRET_KEY=sk_test_xxxxxxxx
 ```
 
-함수가 잘 올라갔는지는 Supabase **Edge Functions** 메뉴에서 `create-checkout`, `release-payment`, `mate-onboarding`, `stripe-webhook` 4개가 보이면 확인됩니다.
+함수가 잘 올라갔는지는 Supabase **Edge Functions** 메뉴에서 `create-checkout`, `release-payment`, `mate-onboarding`, `stripe-webhook`, `check-in`, `auto-confirm` 6개가 보이면 확인됩니다.
 
 ## 7단계. Stripe 웹훅 연결 (5분)
 
@@ -129,10 +129,36 @@ Stripe가 "결제 완료"를 서버에 알려줘야 Mate가 배정됩니다.
 6. 의뢰인 계정 → **리포트 확인 및 결제 확정**
 7. Stripe 대시보드 **Connect → (Mate 계정) → 활동**에서 A$69 결제 중 A$55.20 송금이 보이면 성공입니다. 남은 A$13.80이 플랫폼 수수료(20%)예요.
 
+## 9단계. 48시간 자동 확정 켜기 (5분)
+
+의뢰인이 리포트를 받고 48시간 동안 확인도, 문제 신고도 하지 않으면 자동으로 확정되고 Mate에게 지급됩니다. 1시간마다 서버가 확인합니다.
+
+1. 6단계의 `npx supabase functions deploy`로 `auto-confirm` 함수까지 올라가 있어야 합니다.
+2. Supabase **SQL Editor** → **New query** → `supabase/migrations/20261206000000_auto_confirm.sql` 내용을 붙여넣기
+3. `← 내 Project URL로 바꾸기` 표시가 있는 줄의 `https://YOUR-PROJECT-REF.supabase.co`를 내 **Project URL**로 바꾸고 **Run**
+   - 비밀값은 SQL이 알아서 만들어 저장하므로 따로 넣을 것이 없습니다.
+4. 확인: 왼쪽 메뉴 **Integrations → Cron**에 `auto-confirm-reports`가 보이면 성공
+
+**48시간 기다리지 않고 테스트하기**: 리포트 제출까지 한 의뢰(의뢰인이 확정하기 전)를 하나 만든 뒤, SQL Editor에서 아래를 실행하면 그 리포트를 49시간 전에 낸 것으로 바꾸고 바로 자동 확정을 돌립니다.
+
+```sql
+update public.reports set submitted_at = now() - interval '49 hours'
+where job_id = (select id from public.jobs where status = 'reported' order by created_at desc limit 1);
+
+select net.http_post(
+  url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/auto-confirm',
+  headers := jsonb_build_object('Content-Type', 'application/json',
+    'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'auto_confirm_secret')),
+  body := '{}'::jsonb);
+```
+
+몇 초 뒤 앱에서 그 의뢰가 **완료**로 바뀌고, Stripe에 Mate 송금이 생기면 성공입니다. 결과는 Supabase **Edge Functions → auto-confirm → Logs**에서 `auto-confirm {"confirmed":[...]}`로도 볼 수 있어요.
+
 ## 운영 메모
 
 - **문제 신고(dispute)**: 결제는 보관 상태로 남습니다. 지금은 Stripe 대시보드 **Payments**에서 해당 결제를 직접 환불하거나, 문제가 없으면 의뢰인에게 확정을 요청하세요. (관리자 화면은 다음 단계)
 - **결제 후 의뢰가 이미 다른 사람에게 배정된 경우**(동시 결제 등): 서버가 자동 환불합니다.
+- **48시간 자동 확정**: 리포트 제출 시각 기준입니다. 문제 신고한 건은 자동 확정하지 않습니다. 확정 후 Stripe 송금이 일시적으로 실패한 건은 다음 정각 실행에서 다시 시도합니다.
 - **Mate 정산 설정 전 확정된 건**: 지급 대기(`release_pending`)로 두었다가, Mate가 설정을 마치면 자동 지급합니다.
 - **실제 결제로 전환**: Stripe에서 사업자 정보(ABN 등)를 완성하고 라이브 모드의 `sk_live_...`와 라이브 웹훅 시크릿으로 6·7단계를 다시 하면 됩니다. 라이브 전환 전에 이용약관·환불 정책 페이지가 필요합니다.
 
@@ -140,7 +166,6 @@ Stripe가 "결제 완료"를 서버에 알려줘야 Mate가 배정됩니다.
 
 ## 아직 남은 것 (다음 작업 후보)
 
-- 리포트 확인 48시간 후 자동 확정 (앱 문구에는 있지만 아직 동작하지 않음. Supabase 예약 작업으로 추가 예정)
 - 푸시 알림, 채팅
 - Mate 신분 배지(ID/경찰 확인/ABN)는 지금은 운영자가 DB `profiles.badges`에 직접 넣어야 함
 - 앱 스토어 빌드에서는 결제 후 복귀 주소를 유니버설 링크(https)로 바꾸는 것을 권장
@@ -154,4 +179,5 @@ Stripe가 "결제 완료"를 서버에 알려줘야 Mate가 배정됩니다.
 | "Invalid login credentials" | 이메일·비밀번호 확인. 가입을 먼저 했는지 |
 | 결제 후에도 "Mate booked"로 안 바뀜 | 7단계 웹훅 주소와 `STRIPE_WEBHOOK_SECRET`. Stripe 웹훅 화면에서 실패 기록 확인 |
 | "Missing secret: STRIPE_SECRET_KEY" 오류 | 6단계 4) `secrets set` 다시 실행 |
+| 48시간이 지나도 자동 확정이 안 됨 | 9단계 SQL의 Project URL이 맞는지, `auto-confirm` 함수가 배포됐는지. Edge Functions → auto-confirm → Logs에 401이면 9단계 SQL을 다시 Run |
 | Mate 화면에 일감이 안 보임 | 그 계정에서 "정산 설정하기"를 한 번 눌렀는지 (눌러야 Mate로 등록됨) |

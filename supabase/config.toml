@@ -16,3 +16,7 @@ verify_jwt = false
 
 [functions.check-in]
 verify_jwt = true
+
+# pg_cron이 호출 (로그인 토큰 대신 x-cron-secret 헤더로 확인)
+[functions.auto-confirm]
+verify_jwt = false

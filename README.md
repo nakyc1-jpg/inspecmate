@@ -69,7 +69,7 @@ docs/SETUP_KO.md          Supabase·Stripe 계정 만들기와 키 넣기 (한�
 | --- | --- |
 | ~~메모리 상태, 예시 데이터~~ | ✅ Supabase: 이메일·비밀번호 로그인, 테이블·권한(RLS), Realtime, 사진 Storage |
 | ~~Mate 선택 시 결제 버튼만 있음~~ | ✅ Stripe Checkout 결제·보관, 리포트 확인 시 Stripe Connect로 Mate에게 80% 지급 |
-| 리포트 확인 48시간 후 자동 확정 (문구만) | Supabase 예약 작업(cron)으로 자동 확정 |
+| ~~리포트 확인 48시간 후 자동 확정 (문구만)~~ | ✅ Supabase 예약 작업(pg_cron)이 1시간마다 auto-confirm 함수 호출 |
 | 언어 기본값은 영어 고정 | 기기 언어로 초기값, 선택 언어 저장 (expo-localization) |
 | 체크인 버튼 | expo-location으로 위치 확인, 서버에서 매물 반경 검증 |
 | 사진은 기기에만 | Supabase Storage 업로드, 촬영 시각 검증 |

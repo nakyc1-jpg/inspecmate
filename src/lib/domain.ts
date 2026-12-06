@@ -18,6 +18,8 @@ export interface Report {
   summary: string;
   appLink: string;
   submittedAt: string;
+  /** 의뢰인이 확인하지 않으면 자동 확정되는 시각 (현지 날짜 YYYY-MM-DD, 시각 HH:mm) */
+  autoConfirm?: { date: string; time: string };
 }
 export interface Job {
   id: string;

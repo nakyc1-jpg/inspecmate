@@ -12,6 +12,7 @@ import { Platform } from 'react-native';
 import { MATES, ME_MATE, nowTime, seedJobs, type Job, type Mate, type Report } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
+import { getPushToken } from './push';
 import { LIVE, supabase } from './supabase';
 
 export type Mode = 'requester' | 'mate';
@@ -84,7 +85,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<live.Profile | null>(null);
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<Mode>('requester');
-  const [lang, setLang] = useState<Lang>('en'); // TODO: 기기 언어(expo-localization)로 초기값, 선택값 저장
+  const [lang, setLangState] = useState<Lang>('en'); // TODO: 로그인 전 기본값을 기기 언어(expo-localization)로
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const pushToken = useRef<string | null>(null);
+  const langSynced = useRef<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const t = useMemo(() => makeT(lang), [lang]);
@@ -133,7 +138,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => { clearTimeout(pending); unsub(); };
   }, [userId, refresh]);
 
-  const signOut = useCallback(async () => { await supabase?.auth.signOut(); setMode('requester'); }, []);
+  /* ---------- 실서비스: 푸시 알림 토큰 등록 (지원되는 휴대폰에서만) ---------- */
+  useEffect(() => {
+    if (!LIVE || !userId) return;
+    let alive = true;
+    getPushToken().then(token => {
+      if (!alive || !token) return;
+      pushToken.current = token;
+      live.registerPushToken(token, Platform.OS).catch(e => console.warn('push register failed', e));
+    });
+    return () => { alive = false; };
+  }, [userId]);
+
+  /* ---------- 언어: 로그인한 사용자의 저장된 언어를 불러오고, 바꾸면 저장 (알림도 이 언어로 옴) ---------- */
+  useEffect(() => {
+    if (!profile || langSynced.current === profile.id) return;
+    langSynced.current = profile.id;
+    if (profile.lang === 'ko' || profile.lang === 'en') {
+      if (profile.lang !== 'en' || langRef.current === 'en') setLangState(profile.lang);
+      else live.saveLang(profile.id, langRef.current).catch(() => {});
+    }
+  }, [profile]);
+
+  const setLang = useCallback((l: Lang) => {
+    setLangState(l);
+    if (LIVE && userId) live.saveLang(userId, l).catch(() => {});
+  }, [userId]);
+
+  const signOut = useCallback(async () => {
+    // 로그아웃한 휴대폰으로는 더 이상 알림이 가지 않게 토큰 삭제
+    if (pushToken.current) await live.unregisterPushToken(pushToken.current).catch(() => {});
+    pushToken.current = null;
+    langSynced.current = null;
+    await supabase?.auth.signOut();
+    setMode('requester');
+  }, []);
 
   /* ---------- 공통 ---------- */
   const patch = useCallback((id: string, p: Partial<Job>) => {
@@ -267,7 +306,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
     create, cancel, apply, bookAndPay, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset,
-  }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, t, toast,
+  }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast,
     create, cancel, apply, bookAndPay, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

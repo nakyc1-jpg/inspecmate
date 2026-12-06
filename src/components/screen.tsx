@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, S } from '@/constants/theme';
@@ -9,9 +9,13 @@ import { useStore, type Mode } from '@/lib/store';
 
 import { ICONS, Icon } from './ui';
 
-/** 모든 화면 공통 틀: 브랜드 헤더 + 의뢰인/Mate 모드 전환 + 스크롤 영역 */
-export function Screen({ children, back }: { children: ReactNode; back?: string }) {
+/**
+ * 모든 화면 공통 틀: 브랜드 헤더 + 의뢰인/Mate 모드 전환 + 스크롤 영역
+ * footer: 스크롤 아래에 고정되는 영역 (채팅 입력창). stickToBottom: 내용이 늘면 맨 아래로 스크롤 (채팅)
+ */
+export function Screen({ children, back, footer, stickToBottom }: { children: ReactNode; back?: string; footer?: ReactNode; stickToBottom?: boolean }) {
   const insets = useSafeAreaInsets();
+  const scroll = useRef<ScrollViewInstance>(null);
   const { mode, setMode, lang, setLang, t, live, profile, mates, meId, signOut } = useStore();
   const myName = live ? profile?.full_name ?? '' : mates[meId]?.name ?? '';
 
@@ -22,7 +26,7 @@ export function Screen({ children, back }: { children: ReactNode; back?: string 
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
         <View style={styles.brandRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -55,7 +59,11 @@ export function Screen({ children, back }: { children: ReactNode; back?: string 
           ))}
         </View>
       </View>
-      <ScrollView contentContainerStyle={{ padding: 18, gap: S.lg, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scroll}
+        contentContainerStyle={{ padding: 18, gap: S.lg, paddingBottom: footer ? 18 : 40 }}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={stickToBottom ? () => scroll.current?.scrollToEnd({ animated: true }) : undefined}>
         {back && (
           <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace(mode === 'requester' ? '/' : '/jobs'))} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Icon name={ICONS.back} color={C.muted} size={16} />
@@ -64,8 +72,9 @@ export function Screen({ children, back }: { children: ReactNode; back?: string 
         )}
         {children}
       </ScrollView>
+      {footer && <View style={[styles.footer, { paddingBottom: insets.bottom + 10 }]}>{footer}</View>}
       <Toast />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -100,5 +109,6 @@ const styles = StyleSheet.create({
   langBtn: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   langOn: { backgroundColor: '#fff' },
   langText: { color: C.navyMuted, fontSize: 12, fontWeight: '600' },
+  footer: { borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.surface, paddingHorizontal: 12, paddingTop: 10 },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 24, backgroundColor: C.navy, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, maxWidth: '90%' },
 });

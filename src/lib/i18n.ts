@@ -38,6 +38,15 @@ const en = {
   'auth.signOut': 'Sign out',
   'auth.signedIn': 'Signed in.',
 
+  // 채팅
+  'chat.open': 'Message {name}',
+  'chat.ph': 'Write a message…',
+  'chat.send': 'Send',
+  'chat.safety': 'Keep payments and bookings inside Inspecmate. Never share card or bank details in chat.',
+  'chat.empty': 'No messages yet. Say hi to {name} and share anything they should know.',
+  'chat.closed': 'This chat is closed because the request was cancelled.',
+  'chat.demoReply': 'Thanks, got it! (demo reply)',
+
   // Mate 등록·정산 (실서비스 모드)
   'mate.joinTitle': 'Become a Mate',
   'mate.joinBody': 'Earn {pct}% of every inspection you attend. Set up payouts with Stripe (ID check and an Australian bank account), then start applying for jobs.',
@@ -300,6 +309,15 @@ const ko: Record<Key, string> = {
   'auth.checkEmail': '계정을 만들었어요. {email}(으)로 보낸 확인 메일의 링크를 누른 뒤 여기서 로그인하세요.',
   'auth.signOut': '로그아웃',
   'auth.signedIn': '로그인했어요.',
+
+  // 채팅
+  'chat.open': '{name} 님과 채팅',
+  'chat.ph': '메시지 입력…',
+  'chat.send': '보내기',
+  'chat.safety': '결제와 예약은 Inspecmate 안에서만 해주세요. 카드·계좌 정보는 채팅으로 보내지 마세요.',
+  'chat.empty': '아직 메시지가 없어요. {name} 님에게 인사하고 알려줄 내용을 보내보세요.',
+  'chat.closed': '의뢰가 취소되어 채팅이 닫혔어요.',
+  'chat.demoReply': '네, 확인했어요! (데모 답장)',
 
   'mate.joinTitle': 'Mate로 활동하기',
   'mate.joinBody': '다녀온 인스펙션마다 의뢰 금액의 {pct}%를 받아요. Stripe에서 정산 설정(신분 확인, 호주 은행 계좌)을 마치면 일감에 지원할 수 있어요.',

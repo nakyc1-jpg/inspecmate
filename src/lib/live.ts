@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { BadgeId, Job, Mate, Photo, Report, Status, TierId } from './domain';
 import { callFunction, supabase } from './supabase';
 
-export interface Profile { id: string; full_name: string; is_mate: boolean; payouts_enabled: boolean }
+export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; payouts_enabled: boolean }
 
 const db = (): SupabaseClient => {
   if (!supabase) throw new Error('Supabase is not configured');
@@ -39,11 +39,12 @@ const toMate = (p: ProfileRow): Mate => ({
 
 export async function getProfile(userId: string): Promise<Profile | null> {
   const [p, acct] = await Promise.all([
-    db().from('profiles').select('id, full_name, is_mate').eq('id', userId).maybeSingle(),
+    db().from('profiles').select('*').eq('id', userId).maybeSingle(),
     db().from('mate_payout_accounts').select('payouts_enabled').eq('mate_id', userId).maybeSingle(),
   ]);
   const row = ok(p) as Omit<Profile, 'payouts_enabled'> | null;
-  return row && { ...row, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
+  // lang 열은 채팅·푸시 SQL을 실행한 뒤에 생깁니다. 없어도 동작하도록 select('*')로 읽습니다.
+  return row && { id: row.id, full_name: row.full_name, is_mate: row.is_mate, lang: row.lang, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
 }
 
 /** 내가 볼 수 있는 의뢰 전체 + 관련 Mate 프로필 (권한은 DB의 RLS가 걸러줌) */
@@ -146,6 +147,38 @@ export function subscribe(onChange: () => void) {
   const ch = db().channel('inspecmate-changes')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, onChange)
+    .subscribe();
+  return () => { db().removeChannel(ch); };
+}
+
+/** 알림 언어 저장. 채팅·푸시 SQL 실행 전이면 열이 없어 실패하지만 무시합니다. */
+export async function saveLang(userId: string, lang: string) {
+  await db().from('profiles').update({ lang }).eq('id', userId);
+}
+
+/* ---------- 푸시 토큰 ---------- */
+export const registerPushToken = (token: string, platform: string) => rpc('register_push_token', { p_token: token, p_platform: platform });
+export const unregisterPushToken = (token: string) => rpc('unregister_push_token', { p_token: token });
+
+/* ---------- 채팅 ---------- */
+export interface Message { id: string; jobId: string; senderId: string; body: string; at: string }
+interface MessageRow { id: string; job_id: string; sender_id: string; body: string; created_at: string }
+const toMessage = (r: MessageRow): Message => ({ id: r.id, jobId: r.job_id, senderId: r.sender_id, body: r.body, at: r.created_at });
+
+export async function loadMessages(jobId: string): Promise<Message[]> {
+  const rows = ok(await db().from('messages').select('*').eq('job_id', jobId).order('created_at').limit(500)) as MessageRow[];
+  return rows.map(toMessage);
+}
+
+export async function sendMessage(jobId: string, body: string): Promise<Message> {
+  return toMessage(ok(await db().from('messages').insert({ job_id: jobId, body }).select('*').single()) as MessageRow);
+}
+
+/** 이 의뢰의 새 메시지를 실시간으로 받습니다. 해제 함수를 돌려줍니다. */
+export function subscribeMessages(jobId: string, onMessage: (m: Message) => void) {
+  const ch = db().channel(`chat-${jobId}`)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `job_id=eq.${jobId}` },
+      p => onMessage(toMessage(p.new as MessageRow)))
     .subscribe();
   return () => { db().removeChannel(ch); };
 }

@@ -24,7 +24,7 @@
 ## 1단계. 데이터베이스 업데이트 (3분) — 채팅·알림 둘 다 필요
 
 1. Supabase 대시보드 → 왼쪽 **SQL Editor** → **New query**
-2. 저장소의 `supabase/migrations/20261206000000_chat_push.sql` 파일 내용을 **전부 복사해서 붙여넣고 Run**
+2. 저장소의 `supabase/migrations/20261206030000_chat_push.sql` 파일 내용을 **전부 복사해서 붙여넣고 Run**
 3. "Success. No rows returned"가 나오면 끝. 왼쪽 **Table Editor**에 `messages`, `push_tokens`, `notifications`가 보이면 성공입니다.
 
 > 이 SQL은 **한 번만** 실행하세요. 두 번 실행하면 "already exists" 오류가 납니다(이미 적용됐다는 뜻이라 괜찮아요).

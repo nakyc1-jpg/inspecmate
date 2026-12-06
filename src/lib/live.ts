@@ -102,6 +102,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       checkIn: r.checkin_at ? { time: hhmm(r.checkin_at), note: r.checkin_note ?? '', distanceM: r.checkin_distance_m ?? null } : undefined,
       report,
       review: rev ? { stars: rev.stars, text: rev.body } : undefined,
+      completedAt: r.completed_at ?? undefined,
     };
   });
 

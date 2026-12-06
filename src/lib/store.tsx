@@ -10,7 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { MATES, ME_MATE, nowTime, seedJobs, type Job, type Mate, type Report } from './domain';
+import { MATES, ME_MATE, addDays, nowTime, seedJobs, type Credit, type Job, type Mate, type Promos, type Report, type TierId } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
@@ -54,6 +54,12 @@ interface Store {
   apply: (jobId: string) => Promise<boolean>;
   /** 의뢰인이 Mate를 선택하고 바로 결제. 결제가 확인되면 true. 금액은 리포트 확인 전까지 보관됩니다. */
   bookAndPay: (jobId: string, mateId: string) => Promise<boolean>;
+  /** 할인 현황 (신규 쿠폰 대상 여부, 사용 가능한 묶음권 쿠폰) */
+  promos: Promos;
+  /** 3회 묶음권 구매 (Stripe 결제). 쿠폰이 발급되면 true */
+  buyBundle: (tier: TierId) => Promise<boolean>;
+  /** 묶음권 쿠폰으로 Mate 예약 (결제창 없음) */
+  bookWithCredit: (jobId: string, mateId: string) => Promise<boolean>;
   /** GPS 체크인: 기기 위치를 받아 서버가 매물과의 거리를 확인. 데모는 위치 확인 없이 note로 체크인 */
   checkIn: (jobId: string, demoNote: string) => Promise<boolean>;
   submitReport: (jobId: string, report: ReportInput) => Promise<boolean>;
@@ -96,6 +102,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(!LIVE);
   const [profile, setProfile] = useState<live.Profile | null>(null);
+  // 데모: 신규 쿠폰 대상, 쿠폰 없음에서 시작
+  const [promos, setPromos] = useState<Promos>({ welcome: true, credits: [] });
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<Mode>('requester');
   const [lang, setLangState] = useState<Lang>('en'); // TODO: 로그인 전 기본값을 기기 언어(expo-localization)로
@@ -132,8 +140,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async (): Promise<Job[] | null> => {
     if (!LIVE || !userId) return null;
     try {
-      const [p, all] = await Promise.all([live.getProfile(userId), live.loadAll(userId)]);
+      const [p, all, pr] = await Promise.all([live.getProfile(userId), live.loadAll(userId), live.loadPromos().catch(() => null)]);
       setProfile(p);
+      if (pr) setPromos(pr);
       setJobs(all.jobs);
       setMates(all.mates);
       return all.jobs;
@@ -243,6 +252,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const bookAndPay = useCallback(async (jobId: string, mateId: string) => {
     if (!LIVE) {
       setJobs(js => js.map(j => (j.id === jobId && j.status === 'open' ? { ...j, status: 'assigned', mateId, paid: true } : j)));
+      setPromos(p => ({ ...p, welcome: false })); // 데모: 첫 예약에 신규 쿠폰 사용
       return true;
     }
     try {
@@ -261,6 +271,42 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return false;
     }
   }, [refresh]);
+
+  const buyBundle = useCallback(async (tier: TierId) => {
+    if (!LIVE) {
+      const exp = addDays(365);
+      const add: Credit[] = [0, 1, 2].map(i => ({ id: `c${Date.now()}-${i}`, tier, expiresAt: exp }));
+      setPromos(p => ({ ...p, credits: [...p.credits, ...add] }));
+      return true;
+    }
+    try {
+      const before = promos.credits.length;
+      const back = Linking.createURL('/bundles');
+      const { url } = await live.buyBundle(tier, back);
+      await openStripe(url, back);
+      // 쿠폰 발급은 Stripe 웹훅이 서버에서 처리합니다. 반영될 때까지 잠시 기다립니다.
+      for (let i = 0; i < 8; i++) {
+        const pr = await live.loadPromos();
+        setPromos(pr);
+        if (pr.credits.length > before) return true;
+        await sleep(1500);
+      }
+      return false;
+    } catch (e) {
+      setToast(tRef.current('error', { msg: (e as Error).message }));
+      return false;
+    }
+  }, [promos.credits.length]);
+
+  const bookWithCredit = useCallback(async (jobId: string, mateId: string) => {
+    if (LIVE) return run(() => live.bookWithCredit(jobId, mateId));
+    const job = jobs.find(j => j.id === jobId);
+    const credit = job && promos.credits.find(c => c.tier === job.tier);
+    if (!job || !credit) return false;
+    setPromos(p => ({ welcome: false, credits: p.credits.filter(c => c.id !== credit.id) }));
+    patch(jobId, { status: 'assigned', mateId, paid: true });
+    return true;
+  }, [run, jobs, promos.credits, patch]);
 
   const checkIn = useCallback(async (jobId: string, demoNote: string) => {
     if (!LIVE) {
@@ -355,17 +401,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     if (LIVE) { refresh(); return; }
-    setJobs(seedJobs()); setMode('requester');
+    setJobs(seedJobs()); setMode('requester'); setPromos({ welcome: true, credits: [] });
   }, [refresh]);
 
   const value = useMemo<Store>(() => ({
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
-    create, cancel, apply, bookAndPay, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset,
+    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset,
     hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast,
-    create, cancel, apply, bookAndPay, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset, hasUnread, markChatRead]);
+    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

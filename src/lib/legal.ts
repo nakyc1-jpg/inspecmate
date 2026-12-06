@@ -47,6 +47,8 @@ const en: Record<LegalId, LegalDoc> = {
         'Prices are Basic A$49, Standard A$69 and Premium A$89, including GST.',
         'Posting a request is free. You pay the full price when you select a Mate. Payments are processed by Stripe; we do not store your card details.',
         'We hold your payment until you confirm the report. If you neither confirm the report nor report a problem within 48 hours of receiving it, the report is confirmed automatically. The payment is then released to the Mate, less our service fee.',
+        'Welcome coupon: your first paid booking is 10% off. It is applied automatically when you pay by card, can be used once per person, and cannot be combined with a 3-pack credit.',
+        '3-pack: you can buy 3 inspections of the same service level in advance at 10% off. Each credit can be used for one booking of that service level, instead of paying by card, within 1 year of purchase. Credits cannot be exchanged for cash or transferred to another account, except as set out in our Refund Policy.',
       ] },
       { h: '5. Cancellations and refunds', p: [
         'Cancellations and refunds are covered by our Refund Policy, which forms part of these terms.',
@@ -58,7 +60,7 @@ const en: Record<LegalId, LegalDoc> = {
       { h: '7. Mates', p: [
         'Mates are independent contractors, not employees or agents of Inspecmate. To accept jobs, a Mate must hold an ABN, complete identity verification and set up payouts with Stripe.',
         'Mates must arrive on time, check in at the property, follow the agent’s instructions and the law, and give an honest, accurate report. Photos must not show the occupants or their personal documents.',
-        'For each completed job the Mate receives 80% of the price paid and Inspecmate keeps 20% as its service fee. Payouts are made through Stripe Connect and are subject to Stripe’s Connected Account Agreement. Mates are responsible for their own tax, superannuation and GST obligations.',
+        'For each completed job the Mate receives 80% of the listed price for the service and Inspecmate keeps the rest as its service fee. Client discounts (welcome coupon, 3-pack) come out of Inspecmate’s fee, so they never reduce what the Mate receives. Payouts are made through Stripe Connect and are subject to Stripe’s Connected Account Agreement. Mates are responsible for their own tax, superannuation and GST obligations.',
         'We may suspend a Mate for no-shows, late cancellations, false reports or other breaches of these terms.',
       ] },
       { h: '8. Rules for everyone', p: [
@@ -102,6 +104,13 @@ const en: Record<LegalId, LegalDoc> = {
         '• The Mate cancels or does not show up: full refund.',
         '• The agent cancels the inspection, or the property is no longer available: full refund.',
         '• Something is wrong with the report: use “Report a problem” within 48 hours of receiving it. The payment stays on hold while we review, and we contact you within 48 hours. Depending on what happened, you may get a full or partial refund.',
+        'Refunds are of the amount you actually paid. If you used the welcome coupon and the booking is fully refunded, you can use the coupon again.',
+      ] },
+      { h: '3-packs', p: [
+        '• Credits are valid for 1 year from the date of purchase. A booking must be made with the credit before it expires. Credits that are not used within 1 year expire and are not refunded.',
+        '• Unused credits can be refunded at any time before they expire. You get back the price you paid per credit (the 3-pack price divided by 3). Email us to ask for this.',
+        '• A booking made with a credit follows the rules above, with your credit returned instead of a card refund: if you cancel 24 hours or more before, or the Mate or the agent cancels, the credit is returned. If it would expire within 30 days, we extend it by 30 days.',
+        `• If you cancel a credit booking less than 24 hours before the inspection, the credit is used. We refund ${late}% of the price you paid per credit to your card.`,
       ] },
       { h: 'How to cancel', p: [
         'Before you select a Mate, tap “Cancel request” on the request.',
@@ -168,6 +177,8 @@ const ko: Record<LegalId, LegalDoc> = {
         '가격은 베이직 A$49, 스탠다드 A$69, 프리미엄 A$89이며 GST 포함입니다.',
         '의뢰 등록은 무료이고, Mate를 선택할 때 전액을 결제합니다. 결제는 Stripe가 처리하며 저희는 카드 정보를 저장하지 않아요.',
         '결제 금액은 의뢰인이 리포트를 확인할 때까지 저희가 보관합니다. 리포트를 받은 뒤 48시간 안에 확인이나 문제 신고가 없으면 자동으로 확정되고, 수수료를 뺀 금액이 Mate에게 지급돼요.',
+        '신규 가입 쿠폰: 첫 결제 예약은 10% 할인돼요. 카드로 결제할 때 자동으로 적용되고, 1인 1회만 쓸 수 있으며, 묶음권 쿠폰과 함께 쓸 수 없어요.',
+        '3회 묶음권: 같은 서비스 등급 3회를 10% 할인된 값으로 미리 살 수 있어요. 쿠폰 1장으로 그 등급 예약 1건을 카드 결제 대신 할 수 있고, 구매일로부터 1년 안에 써야 해요. 쿠폰은 환불 정책에 적힌 경우를 빼고는 현금으로 바꾸거나 다른 계정에 넘길 수 없어요.',
       ] },
       { h: '5. 취소와 환불', p: [
         '취소와 환불은 이 약관의 일부인 환불 정책을 따릅니다.',
@@ -179,7 +190,7 @@ const ko: Record<LegalId, LegalDoc> = {
       { h: '7. Mate', p: [
         'Mate는 Inspecmate의 직원이나 대리인이 아닌 독립 계약자입니다. 일을 받으려면 ABN이 있어야 하고 신원 확인과 Stripe 정산 설정을 마쳐야 해요.',
         'Mate는 시간을 지키고, 현장에서 체크인하고, 중개인 안내와 법을 따르며, 정직하고 정확한 리포트를 작성해야 합니다. 사진에 거주자나 거주자의 개인 서류가 나오면 안 돼요.',
-        '완료한 의뢰마다 Mate는 결제 금액의 80%를 받고, Inspecmate는 20%를 서비스 수수료로 가져갑니다. 지급은 Stripe Connect로 이루어지며 Stripe 연결 계정 약관을 따릅니다. 세금, 연금(super), GST는 Mate 본인이 책임져요.',
+        '완료한 의뢰마다 Mate는 서비스 정가의 80%를 받고, 나머지는 Inspecmate가 서비스 수수료로 가져갑니다. 의뢰인 할인(신규 쿠폰, 3회 묶음권)은 Inspecmate 수수료에서 부담하므로 Mate가 받는 금액은 줄지 않아요. 지급은 Stripe Connect로 이루어지며 Stripe 연결 계정 약관을 따릅니다. 세금, 연금(super), GST는 Mate 본인이 책임져요.',
         '노쇼, 직전 취소, 허위 리포트 등 약관 위반이 있으면 Mate 활동을 정지할 수 있어요.',
       ] },
       { h: '8. 모두가 지킬 규칙', p: [
@@ -223,6 +234,13 @@ const ko: Record<LegalId, LegalDoc> = {
         '• Mate가 취소하거나 오지 않음: 전액 환불해요.',
         '• 중개인이 인스펙션을 취소했거나 매물이 더 이상 없음: 전액 환불해요.',
         '• 리포트에 문제가 있음: 받은 뒤 48시간 안에 "문제 신고"를 눌러 주세요. 검토 중에는 결제가 보류되고 48시간 안에 연락드려요. 상황에 따라 전액 또는 일부를 환불합니다.',
+        '환불은 실제로 결제한 금액 기준이에요. 신규 쿠폰을 쓴 예약이 전액 환불되면 쿠폰을 다시 쓸 수 있어요.',
+      ] },
+      { h: '3회 묶음권', p: [
+        '• 쿠폰은 구매일로부터 1년 동안 유효해요. 유효기간 안에 쿠폰으로 예약해야 하고, 1년 안에 쓰지 않은 쿠폰은 소멸되며 환불되지 않아요.',
+        '• 안 쓴 쿠폰은 유효기간 안이라면 언제든 환불받을 수 있어요. 쿠폰 1장당 실제 결제한 값(묶음 금액 ÷ 3)을 돌려드려요. 이메일로 요청해 주세요.',
+        '• 쿠폰으로 한 예약도 위 기준을 따르되, 카드 환불 대신 쿠폰을 돌려드려요. 24시간 이상 전에 취소하거나 Mate·중개인이 취소하면 쿠폰이 돌아오고, 유효기간이 30일 안에 끝나면 30일 연장해 드려요.',
+        `• 쿠폰 예약을 인스펙션 24시간 이내에 취소하면 쿠폰은 사용 처리되고, 쿠폰 1장 값의 ${late}%를 카드로 환불해 드려요.`,
       ] },
       { h: '취소하는 방법', p: [
         'Mate를 선택하기 전이라면 의뢰 화면에서 "의뢰 취소"를 누르세요.',

@@ -23,3 +23,7 @@ verify_jwt = true
 # pg_cron이 호출 (로그인 토큰 대신 x-cron-secret 헤더로 확인)
 [functions.auto-confirm]
 verify_jwt = false
+
+# 매물 링크 자동 채우기 (로그인 사용자만)
+[functions.listing-lookup]
+verify_jwt = true

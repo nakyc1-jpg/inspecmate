@@ -1,16 +1,17 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Checkbox, Field } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Button, Callout, ICONS, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { TIERS, addDays, money, type TierId } from '@/lib/domain';
-import type { Key } from '@/lib/i18n';
+import { formatDate, type Key } from '@/lib/i18n';
+import { agentLine, listingFromText, listingSource, lookupListing, type Inspection, type ListingInfo } from '@/lib/listing';
 import { useStore } from '@/lib/store';
 
-// 데모용 예시 값. 실서비스에서는 빈 폼 + 매물 링크 자동 파싱(3단계 로드맵)
+// 데모용 예시 값. 실서비스에서는 빈 폼 (매물 링크를 붙여넣으면 자동으로 채움)
 const initial = () => ({
   url: 'https://www.realestate.com.au/property-unit-qld-woolloongabba-0000',
   address: '9/120 Logan Rd',
@@ -29,10 +30,82 @@ const empty = () => ({ url: '', address: '', suburb: '', rent: '', date: addDays
 
 /** 의뢰 등록. 결제는 의뢰인이 Mate를 선택할 때 합니다. */
 export default function NewRequest() {
-  const { live, create, showToast, t } = useStore();
+  const { live, create, showToast, t, lang } = useStore();
   const [f, setF] = useState(live ? empty : initial);
   const [busy, setBusy] = useState(false);
-  const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF(p => ({ ...p, [k]: v }));
+  // 사용자가 직접 고친 칸은 자동 채우기가 덮어쓰지 않습니다.
+  const touched = useRef(new Set<string>());
+  // 자동으로 채운 칸. 다른 링크를 넣으면 이 칸들은 비우고 새로 채웁니다. (데모 모드의 예시 값도 포함)
+  const auto = useRef(new Set<string>(live ? [] : ['address', 'suburb', 'rent', 'agent']));
+  const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => { touched.current.add(k); auto.current.delete(k); setF(p => ({ ...p, [k]: v })); };
+
+  // 매물 링크 자동 채우기
+  type Lookup = 'idle' | 'loading' | 'done' | 'partial' | 'none';
+  const [lookup, setLookup] = useState<Lookup>('idle');
+  const [times, setTimes] = useState<Inspection[]>([]);
+  const [paste, setPaste] = useState('');
+  const [pasteMsg, setPasteMsg] = useState<'done' | 'none' | null>(null);
+  const lastUrl = useRef(live ? '' : f.url);
+  const reqId = useRef(0);
+
+  /** 읽어온 정보로, 사용자가 직접 고치지 않은 칸만 채웁니다. */
+  function apply(info: ListingInfo) {
+    const agent = agentLine(info);
+    const next = info.inspections?.[0];
+    setF(p => {
+      const out = { ...p };
+      const put = (k: 'address' | 'suburb' | 'rent' | 'agent' | 'date' | 'time', v?: string) => {
+        if (v && !touched.current.has(k)) { out[k] = v; auto.current.add(k); }
+      };
+      put('address', info.address);
+      put('suburb', info.suburb);
+      put('rent', info.rent ? String(info.rent) : undefined);
+      put('agent', agent);
+      put('date', next?.date);
+      put('time', next?.time);
+      return out;
+    });
+    if (info.inspections?.length) setTimes(info.inspections);
+  }
+
+  useEffect(() => {
+    const url = f.url.trim();
+    if (!/^https?:\/\/\S+\.\S+/i.test(url) || !listingSource(url) || url === lastUrl.current) return;
+    const timer = setTimeout(async () => {
+      lastUrl.current = url;
+      const id = ++reqId.current;
+      setLookup('loading'); setTimes([]); setPasteMsg(null);
+      // 이전 링크에서 채운 값 지우기
+      const base = empty();
+      const stale = [...auto.current]; // setF 안의 함수는 나중에 실행되므로 미리 복사
+      setF(p => {
+        const out = { ...p };
+        for (const k of stale) if (k === 'address' || k === 'suburb' || k === 'rent' || k === 'agent' || k === 'date' || k === 'time') out[k] = base[k];
+        return out;
+      });
+      auto.current.clear();
+      const r = await lookupListing(url);
+      if (id !== reqId.current) return; // 그 사이 링크가 바뀜
+      apply(r.info);
+      const full = !!(r.info.address && r.info.suburb && (r.info.rent || r.info.agency));
+      setLookup(full ? 'done' : r.info.suburb || r.info.address ? 'partial' : 'none');
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [f.url]);
+
+  function fillFromText() {
+    const info = listingFromText(paste);
+    const found = !!(info.address || info.rent || info.inspections?.length);
+    if (found) apply(info);
+    setPasteMsg(found ? 'done' : 'none');
+  }
+
+  const urlHint = lookup === 'loading' ? t('new.lookup.loading')
+    : lookup === 'done' ? t('new.lookup.done')
+    : lookup === 'partial' ? t('new.lookup.partial')
+    : lookup === 'none' ? t('new.lookup.none')
+    : t('new.urlHint');
+  const showPaste = lookup === 'partial' || lookup === 'none' || pasteMsg !== null;
   const valid = !!(f.address && f.suburb && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{2}:\d{2}$/.test(f.time) && f.consent);
 
   async function submit() {
@@ -42,6 +115,8 @@ export default function NewRequest() {
     if (!id) return;
     showToast(t('new.posted'));
     setF(live ? empty() : initial());
+    touched.current.clear(); auto.current = new Set(live ? [] : ['address', 'suburb', 'rent', 'agent']); lastUrl.current = live ? '' : initial().url;
+    setLookup('idle'); setTimes([]); setPaste(''); setPasteMsg(null);
     router.push(`/job/${id}`);
   }
 
@@ -49,7 +124,19 @@ export default function NewRequest() {
     <Screen>
       <T v="h2">{t('new.title')}</T>
       {!live && <T v="muted">{t('new.prefilled')}</T>}
-      <Field label={t('new.url')} hint={t('new.urlHint')} value={f.url} onChangeText={set('url')} autoCapitalize="none" keyboardType="url" />
+      <Field label={t('new.url')} hint={urlHint} value={f.url} onChangeText={v => setF(p => ({ ...p, url: v }))} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="https://www.realestate.com.au/…" />
+      {lookup === 'loading' && <ActivityIndicator color={C.primary} style={{ alignSelf: 'flex-start' }} />}
+      {showPaste && (
+        <Callout tone="amber">
+          <View style={{ gap: 8 }}>
+            <T v="small" style={{ fontWeight: '600' }}>{t('new.paste.title')}</T>
+            <T v="xs">{t('new.paste.help')}</T>
+            <Field placeholder={t('new.paste.ph')} value={paste} onChangeText={setPaste} multiline style={{ minHeight: 70, backgroundColor: C.surface }} />
+            <Button small kind="light" label={t('new.paste.button')} disabled={!paste.trim()} onPress={fillFromText} />
+            {pasteMsg && <T v="xs" style={{ color: pasteMsg === 'done' ? C.green : C.red }}>{t(pasteMsg === 'done' ? 'new.paste.done' : 'new.paste.none')}</T>}
+          </View>
+        </Callout>
+      )}
       <Row style={{ alignItems: 'flex-start' }}>
         <Field label={t('new.address')} value={f.address} onChangeText={set('address')} />
         <Field label={t('new.suburb')} value={f.suburb} onChangeText={set('suburb')} />
@@ -59,6 +146,22 @@ export default function NewRequest() {
         <Field label={t('new.date')} value={f.date} onChangeText={set('date')} />
         <Field label={t('new.time')} value={f.time} onChangeText={set('time')} />
       </Row>
+      {times.length > 1 && (
+        <View style={{ gap: 6 }}>
+          <T v="small" style={{ fontWeight: '600' }}>{t('new.times')}</T>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {times.map(x => {
+              const on = f.date === x.date && f.time === x.time;
+              return (
+                <Pressable key={x.date + x.time} onPress={() => setF(p => ({ ...p, date: x.date, time: x.time }))} accessibilityState={{ selected: on }}
+                  style={{ borderWidth: 1.5, borderColor: on ? C.primary : C.line, backgroundColor: on ? C.tint : C.surface, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 }}>
+                  <T v="xs" style={{ color: on ? C.primary : C.fg, fontWeight: '600' }}>{`${formatDate(x.date, lang)} ${x.time}${x.end ? `–${x.end}` : ''}`}</T>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      )}
       <Row style={{ alignItems: 'flex-start' }}>
         <Field label={t('new.rent')} value={f.rent} onChangeText={set('rent')} keyboardType="number-pad" />
         <Field label={t('new.agent')} value={f.agent} onChangeText={set('agent')} />

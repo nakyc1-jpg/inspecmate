@@ -45,6 +45,8 @@ export interface Job {
   checkIn?: { time: string; note: string; distanceM?: number | null };
   report?: Report;
   review?: { stars: number; text: string };
+  /** 상대방이 보낸 마지막 채팅 메시지 시각 (ISO). 새 메시지 표시용 */
+  lastMessageAt?: string;
 }
 
 // 확정값: 가격(AUD, GST 포함), 플랫폼 수수료, 출시 도시

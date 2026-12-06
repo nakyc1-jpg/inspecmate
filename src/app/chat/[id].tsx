@@ -1,6 +1,6 @@
 // 의뢰인 ↔ 배정된 Mate 채팅
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
@@ -13,10 +13,14 @@ import { useJob, useStore } from '@/lib/store';
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { mates, mode, live, t, fmtDate } = useStore();
+  const { mates, mode, live, t, fmtDate, markChatRead } = useStore();
   const { messages, loading, send, myId } = useChat(job);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+
+  // 채팅을 열었거나 새 메시지가 오면 읽음으로 표시
+  const latest = messages.at(-1)?.at;
+  useEffect(() => { if (id) markChatRead(id, latest); }, [id, latest, markChatRead]);
 
   // 이 채팅을 보고 있는 동안에는 같은 채팅의 알림 배너를 띄우지 않습니다.
   useFocusEffect(useCallback(() => {

@@ -15,7 +15,7 @@ import { useJob, useStore } from '@/lib/store';
 export default function RequesterJob() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { live, mates, bookAndPay, cancel, confirm, dispute, review, showToast, t, fmtDate } = useStore();
+  const { live, mates, hasUnread, bookAndPay, cancel, confirm, dispute, review, showToast, t, fmtDate } = useStore();
   const [busy, setBusy] = useState(false);
   const [payFor, setPayFor] = useState<string | null>(null); // 결제 확인 중인 Mate
   const [stars, setStars] = useState(5);
@@ -91,7 +91,7 @@ export default function RequesterJob() {
       )}
 
       {mate && job.status !== 'open' && (<><T v="sec">{t('job.yourMate')}</T><MateCard m={mate} /></>)}
-      {mate && canChat(job) && <Button kind="ghost" label={t('chat.open', { name: mate.name })} onPress={() => router.push(`/chat/${job.id}`)} />}
+      {mate && canChat(job) && <Button kind="ghost" label={t('chat.open', { name: mate.name }) + (hasUnread(job) ? ` · ${t('chat.new')}` : '')} onPress={() => router.push(`/chat/${job.id}`)} />}
       {job.status === 'assigned' && <Callout icon={ICONS.pin}>{t('job.assignedNote')}</Callout>}
       {job.status === 'checked_in' && job.checkIn && (
         <Callout tone="green" icon={ICONS.pin}>{t('job.onSite', { time: job.checkIn.time, note: checkinText(job.checkIn, t) })}</Callout>

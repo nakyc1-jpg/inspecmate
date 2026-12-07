@@ -8,7 +8,7 @@ import { Button, Callout, ICONS, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { TIERS, addDays, money, type TierId } from '@/lib/domain';
 import { formatDate, type Key } from '@/lib/i18n';
-import { agentLine, listingFromText, listingSource, lookupListing, type Inspection, type ListingInfo } from '@/lib/listing';
+import { agentLine, listingFromText, listingSource, lookupListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
 import { useStore } from '@/lib/store';
 
 // 데모용 예시 값. 실서비스에서는 빈 폼 (매물 링크를 붙여넣으면 자동으로 채움)
@@ -94,8 +94,8 @@ export default function NewRequest() {
   }, [f.url]);
 
   function fillFromText() {
-    const info = listingFromText(paste);
-    const found = !!(info.address || info.rent || info.inspections?.length);
+    const info = listingFromText(paste, parseListingUrl(f.url).suburb || f.suburb);
+    const found = !!(info.address || info.rent || info.agency || info.inspections?.length);
     if (found) apply(info);
     setPasteMsg(found ? 'done' : 'none');
   }

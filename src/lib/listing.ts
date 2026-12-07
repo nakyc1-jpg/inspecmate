@@ -25,9 +25,9 @@ export async function lookupListing(url: string): Promise<LookupResult> {
 }
 
 /** 붙여넣은 페이지 글 → 정보 (오늘 이후 인스펙션만) */
-export function listingFromText(text: string): ListingInfo {
+export function listingFromText(text: string, suburbHint?: string): ListingInfo {
   const today = iso(new Date());
-  const info = parseListingText(text, today);
+  const info = parseListingText(text, today, suburbHint);
   if (info.inspections) info.inspections = upcoming(info.inspections, today);
   return info;
 }

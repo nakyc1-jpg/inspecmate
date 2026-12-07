@@ -1,8 +1,10 @@
 // 매물 링크 자동 채우기 (앱 쪽).
 // 파싱 규칙은 서버 함수와 같은 파일(supabase/functions/_shared/listing.ts)을 씁니다.
+import { Platform } from 'react-native';
+
 import { iso } from './domain';
 import { callFunction, LIVE } from './supabase';
-import { mergeListing, parseListingText, parseListingUrl, upcoming, type ListingInfo } from '../../supabase/functions/_shared/listing';
+import { mergeListing, parseListingHtml, parseListingText, parseListingUrl, upcoming, type ListingInfo } from '../../supabase/functions/_shared/listing';
 
 export { agentLine, listingSource, parseListingText, parseListingUrl, type Inspection, type ListingInfo } from '../../supabase/functions/_shared/listing';
 
@@ -14,6 +16,12 @@ export type LookupResult = { info: ListingInfo; fetched: boolean; reason?: 'bloc
  */
 export async function lookupListing(url: string): Promise<LookupResult> {
   const fromUrl = parseListingUrl(url);
+  // 휴대폰 앱에서는 기기에서 직접 페이지를 열어 봅니다. (서버는 사이트가 데이터센터 접속을 막아서 실패하는 경우가 많음)
+  // 웹 브라우저에서는 다른 사이트를 직접 읽을 수 없어서(CORS) 건너뜁니다.
+  if (Platform.OS !== 'web') {
+    const onDevice = await readOnDevice(url);
+    if (onDevice) return { info: mergeListing(onDevice, fromUrl), fetched: true };
+  }
   if (!LIVE) return { info: fromUrl, fetched: false, reason: 'unsupported' };
   try {
     const r = await callFunction<LookupResult>('listing-lookup', { url });
@@ -30,4 +38,21 @@ export function listingFromText(text: string, suburbHint?: string): ListingInfo 
   const info = parseListingText(text, today, suburbHint);
   if (info.inspections) info.inspections = upcoming(info.inspections, today);
   return info;
+}
+
+/** 기기에서 매물 페이지를 열어 읽기. 못 읽으면 null */
+async function readOnDevice(url: string): Promise<ListingInfo | null> {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(url.trim(), { signal: ctrl.signal, headers: { Accept: 'text/html', 'Accept-Language': 'en-AU,en;q=0.9' } });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const info = parseListingHtml(await res.text(), url);
+    if (!(info.address || info.rent || info.agency)) return null;
+    if (info.inspections) info.inspections = upcoming(info.inspections, iso(new Date())).slice(0, 6);
+    return info;
+  } catch {
+    return null;
+  }
 }

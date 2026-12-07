@@ -299,19 +299,26 @@ function to24(h: string, m: string, ap?: string) {
  * 자동으로 못 읽는 사이트(예: realestate.com.au)를 위한 방법입니다.
  * today: 'YYYY-MM-DD' (연도 추정용)
  */
-export function parseListingText(text: string, today: string): ListingInfo {
+export function parseListingText(text: string, today: string, suburbHint?: string): ListingInfo {
   const info: ListingInfo = {};
   const t = text.replace(/\r/g, '').replace(/[ \t ]+/g, ' ');
 
   // 주소: '3/12 Some Street, West End, Qld 4101' 또는 '3/12 Some St West End QLD 4101'
-  const addr = t.match(new RegExp(
-    `((?:(?:unit|apartment|apt|lot)\\s*)?\\d+[A-Za-z]?\\s*(?:\\/\\s*\\d+[A-Za-z]?)?(?:-\\d+)?\\s+[A-Za-z][A-Za-z' .-]*?\\s(?:${[...STREET_TYPES].join('|')}))\\.?,?\\s+([A-Za-z][A-Za-z' -]+?),?\\s+(${STATE_RE})\\s+(\\d{4})\\b`, 'i'));
+  // 페이지에는 '비슷한 매물' 주소도 섞여 있으므로, 링크의 Suburb와 같은 것을 우선, 없으면 맨 처음 것.
+  const addrs = [...t.matchAll(new RegExp(
+    `((?:(?:unit|apartment|apt|lot)\\s*)?\\d+[A-Za-z]?\\s*(?:\\/\\s*\\d+[A-Za-z]?)?(?:-\\d+)?\\s+[A-Za-z][A-Za-z' .-]*?\\s(?:${[...STREET_TYPES].join('|')}))\\.?,?\\s+([A-Za-z][A-Za-z' -]+?),?\\s+(${STATE_RE})\\s+(\\d{4})\\b`, 'gi'))];
+  const hint = suburbHint?.trim().toLowerCase();
+  const addr = (hint && addrs.find(a => a[2].trim().toLowerCase() === hint)) || addrs[0];
   if (addr) {
     info.address = addr[1].replace(/\s*\/\s*/, '/').trim();
     info.suburb = titleCase(addr[2]);
     info.state = addr[3].toUpperCase();
     info.postcode = addr[4];
   }
+
+  // 중개사무소: REA 페이지의 'These properties from 4101 Property are shown…' / 'More properties from …'
+  const agency = t.match(/(?:these|more)\s+properties\s+from\s+([^\n.]{2,60}?)(?:\s+are\s+shown|\s*\n|$)/im);
+  if (agency) info.agency = agency[1].trim();
 
   // 임대료: '$650 per week' 처럼 '주당'이 붙은 첫 금액
   const rentLine = t.match(/\$\s?[\d,]{2,7}(?:\.\d+)?\s*(?:per\s*week|p\/?\s?w\b|pw\b|\/\s*w(?:ee)?k\b|a\s*week|weekly)/i);

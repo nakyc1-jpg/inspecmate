@@ -34,6 +34,8 @@ export interface Job {
   tier: TierId;
   notes: string;
   url?: string;
+  /** 집 사진 (매물 링크의 대표 사진 또는 의뢰인이 올린 사진). 없으면 카드에 집 아이콘 */
+  photo?: string;
   status: Status;
   /** Mate 기준 거리 (데모 값. 실서비스는 위치 기능 추가 전까지 없음) */
   km?: number;

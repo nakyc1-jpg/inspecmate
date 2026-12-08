@@ -1,0 +1,71 @@
+// 내 정보: 이름·이메일, 언어, 약관, 로그아웃 (상단 오른쪽 사람 아이콘으로 열기)
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Screen } from '@/components/screen';
+import { Text } from '@/components/text';
+import { Button, Card, ICONS, Icon, Row, T } from '@/components/ui';
+import { C, F } from '@/constants/theme';
+import { LANGS, type Key } from '@/lib/i18n';
+import { LEGAL_IDS } from '@/lib/legal';
+import { useStore } from '@/lib/store';
+
+export default function Me() {
+  const { t, lang, setLang, live, session, profile, mates, meId, isMate, signOut, mode } = useStore();
+  const name = live ? profile?.full_name || session?.user.email?.split('@')[0] || '' : 'Minji';
+  const email = live ? session?.user.email ?? '' : t('me.demoEmail');
+  const initials = name.split(/\s+/).filter(Boolean).map(w => w[0]?.toUpperCase()).slice(0, 2).join('') || '?';
+  const mateName = !live ? mates[meId]?.name : undefined;
+
+  return (
+    <Screen back={t(mode === 'requester' ? 'tab.home' : 'tab.jobs' as Key)}>
+      <T v="h2">{t('me.title')}</T>
+      <Card>
+        <Row style={{ gap: 14 }}>
+          <View style={styles.avatar}><Text style={styles.initials}>{initials}</Text></View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T v="title" numberOfLines={1}>{name}</T>
+            <T v="muted" numberOfLines={1}>{email}</T>
+            <T v="xs">{t(isMate ? 'me.roleMate' : 'me.roleClient')}{mateName ? ` · Mate: ${mateName}` : ''}</T>
+          </View>
+        </Row>
+      </Card>
+
+      <T v="sec">{t('me.language')}</T>
+      <View style={styles.langs} accessibilityRole="radiogroup">
+        {LANGS.map(l => {
+          const on = lang === l.id;
+          return (
+            <Pressable key={l.id} onPress={() => setLang(l.id)} style={[styles.lang, on && styles.langOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+              <Text style={{ fontSize: 15, fontWeight: '600', color: on ? '#fff' : C.fg }}>{l.id === 'en' ? 'English' : l.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <T v="sec">{t('me.legal')}</T>
+      <Card style={{ paddingVertical: 4, gap: 0 }}>
+        {LEGAL_IDS.map((id, i) => (
+          <Pressable key={id} onPress={() => router.push(`/legal/${id}`)} accessibilityRole="link"
+            style={[styles.link, i > 0 && { borderTopWidth: 1, borderTopColor: C.line }]}>
+            <T v="body" style={{ flex: 1 }}>{t(`legal.${id}` as Key)}</T>
+            <Icon name={ICONS.chevron} color={C.muted} size={16} />
+          </Pressable>
+        ))}
+      </Card>
+
+      {live && !!session && <Button kind="ghost" label={t('auth.signOut')} onPress={signOut} />}
+      <T v="xs" style={{ textAlign: 'center' }}>{t('me.version', { v: Constants.expoConfig?.version ?? '1.0.0' })}</T>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
+  initials: { color: '#fff', fontFamily: F.display, fontSize: 20 },
+  langs: { flexDirection: 'row', gap: 8 },
+  lang: { flex: 1, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
+  langOn: { backgroundColor: C.primary, borderColor: C.primary },
+  link: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
+});

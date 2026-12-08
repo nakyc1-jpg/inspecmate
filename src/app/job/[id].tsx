@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
 import { Screen } from '@/components/screen';
-import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, ReportView, Row, Stars, T, checkinText } from '@/components/ui';
+import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, ReportView, Row, Stars, T, checkinText, HouseBanner } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
 import { money, tierOf, welcomePrice } from '@/lib/domain';
@@ -93,6 +93,7 @@ export default function RequesterJob() {
 
   return (
     <Screen back={t('back.myRequests')}>
+      <HouseBanner uri={job.photo} />
       <Pill status={job.status} />
       <T v="h2">{where}</T>
       <Progress status={job.status} />

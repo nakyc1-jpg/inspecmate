@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 
 import { Field, ScorePicker } from '@/components/form';
 import { Screen } from '@/components/screen';
-import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, ReportView, Row, T, areaLabel, checkinText, FeeLine } from '@/components/ui';
+import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, ReportView, Row, T, areaLabel, checkinText, FeeLine, HouseBanner } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
 import { DEFAULT_ROOMS, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type Job, type Photo, type RoomKind } from '@/lib/domain';
@@ -36,6 +36,7 @@ export default function MateTask() {
 
   return (
     <Screen back={t('back.list')}>
+      <HouseBanner uri={job.photo} />
       <Pill status={job.status} />
       <T v="h2">{job.address}, {job.suburb}</T>
       <Card>

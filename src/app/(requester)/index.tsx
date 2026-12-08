@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { Button, Callout, Card, ICONS, Icon, JobSummary, Row, T } from '@/components/ui';
-import { C } from '@/constants/theme';
+import { C, F } from '@/constants/theme';
 import { useStore } from '@/lib/store';
+import { Text } from '@/components/text';
 
 export default function RequesterHome() {
   const { jobs, t, promos } = useStore();
@@ -44,6 +45,6 @@ export default function RequesterHome() {
 
 const styles = StyleSheet.create({
   hero: { backgroundColor: C.primary, borderRadius: 14, padding: 20, gap: 10 },
-  heroTitle: { color: '#fff', fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
+  heroTitle: { color: '#fff', fontSize: 22, fontFamily: F.display, letterSpacing: -0.3 },
   heroBody: { color: 'rgba(255,255,255,0.88)', fontSize: 14, lineHeight: 20 },
 });

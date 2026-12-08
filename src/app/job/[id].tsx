@@ -1,7 +1,7 @@
 // 의뢰인용 의뢰 상세: Mate 선택과 결제, 진행 상태, 리포트 확인·결제 확정, 리뷰
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
 import { Screen } from '@/components/screen';
@@ -11,6 +11,7 @@ import { canChat } from '@/lib/chat';
 import { money, tierOf, welcomePrice } from '@/lib/domain';
 import { formatFullDate, type Key } from '@/lib/i18n';
 import { useJob, useStore } from '@/lib/store';
+import { Text } from '@/components/text';
 
 export default function RequesterJob() {
   const { id } = useLocalSearchParams<{ id: string }>();

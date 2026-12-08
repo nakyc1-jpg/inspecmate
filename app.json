@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Inspecmate",
+    "name": "Inspecto",
     "slug": "inspecmate",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#2563EB",
+        "backgroundColor": "#0F6B5C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -29,7 +29,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#2563EB",
+          "backgroundColor": "#0F6B5C",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
         }
@@ -44,13 +44,13 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Inspecmate checks your location when you check in at a property, to confirm you're on site."
+          "locationWhenInUsePermission": "Inspecto checks your location when you check in at a property, to confirm you're on site."
         }
       ],
       [
         "expo-notifications",
         {
-          "color": "#2563EB"
+          "color": "#0F6B5C"
         }
       ]
     ],

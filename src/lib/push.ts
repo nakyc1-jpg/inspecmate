@@ -29,9 +29,9 @@ export async function getPushToken(): Promise<string | null> {
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
-      name: 'Inspecmate',
+      name: 'Inspecto',
       importance: Notifications.AndroidImportance.HIGH,
-      lightColor: '#1F5EFF',
+      lightColor: '#0F6B5C',
     });
   }
   let { status } = await Notifications.getPermissionsAsync();

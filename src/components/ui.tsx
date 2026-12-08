@@ -1,11 +1,12 @@
 import { SymbolView } from 'expo-symbols';
 import type { ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Image, Pressable, StyleSheet, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
-import { C, R, S } from '@/constants/theme';
+import { C, F, R, S } from '@/constants/theme';
 import { MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type Status, type Tone } from '@/lib/domain';
 import type { Key, TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
+import { Text } from './text';
 
 /* ---------- 아이콘 ---------- */
 type SymbolName = { ios: string; android: string };
@@ -39,15 +40,15 @@ export function T({ children, style, v = 'body', numberOfLines }: { children: Re
   return <Text style={[text[v], style]} numberOfLines={numberOfLines}>{children}</Text>;
 }
 const text = StyleSheet.create({
-  h1: { fontSize: 22, fontWeight: '700', color: C.fg, letterSpacing: -0.3 },
-  h2: { fontSize: 20, fontWeight: '700', color: C.fg, letterSpacing: -0.2 },
+  h1: { fontSize: 22, fontFamily: F.display, color: C.fg, letterSpacing: -0.3 },
+  h2: { fontSize: 20, fontFamily: F.display, color: C.fg, letterSpacing: -0.2 },
   title: { fontSize: 16, fontWeight: '600', color: C.fg },
   body: { fontSize: 15, color: C.fg, lineHeight: 22 },
   small: { fontSize: 13, color: C.fg, lineHeight: 19 },
   muted: { fontSize: 13, color: C.muted, lineHeight: 19 },
   xs: { fontSize: 12, color: C.muted },
   sec: { fontSize: 12, fontWeight: '700', color: C.muted, letterSpacing: 1, textTransform: 'uppercase' },
-  big: { fontSize: 32, fontWeight: '700', color: C.fg, fontVariant: ['tabular-nums'] },
+  big: { fontSize: 32, fontFamily: F.display, color: C.fg, fontVariant: ['tabular-nums'] },
 });
 
 /* ---------- 레이아웃 ---------- */

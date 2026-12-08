@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { C, R } from '@/constants/theme';
+import { C, F, R } from '@/constants/theme';
 import { useStore } from '@/lib/store';
+import { Text } from './text';
 
 export function Field({ label, hint, ...input }: { label?: string; hint?: string } & TextInputProps) {
   return (
@@ -60,7 +61,7 @@ export function StarPicker({ value, onChange }: { value: number; onChange: (n: n
 
 const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', color: C.fg },
-  input: { borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: R.input, paddingHorizontal: 12, paddingVertical: 11, fontSize: 15, color: C.fg },
+  input: { borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: R.input, paddingHorizontal: 12, paddingVertical: 11, fontSize: 15, color: C.fg, fontFamily: F.regular },
   box: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   score: { flex: 1, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 8, paddingVertical: 7, alignItems: 'center' },
 });

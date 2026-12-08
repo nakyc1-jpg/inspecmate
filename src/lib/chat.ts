@@ -67,18 +67,19 @@ export function useChat(job: Job | undefined) {
     return () => { alive = false; unsub(); };
   }, [jobId, isLive, t, showToast]);
 
-  const send = useCallback(async (body: string) => {
+  /** 글, 사진(imageUri) 또는 둘 다 보내기 */
+  const send = useCallback(async (body: string, imageUri?: string) => {
     const text = body.trim();
-    if (!jobId || !text) return false;
+    if (!jobId || (!text && !imageUri)) return false;
     if (!isLive) {
       const body = maskContacts(text);
-      demoPush({ id: String(Date.now()), jobId, senderId: myId, body, at: new Date().toISOString() });
+      demoPush({ id: String(Date.now()), jobId, senderId: myId, body, at: new Date().toISOString(), imageUri });
       if (body !== text) showToast(t('chat.maskedToast'));
       setTimeout(() => demoPush({ id: String(Date.now() + 1), jobId, senderId: demoOtherId, body: t('chat.demoReply'), at: new Date().toISOString() }), 1500);
       return true;
     }
     try {
-      const m = await live.sendMessage(jobId, text);
+      const m = await live.sendMessage(jobId, text, imageUri);
       if (m.body.includes(HIDDEN) && !text.includes(HIDDEN)) showToast(t('chat.maskedToast'));
       setMessages(ms => (ms.some(x => x.id === m.id) ? ms : [...ms, m]));
       return true;

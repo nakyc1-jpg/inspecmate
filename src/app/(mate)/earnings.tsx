@@ -2,9 +2,9 @@ import { View } from 'react-native';
 
 import { MateSetup } from '@/components/mate-setup';
 import { Screen } from '@/components/screen';
-import { Callout, Card, ICONS, MateCard, Row, T } from '@/components/ui';
+import { Callout, Card, FeeLine, ICONS, MateCard, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
-import { ACTIVE_MATE_STATUSES, FEE, money, payout, type Job } from '@/lib/domain';
+import { ACTIVE_MATE_STATUSES, money, payout, type Job } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 
@@ -23,7 +23,7 @@ export default function MateEarnings() {
         <Card style={{ flex: 1, gap: 4 }}><T v="xs">{t('earn.available')}</T><T v="big" style={{ fontSize: 24 }}>{money(sum(paid))}</T></Card>
         <Card style={{ flex: 1, gap: 4 }}><T v="xs">{t('earn.pending')}</T><T v="big" style={{ fontSize: 24, color: C.muted }}>{money(sum(pending))}</T></Card>
       </Row>
-      <Callout icon={ICONS.wallet}>{t('earn.note', { pct: Math.round((1 - FEE) * 100) })}</Callout>
+      <Callout icon={ICONS.wallet}>{t('earn.note')}</Callout>
       <T v="sec">{t('earn.history')}</T>
       <Card style={{ gap: 0, paddingVertical: 4 }}>
         {[...pending, ...paid].map((j, i) => (
@@ -32,7 +32,10 @@ export default function MateEarnings() {
               <T v="small" style={{ fontWeight: '600' }} numberOfLines={1}>{j.address}, {j.suburb}</T>
               <T v="xs">{fmtDate(j.date)} · {t(`status.${j.status}` as Key)}</T>
             </View>
-            <T v="small" style={{ fontWeight: '600', color: j.status === 'completed' ? C.green : C.muted }}>+{money(payout(j))}</T>
+            <View style={{ alignItems: 'flex-end' }}>
+              <T v="small" style={{ fontWeight: '600', color: j.status === 'completed' ? C.green : C.muted }}>+{money(payout(j))}</T>
+              <FeeLine job={j} />
+            </View>
           </Row>
         ))}
       </Card>

@@ -5,7 +5,6 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, S } from '@/constants/theme';
-import { LANGS } from '@/lib/i18n';
 import { useStore, type Mode } from '@/lib/store';
 
 import { ICONS, Icon } from './ui';
@@ -18,8 +17,7 @@ import { Text } from './text';
 export function Screen({ children, back, footer, stickToBottom }: { children: ReactNode; back?: string; footer?: ReactNode; stickToBottom?: boolean }) {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
-  const { mode, setMode, lang, setLang, t, live, session, profile, mates, meId, signOut } = useStore();
-  const myName = live ? profile?.full_name ?? '' : mates[meId]?.name ?? '';
+  const { mode, setMode, t } = useStore();
 
   function switchMode(m: Mode) {
     if (m === mode) return;
@@ -32,27 +30,14 @@ export function Screen({ children, back, footer, stickToBottom }: { children: Re
       <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
         <View style={styles.brandRow}>
           <Logo />
-          <View style={styles.lang} accessibilityRole="radiogroup" accessibilityLabel="Language">
-            {LANGS.map(l => (
-              <Pressable key={l.id} onPress={() => setLang(l.id)} style={[styles.langBtn, lang === l.id && styles.langOn]} accessibilityRole="radio" accessibilityState={{ checked: lang === l.id }}>
-                <Text style={[styles.langText, lang === l.id && { color: C.navy }]}>{l.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: -6 }}>
-          <Text style={{ color: C.navyMuted, fontSize: 12 }}>
-            {mode === 'requester' ? (live ? t('who.requesterName', { name: myName }) : t('who.requester')) : t('who.mate', { name: myName })}
-          </Text>
-          {live && !!session && (
-            <Pressable onPress={signOut} accessibilityRole="button">
-              <Text style={{ color: C.navyMuted, fontSize: 12, textDecorationLine: 'underline' }}>{t('auth.signOut')}</Text>
-            </Pressable>
-          )}
+          <Pressable onPress={() => router.push('/me')} style={({ pressed }) => [styles.me, pressed && { backgroundColor: 'rgba(255,255,255,0.16)' }]}
+            accessibilityRole="button" accessibilityLabel={t('me.open')} hitSlop={8}>
+            <Icon name={ICONS.person} color="#fff" size={24} />
+          </Pressable>
         </View>
         <View style={styles.seg} accessibilityRole="tablist">
           {(['requester', 'mate'] as Mode[]).map(m => (
-            <Pressable key={m} onPress={() => switchMode(m)} style={[styles.segBtn, mode === m && styles.segOn]} accessibilityState={{ selected: mode === m }}>
+            <Pressable key={m} onPress={() => switchMode(m)} style={[styles.segBtn, mode === m && styles.segOn]} accessibilityRole="tab" accessibilityState={{ selected: mode === m }}>
               <Text style={[styles.segText, mode === m && { color: C.fg }]}>{t(m === 'requester' ? 'mode.requester' : 'mode.mate')}</Text>
             </Pressable>
           ))}
@@ -90,21 +75,18 @@ function Toast() {
 /** 가로형 로고 (어두운 바탕용, 작은 크기라 줄 5개 버전). 원본: assets/brand/inspecto/logo-horizontal-dark-small.svg */
 function Logo() {
   return (
-    <Image source={require('@/assets/images/logo-horizontal-dark.png')} style={{ width: 124, height: 32 }} contentFit="contain" accessibilityLabel="Inspecto" />
+    <Image source={require('@/assets/images/logo-horizontal-dark.png')} style={{ width: 147, height: 38 }} contentFit="contain" accessibilityLabel="Inspecto" />
   );
 }
 
 const styles = StyleSheet.create({
   top: { backgroundColor: C.navy, paddingHorizontal: 18, paddingBottom: 16, gap: 14 },
   brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  seg: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12, padding: 4, gap: 4 },
-  segBtn: { flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: 'center' },
+  me: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },
+  seg: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 16, padding: 5, gap: 5 },
+  segBtn: { flex: 1, paddingVertical: 13, borderRadius: 12, alignItems: 'center' },
   segOn: { backgroundColor: '#fff' },
-  segText: { color: C.navyMuted, fontWeight: '600', fontSize: 14 },
-  lang: { flexDirection: 'row', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: 8, padding: 2, gap: 2 },
-  langBtn: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  langOn: { backgroundColor: '#fff' },
-  langText: { color: C.navyMuted, fontSize: 12, fontWeight: '600' },
+  segText: { color: C.navyMuted, fontWeight: '600', fontSize: 17 },
   footer: { borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.surface, paddingHorizontal: 12, paddingTop: 10 },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 24, backgroundColor: C.navy, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, maxWidth: '90%' },
 });

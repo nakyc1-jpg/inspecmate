@@ -1,10 +1,11 @@
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Checkbox, Field } from '@/components/form';
 import { Screen } from '@/components/screen';
-import { Button, Callout, ICONS, Pill, Row, T } from '@/components/ui';
+import { Button, Callout, HouseThumb, ICONS, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { TIERS, addDays, money, type TierId } from '@/lib/domain';
 import { formatDate, type Key } from '@/lib/i18n';
@@ -46,6 +47,15 @@ export default function NewRequest() {
   const [paste, setPaste] = useState('');
   const [pasteMsg, setPasteMsg] = useState<'done' | 'none' | null>(null);
   const lastUrl = useRef(live ? '' : f.url);
+  // 집 사진: 매물 링크에서 찾은 사진(listingPhoto) 또는 직접 고른 사진(picked). 고른 사진이 우선
+  const [listingPhoto, setListingPhoto] = useState<string | undefined>();
+  const [picked, setPicked] = useState<string | undefined>();
+  const photo = picked ?? listingPhoto;
+
+  async function pickPhoto() {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7, allowsEditing: true, aspect: [1, 1] });
+    if (!res.canceled && res.assets[0]) setPicked(res.assets[0].uri);
+  }
   const reqId = useRef(0);
 
   /** 읽어온 정보로, 사용자가 직접 고치지 않은 칸만 채웁니다. */
@@ -66,6 +76,7 @@ export default function NewRequest() {
       return out;
     });
     if (info.inspections?.length) setTimes(info.inspections);
+    if (info.image) setListingPhoto(info.image);
   }
 
   useEffect(() => {
@@ -74,7 +85,7 @@ export default function NewRequest() {
     const timer = setTimeout(async () => {
       lastUrl.current = url;
       const id = ++reqId.current;
-      setLookup('loading'); setTimes([]); setPasteMsg(null);
+      setLookup('loading'); setTimes([]); setPasteMsg(null); setListingPhoto(undefined);
       // 이전 링크에서 채운 값 지우기
       const base = empty();
       const stale = [...auto.current]; // setF 안의 함수는 나중에 실행되므로 미리 복사
@@ -110,13 +121,13 @@ export default function NewRequest() {
 
   async function submit() {
     setBusy(true);
-    const id = await create({ address: f.address, suburb: f.suburb, rent: Number(f.rent) || 0, date: f.date, time: f.time, agent: f.agent, tier: f.tier, notes: f.notes, url: f.url });
+    const id = await create({ address: f.address, suburb: f.suburb, rent: Number(f.rent) || 0, date: f.date, time: f.time, agent: f.agent, tier: f.tier, notes: f.notes, url: f.url, photo: listingPhoto, photoUri: picked });
     setBusy(false);
     if (!id) return;
     showToast(t('new.posted'));
     setF(live ? empty() : initial());
     touched.current.clear(); auto.current = new Set(live ? [] : ['address', 'suburb', 'rent', 'agent']); lastUrl.current = live ? '' : initial().url;
-    setLookup('idle'); setTimes([]); setPaste(''); setPasteMsg(null);
+    setLookup('idle'); setTimes([]); setPaste(''); setPasteMsg(null); setListingPhoto(undefined); setPicked(undefined);
     router.push(`/job/${id}`);
   }
 
@@ -137,6 +148,19 @@ export default function NewRequest() {
           </View>
         </Callout>
       )}
+      <View style={{ gap: 8 }}>
+        <T v="small" style={{ fontWeight: '600' }}>{t('new.photo')}</T>
+        <Row style={{ gap: 12, alignItems: 'center' }}>
+          <HouseThumb uri={photo} size={88} />
+          <View style={{ flex: 1, gap: 6 }}>
+            <T v="xs">{photo && !picked ? t('new.photoFromListing') : t('new.photoHint')}</T>
+            <Row style={{ flexWrap: 'wrap' }}>
+              <Button small kind="ghost" label={t(photo ? 'new.photoChange' : 'new.photoPick')} onPress={pickPhoto} />
+              {!!photo && <Button small kind="ghost" label={t('new.photoRemove')} onPress={() => { if (picked) setPicked(undefined); else setListingPhoto(undefined); }} />}
+            </Row>
+          </View>
+        </Row>
+      </View>
       <Row style={{ alignItems: 'flex-start' }}>
         <Field label={t('new.address')} value={f.address} onChangeText={set('address')} />
         <Field label={t('new.suburb')} value={f.suburb} onChangeText={set('suburb')} />

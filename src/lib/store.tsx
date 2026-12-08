@@ -219,11 +219,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const create = useCallback<Store['create']>(async input => {
     if (LIVE) {
       let id: string | null = null;
-      const ok = await run(async () => { id = await live.createJob(input); });
+      const ok = await run(async () => { id = await live.createJob(input, userId!); });
       return ok ? id : null;
     }
     const id = 'j' + Date.now();
-    setJobs(js => [{ ...input, id, mine: true, requester: 'Me', status: 'open', km: 1.4, applicants: [] }, ...js]);
+    const { photo, photoUri, ...rest } = input;
+    setJobs(js => [{ ...rest, photo: photoUri || photo, id, mine: true, requester: 'Me', status: 'open', km: 1.4, applicants: [] }, ...js]);
     // 데모: 잠시 후 다른 Mate가 지원하는 상황을 흉내냅니다.
     timers.current.push(setTimeout(() => {
       let applied = false;
@@ -235,7 +236,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setTimeout(() => applied && setToast(tRef.current('toast.applicantArrived', { name: MATES.m3.name })), 0);
     }, 4000));
     return id;
-  }, [run]);
+  }, [run, userId]);
 
   const cancel = useCallback(async (jobId: string) => {
     if (LIVE) return run(() => live.rpc('cancel_job', { p_job: jobId }));

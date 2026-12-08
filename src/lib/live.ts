@@ -69,6 +69,13 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
     const res = ok(await db().storage.from('report-photos').createSignedUrls(paths, 3600)) as { path: string | null; signedUrl: string }[];
     res.forEach(s => { if (s.path) signed[s.path] = s.signedUrl; });
   }
+  // 의뢰인이 올린 집 사진 (photo_path 열은 supabase_property_photos.sql 실행 뒤에 생겨요)
+  const housePaths = rows.map(r => r.photo_path).filter((x): x is string => !!x);
+  const houseSigned: Record<string, string> = {};
+  if (housePaths.length) {
+    const res = await db().storage.from(HOUSE_BUCKET).createSignedUrls(housePaths, 3600);
+    if (!res.error) (res.data as { path: string | null; signedUrl: string }[]).forEach(s => { if (s.path) houseSigned[s.path] = s.signedUrl; });
+  }
 
   const jobs: Job[] = rows.map(r => {
     const rep = one(r.reports) as any;
@@ -95,6 +102,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       tier: r.tier as TierId,
       notes: r.notes,
       url: r.listing_url ?? undefined,
+      photo: (r.photo_path && houseSigned[r.photo_path]) || r.photo_url || undefined,
       status: r.status as Status,
       applicants: (r.applications ?? []).map((a: { mate_id: string }) => a.mate_id),
       mateId: r.mate_id ?? undefined,
@@ -120,14 +128,40 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
   return { jobs, mates };
 }
 
-export interface NewJobInput { address: string; suburb: string; rent: number; date: string; time: string; agent: string; tier: TierId; notes: string; url?: string }
+/** photo: 매물 링크에서 가져온 사진 주소(https), photoUri: 의뢰인이 고른 사진(기기 안 파일). 둘 다 있으면 고른 사진 우선 */
+export interface NewJobInput { address: string; suburb: string; rent: number; date: string; time: string; agent: string; tier: TierId; notes: string; url?: string; photo?: string; photoUri?: string }
 
-export async function createJob(j: NewJobInput): Promise<string> {
-  const row = ok(await db().from('jobs').insert({
+const HOUSE_BUCKET = 'property-photos';
+
+export async function createJob(j: NewJobInput, userId: string): Promise<string> {
+  const base = {
     address: j.address, suburb: j.suburb, rent: j.rent, inspect_date: j.date, inspect_time: j.time,
     agent: j.agent, tier: j.tier, notes: j.notes, listing_url: j.url || null,
-  }).select('id').single()) as { id: string };
-  return row.id;
+  };
+  const photo: { photo_url?: string; photo_path?: string } = {};
+  try {
+    if (j.photoUri) photo.photo_path = await uploadHousePhoto(j.photoUri, userId);
+    else if (j.photo && /^https:\/\/\S+$/i.test(j.photo)) photo.photo_url = j.photo;
+  } catch (e) {
+    console.warn('house photo upload failed', e); // 사진이 안 올라가도 의뢰는 등록
+  }
+  let res = await db().from('jobs').insert({ ...base, ...photo }).select('id').single();
+  // 사진 SQL을 아직 실행하지 않았으면(열이 없음) 사진 없이 등록
+  if (res.error && Object.keys(photo).length && /photo_(url|path)|schema cache/i.test(res.error.message)) {
+    res = await db().from('jobs').insert(base).select('id').single();
+  }
+  return (ok(res) as { id: string }).id;
+}
+
+async function uploadHousePhoto(uri: string, userId: string) {
+  const res = await fetch(uri);
+  const blob = await res.arrayBuffer();
+  const type = res.headers.get('content-type');
+  const contentType = type?.startsWith('image/') ? type : 'image/jpeg';
+  const ext = contentType.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  ok(await db().storage.from(HOUSE_BUCKET).upload(path, blob, { contentType, upsert: false }));
+  return path;
 }
 
 export async function apply(jobId: string, userId: string) {

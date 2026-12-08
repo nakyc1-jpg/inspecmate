@@ -26,6 +26,8 @@ export interface ListingInfo {
   agents?: string[];
   /** 공개 인스펙션 일정 (가까운 순) */
   inspections?: Inspection[];
+  /** 대표 사진 주소 (페이지의 og:image, https만) */
+  image?: string;
 }
 
 const STATES = ['qld', 'nsw', 'vic', 'sa', 'wa', 'tas', 'act', 'nt'];
@@ -279,6 +281,11 @@ export function parseListingHtml(html: string, url = ''): ListingInfo {
 
   // 4) 일반: og:title / description 의 '$650 per week'
   set('rent', parseRent(metaContent(html, 'og:title')) ?? parseRent(metaContent(html, 'og:description')) ?? parseRent(metaContent(html, 'description')));
+
+  // 5) 대표 사진: og:image / twitter:image (https 주소만)
+  const img = [metaContent(html, 'og:image'), metaContent(html, 'og:image:secure_url'), metaContent(html, 'twitter:image')]
+    .find(u => !!u && /^https:\/\/\S+$/i.test(u.trim()));
+  set('image', img?.trim());
 
   if (inspections.length) info.inspections = inspections;
   return info;

@@ -1,3 +1,4 @@
+import { Image as ExpoImage } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
@@ -22,6 +23,10 @@ export const ICONS = {
   info: { ios: 'info.circle', android: 'info' },
   camera: { ios: 'camera', android: 'photo_camera' },
   back: { ios: 'chevron.left', android: 'chevron_left' },
+  clock: { ios: 'clock', android: 'schedule' },
+  person: { ios: 'person.crop.circle', android: 'account_circle' },
+  chevron: { ios: 'chevron.right', android: 'chevron_right' },
+  people: { ios: 'person.2', android: 'group' },
 } satisfies Record<string, SymbolName>;
 
 export function Icon({ name, color = C.fg, size = 20 }: { name: SymbolName; color?: ColorValue; size?: number }) {
@@ -105,24 +110,47 @@ export function Pill({ status, label, tone }: { status?: Status; label?: string;
   );
 }
 
+/** 진행 단계 1~5: 지난 단계는 체크, 현재 단계는 채운 원, 남은 단계는 번호 */
 export function Progress({ status }: { status: Status }) {
   const { t } = useStore();
   const s = STATUS[status].step;
   if (!s) return null;
   const labels = Array.from({ length: STEP_COUNT }, (_, i) => t(`step.${i}` as Key));
   const done = status === 'completed';
+  const on = done ? C.green : C.primary;
   return (
-    <View style={{ gap: 6 }}>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
-        {labels.map((_, i) => (
-          <View key={i} style={{ flex: 1, height: 4, borderRadius: 4, backgroundColor: i < s ? (done ? C.green : C.primary) : C.line }} />
-        ))}
-      </View>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
-        {labels.map((l, i) => (
-          <Text key={i} style={{ flex: 1, fontSize: 11, color: i === s - 1 ? C.fg : C.muted, fontWeight: i === s - 1 ? '600' : '400' }}>{l}</Text>
-        ))}
-      </View>
+    <View style={{ flexDirection: 'row' }} accessibilityLabel={`${s}/${STEP_COUNT} ${labels[s - 1]}`}>
+      {labels.map((l, i) => {
+        const past = i < s - 1 || done;
+        const cur = i === s - 1 && !done;
+        return (
+          <View key={i} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' }}>
+              <View style={{ flex: 1, height: 2, backgroundColor: i === 0 ? 'transparent' : i <= s - 1 ? on : C.line }} />
+              <View style={[styles.step, past || cur ? { backgroundColor: on, borderColor: on } : null]}>
+                <Text style={{ fontSize: 11, fontWeight: '600', color: past || cur ? '#fff' : C.muted }}>{past ? '✓' : String(i + 1)}</Text>
+              </View>
+              <View style={{ flex: 1, height: 2, backgroundColor: i === STEP_COUNT - 1 ? 'transparent' : i < s - 1 || done ? on : C.line }} />
+            </View>
+            <Text numberOfLines={1} style={{ fontSize: 11, color: cur ? on : past ? C.fg : C.muted, fontWeight: cur ? '600' : '400' }}>{l}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** 상세 화면 위쪽 큰 집 사진 (사진이 있을 때만) */
+export function HouseBanner({ uri }: { uri?: string }) {
+  if (!uri) return null;
+  return <ExpoImage source={{ uri }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: R.card, backgroundColor: C.tint }} contentFit="cover" transition={150} />;
+}
+
+/** 집 사진 (없으면 집 아이콘) */
+export function HouseThumb({ uri, size = 76 }: { uri?: string; size?: number }) {
+  return (
+    <View style={[styles.thumb, { width: size, height: size }]}>
+      {uri ? <ExpoImage source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} /> : <Icon name={ICONS.home} color={C.primary} size={size * 0.38} />}
     </View>
   );
 }
@@ -196,6 +224,9 @@ export function JobSummary({ job, onPress, mateView }: { job: Job; onPress: () =
   const { t, fmtDate, hasUnread } = useStore();
   const tier = tierOf(job.tier);
   const tierName = t(`tier.${tier.id}` as Key);
+  const hint = mateView ? null
+    : job.status === 'open' && job.applicants.length ? t('hint.applied', { n: job.applicants.length })
+    : ['open', 'assigned', 'checked_in', 'reported'].includes(job.status) ? t(`hint.${job.status}` as Key) : null;
   return (
     <Card onPress={onPress}>
       <Row between>
@@ -207,12 +238,27 @@ export function JobSummary({ job, onPress, mateView }: { job: Job; onPress: () =
           ? <T v="muted"><Text style={{ color: C.fg, fontWeight: '700' }}>{money(payout(job))}</Text>{job.km != null ? ` · ${job.km}km` : ''}</T>
           : <T v="muted">{tierName} · {money(tier.price)}</T>}
       </Row>
-      <View style={{ gap: 2 }}>
-        <T v="title" numberOfLines={1}>{job.address}, {job.suburb}</T>
-        <T v="muted">{fmtDate(job.date)} {job.time} · {t('perWeek', { amount: money(job.rent) })}</T>
-        {mateView && <T v="xs" numberOfLines={1}>{job.mine ? t('jobs.mine') : ''}{job.requester} · {tierName}</T>}
-      </View>
+      <Row style={{ gap: S.md, alignItems: 'center' }}>
+        <HouseThumb uri={job.photo} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.addr} numberOfLines={2}>{job.address}</Text>
+          <T v="muted" numberOfLines={1}>{job.suburb}</T>
+          {job.rent > 0 && <Text style={{ color: C.primary, fontSize: 14, fontWeight: '600' }}>{t('perWeek', { amount: money(job.rent) })}</Text>}
+          {mateView && <T v="xs" numberOfLines={1}>{job.mine ? t('jobs.mine') : ''}{job.requester} · {tierName}</T>}
+        </View>
+      </Row>
+      <View style={{ height: 1, backgroundColor: C.line }} />
+      <Row between>
+        <Row style={{ gap: 6 }}><Icon name={ICONS.cal} color={C.primary} size={16} /><T v="small">{fmtDate(job.date)}</T></Row>
+        <Row style={{ gap: 6 }}><Icon name={ICONS.clock} color={C.primary} size={16} /><T v="small">{job.time}</T></Row>
+      </Row>
       {!mateView && <Progress status={job.status} />}
+      {hint && (
+        <View style={styles.hint}>
+          <Icon name={ICONS.people} color={C.primary} size={16} />
+          <T v="small" style={{ flex: 1, color: C.fg }}>{hint}</T>
+        </View>
+      )}
     </Card>
   );
 }
@@ -347,6 +393,10 @@ const styles = StyleSheet.create({
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   badge: { backgroundColor: C.greenTint, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
   ph: { aspectRatio: 1, borderRadius: 8, overflow: 'hidden', backgroundColor: C.tint, alignItems: 'center', justifyContent: 'center' },
-  phLabel: { position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(11,31,68,0.72)', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 },
-  phRemove: { position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(11,31,68,0.72)', alignItems: 'center', justifyContent: 'center' },
+  phLabel: { position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(20,32,28,0.72)', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 },
+  step: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' },
+  thumb: { borderRadius: 14, overflow: 'hidden', backgroundColor: C.tint, alignItems: 'center', justifyContent: 'center' },
+  addr: { fontFamily: F.display, fontSize: 18, color: C.fg, letterSpacing: -0.2 },
+  hint: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: C.tint, borderRadius: 10, padding: 10 },
+  phRemove: { position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(20,32,28,0.72)', alignItems: 'center', justifyContent: 'center' },
 });

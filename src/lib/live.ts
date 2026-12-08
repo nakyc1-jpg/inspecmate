@@ -111,6 +111,8 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       report,
       review: rev ? { stars: rev.stars, text: rev.body } : undefined,
       completedAt: r.completed_at ?? undefined,
+      lat: r.lat ?? undefined,
+      lng: r.lng ?? undefined,
     };
   });
 
@@ -290,3 +292,13 @@ export function subscribeMessages(jobId: string, onMessage: (m: Message) => void
     .subscribe();
   return () => { db().removeChannel(ch); };
 }
+
+/** Mate의 새 의뢰 알림 위치 (본인만 볼 수 있음). supabase_job_alerts.sql 실행 전이면 null */
+export interface MateArea { lat: number; lng: number; label: string }
+export async function getMateArea(userId: string): Promise<MateArea | null> {
+  const res = await db().from('mate_areas').select('lat, lng, label').eq('mate_id', userId).maybeSingle();
+  if (res.error) return null;
+  return res.data as MateArea | null;
+}
+export const setMateArea = (a: MateArea) => rpc('set_mate_area', { p_lat: a.lat, p_lng: a.lng, p_label: a.label });
+export const clearMateArea = () => rpc('clear_mate_area', {});

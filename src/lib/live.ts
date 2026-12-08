@@ -204,24 +204,55 @@ export const registerPushToken = (token: string, platform: string) => rpc('regis
 export const unregisterPushToken = (token: string) => rpc('unregister_push_token', { p_token: token });
 
 /* ---------- 채팅 ---------- */
-export interface Message { id: string; jobId: string; senderId: string; body: string; at: string }
-interface MessageRow { id: string; job_id: string; sender_id: string; body: string; created_at: string }
-const toMessage = (r: MessageRow): Message => ({ id: r.id, jobId: r.job_id, senderId: r.sender_id, body: r.body, at: r.created_at });
+/** imageUri: 화면에 보여줄 사진 주소 (비공개 저장소라 1시간짜리 서명 URL) */
+export interface Message { id: string; jobId: string; senderId: string; body: string; at: string; imageUri?: string }
+interface MessageRow { id: string; job_id: string; sender_id: string; body: string; created_at: string; image_path?: string | null }
+const CHAT_BUCKET = 'chat-photos';
+const toMessage = (r: MessageRow, signed: Record<string, string> = {}): Message => ({
+  id: r.id, jobId: r.job_id, senderId: r.sender_id, body: r.body ?? '', at: r.created_at,
+  imageUri: r.image_path ? signed[r.image_path] : undefined,
+});
+/** 사진 경로들을 서명 URL로 */
+async function signChatPhotos(paths: string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  if (!paths.length) return out;
+  const res = ok(await db().storage.from(CHAT_BUCKET).createSignedUrls(paths, 3600)) as { path: string | null; signedUrl: string }[];
+  res.forEach(s => { if (s.path) out[s.path] = s.signedUrl; });
+  return out;
+}
+async function withPhotos(rows: MessageRow[]): Promise<Message[]> {
+  const paths = rows.flatMap(r => (r.image_path ? [r.image_path] : []));
+  const signed = await signChatPhotos(paths);
+  return rows.map(r => toMessage(r, signed));
+}
 
 export async function loadMessages(jobId: string): Promise<Message[]> {
   const rows = ok(await db().from('messages').select('*').eq('job_id', jobId).order('created_at').limit(500)) as MessageRow[];
-  return rows.map(toMessage);
+  return withPhotos(rows);
 }
 
-export async function sendMessage(jobId: string, body: string): Promise<Message> {
-  return toMessage(ok(await db().from('messages').insert({ job_id: jobId, body }).select('*').single()) as MessageRow);
+/** 메시지 보내기. 사진이 있으면 먼저 저장소에 올리고 경로를 함께 저장합니다. */
+export async function sendMessage(jobId: string, body: string, imageUri?: string): Promise<Message> {
+  let image_path: string | undefined;
+  if (imageUri) {
+    const res = await fetch(imageUri);
+    const blob = await res.arrayBuffer();
+    const type = res.headers.get('content-type');
+    const contentType = type?.startsWith('image/') ? type : 'image/jpeg';
+    const ext = contentType.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+    image_path = `${jobId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    ok(await db().storage.from(CHAT_BUCKET).upload(image_path, blob, { contentType, upsert: false }));
+  }
+  const row = ok(await db().from('messages').insert({ job_id: jobId, body, ...(image_path ? { image_path } : {}) }).select('*').single()) as MessageRow;
+  const [m] = await withPhotos([row]);
+  return imageUri && !m.imageUri ? { ...m, imageUri } : m;
 }
 
 /** 이 의뢰의 새 메시지를 실시간으로 받습니다. 해제 함수를 돌려줍니다. */
 export function subscribeMessages(jobId: string, onMessage: (m: Message) => void) {
   const ch = db().channel(`chat-${jobId}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `job_id=eq.${jobId}` },
-      p => onMessage(toMessage(p.new as MessageRow)))
+      p => { withPhotos([p.new as MessageRow]).then(([m]) => onMessage(m)).catch(() => onMessage(toMessage(p.new as MessageRow))); })
     .subscribe();
   return () => { db().removeChannel(ch); };
 }

@@ -217,6 +217,13 @@ export function JobSummary({ job, onPress, mateView }: { job: Job; onPress: () =
   );
 }
 
+/** 작은 글씨로 의뢰 금액과 서비스 수수료 (Mate가 받는 금액은 크게 따로 보여주고, 수수료는 눈에 덜 띄게) */
+export function FeeLine({ job }: { job: Job }) {
+  const { t } = useStore();
+  const price = tierOf(job.tier).price;
+  return <T v="xs" style={{ fontSize: 10, opacity: 0.8 }}>{t('earn.breakdown', { price: money(price), fee: money(+(price - payout(job)).toFixed(2)) })}</T>;
+}
+
 export function PhotoTile({ p, onRemove }: { p: Photo; onRemove?: () => void }) {
   const { t } = useStore();
   return (

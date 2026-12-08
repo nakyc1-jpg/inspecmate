@@ -23,7 +23,7 @@ const en = {
   'who.requesterName': 'Client · {name}',
 
   // 로그인 (실서비스 모드)
-  'auth.title': 'Sign in to Inspecmate',
+  'auth.title': 'Sign in to Inspecto',
   'auth.titleUp': 'Create your account',
   'auth.body': 'Sign in with your email and password.',
   'auth.bodyUp': 'One account works as both a client and a Mate.',
@@ -53,12 +53,12 @@ const en = {
   'chat.ph': 'Write a message…',
   'chat.send': 'Send',
   'chat.new': 'New message',
-  'chat.safety': 'Keep payments and bookings inside Inspecmate, where your payment is protected. Phone numbers, emails and links are hidden automatically, and arranging jobs outside the app can lead to account suspension.',
+  'chat.safety': 'Keep payments and bookings inside Inspecto, where your payment is protected. Phone numbers, emails and links are hidden automatically, and arranging jobs outside the app can lead to account suspension.',
   'chat.empty': 'No messages yet. Say hi to {name} and share anything they should know.',
   'chat.closed': 'This chat is closed because the request was cancelled.',
   'chat.closedDone': 'This chat closed {days} days after the job was completed. You can still read past messages.',
   'chat.hidden': '[contact hidden]',
-  'chat.maskedToast': 'Contact details were hidden. Please keep bookings and payments in Inspecmate.',
+  'chat.maskedToast': 'Contact details were hidden. Please keep bookings and payments in Inspecto.',
   'chat.demoReply': 'Thanks, got it! (demo reply)',
 
   // Mate 등록·정산 (실서비스 모드)
@@ -207,7 +207,7 @@ const en = {
   'pay.mate': 'Mate',
   'pay.total': 'Total',
   'pay.escrowTitle': 'Protected payment',
-  'pay.escrowBody': "Inspecmate holds your payment and releases it to your Mate only after you've checked the report. Full refund if your Mate doesn't show or the inspection is cancelled.",
+  'pay.escrowBody': "Inspecto holds your payment and releases it to your Mate only after you've checked the report. Full refund if your Mate doesn't show or the inspection is cancelled.",
   'pay.button': 'Pay {amount} (demo)',
   'pay.buttonLive': 'Pay {amount} securely',
   'pay.notYet': "We haven't received the payment yet. If you paid, it will show here in a moment.",
@@ -257,7 +257,7 @@ const en = {
   'report.otherPhotos': 'Other photos',
 
   // 안심 보장
-  'trust.title': 'Inspecmate protection',
+  'trust.title': 'Inspecto protection',
   'trust.1.t': 'Verified Mates only',
   'trust.1.d': 'Every Mate passes an ID and selfie match and has an ABN. Mates with a police check carry a badge.',
   'trust.2.t': 'Pay after you check the report',
@@ -360,7 +360,7 @@ const ko: Record<Key, string> = {
   'loading': '불러오는 중…',
   'who.requesterName': '의뢰인 · {name}',
 
-  'auth.title': 'Inspecmate 로그인',
+  'auth.title': 'Inspecto 로그인',
   'auth.titleUp': '계정 만들기',
   'auth.body': '이메일과 비밀번호로 로그인하세요.',
   'auth.bodyUp': '계정 하나로 의뢰인과 Mate 모두 이용할 수 있어요.',
@@ -390,12 +390,12 @@ const ko: Record<Key, string> = {
   'chat.ph': '메시지 입력…',
   'chat.send': '보내기',
   'chat.new': '새 메시지',
-  'chat.safety': '결제와 예약은 결제가 보호되는 Inspecmate 안에서만 해주세요. 전화번호·이메일·링크는 자동으로 가려지고, 앱 밖 거래를 유도하면 계정이 정지될 수 있어요.',
+  'chat.safety': '결제와 예약은 결제가 보호되는 Inspecto 안에서만 해주세요. 전화번호·이메일·링크는 자동으로 가려지고, 앱 밖 거래를 유도하면 계정이 정지될 수 있어요.',
   'chat.empty': '아직 메시지가 없어요. {name} 님에게 인사하고 알려줄 내용을 보내보세요.',
   'chat.closed': '의뢰가 취소되어 채팅이 닫혔어요.',
   'chat.closedDone': '의뢰 완료 {days}일이 지나 채팅이 닫혔어요. 지난 메시지는 계속 볼 수 있어요.',
   'chat.hidden': '[연락처 숨김]',
-  'chat.maskedToast': '연락처는 가려서 보냈어요. 예약과 결제는 Inspecmate 안에서 해주세요.',
+  'chat.maskedToast': '연락처는 가려서 보냈어요. 예약과 결제는 Inspecto 안에서 해주세요.',
   'chat.demoReply': '네, 확인했어요! (데모 답장)',
 
   'mate.joinTitle': 'Mate로 활동하기',
@@ -534,7 +534,7 @@ const ko: Record<Key, string> = {
   'pay.mate': 'Mate',
   'pay.total': '결제 금액',
   'pay.escrowTitle': '안심 결제',
-  'pay.escrowBody': '결제 금액은 Inspecmate가 보관하고, 리포트를 확인한 뒤에 Mate에게 지급돼요. Mate가 오지 않거나 인스펙션이 취소되면 전액 환불됩니다.',
+  'pay.escrowBody': '결제 금액은 Inspecto가 보관하고, 리포트를 확인한 뒤에 Mate에게 지급돼요. Mate가 오지 않거나 인스펙션이 취소되면 전액 환불됩니다.',
   'pay.button': '{amount} 결제하기 (데모)',
   'pay.buttonLive': '{amount} 안전하게 결제하기',
   'pay.notYet': '아직 결제가 확인되지 않았어요. 결제하셨다면 잠시 후 여기에 반영돼요.',
@@ -582,11 +582,11 @@ const ko: Record<Key, string> = {
   'report.property': '집 전체',
   'report.otherPhotos': '기타 사진',
 
-  'trust.title': 'Inspecmate 안심 보장',
+  'trust.title': 'Inspecto 안심 보장',
   'trust.1.t': '인증된 Mate만 활동',
   'trust.1.d': '신분증과 셀카 대조, ABN 등록을 거친 Mate만 일감을 받을 수 있어요. 신원조회를 마친 Mate는 배지로 표시됩니다.',
   'trust.2.t': '확인 후 지급되는 안심 결제',
-  'trust.2.d': 'Mate를 선택할 때 결제하고, 금액은 Inspecmate가 보관했다가 리포트를 확인한 뒤에 지급돼요.',
+  'trust.2.d': 'Mate를 선택할 때 결제하고, 금액은 Inspecto가 보관했다가 리포트를 확인한 뒤에 지급돼요.',
   'trust.3.t': '현장 GPS 체크인',
   'trust.3.d': '매물 반경 안에서만 체크인할 수 있고, 사진마다 촬영 시각이 남아요.',
   'trust.4.t': '표준 체크리스트',

@@ -30,7 +30,7 @@ const autoConfirmOf = (submitted?: string | null) => {
   return { date, time: hhmm(d.toISOString()) };
 };
 
-const COLORS = ['#1F5EFF', '#127F4D', '#9A6300', '#7A3FD1', '#C2410C', '#0E7490'];
+const COLORS = ['#0F6B5C', '#127F4D', '#9A6300', '#7A3FD1', '#C2410C', '#0E7490'];
 const colorFor = (id: string) => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 
 interface ProfileRow { id: string; full_name: string; is_mate: boolean; mate_bio: string; mate_langs: string; badges: string[]; rating: number; jobs_done: number }

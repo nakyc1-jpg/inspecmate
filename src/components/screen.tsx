@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useRef, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, S } from '@/constants/theme';
@@ -9,6 +9,7 @@ import { LANGS } from '@/lib/i18n';
 import { useStore, type Mode } from '@/lib/store';
 
 import { ICONS, Icon } from './ui';
+import { Text } from './text';
 
 /**
  * 모든 화면 공통 틀: 브랜드 헤더 + 의뢰인/Mate 모드 전환 + 스크롤 영역
@@ -30,10 +31,7 @@ export function Screen({ children, back, footer, stickToBottom }: { children: Re
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
         <View style={styles.brandRow}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Logo />
-            <Text style={styles.brand}>Inspec<Text style={{ color: '#93C5FD' }}>mate</Text></Text>
-          </View>
+          <Logo />
           <View style={styles.lang} accessibilityRole="radiogroup" accessibilityLabel="Language">
             {LANGS.map(l => (
               <Pressable key={l.id} onPress={() => setLang(l.id)} style={[styles.langBtn, lang === l.id && styles.langOn]} accessibilityRole="radio" accessibilityState={{ checked: lang === l.id }}>
@@ -89,17 +87,16 @@ function Toast() {
   );
 }
 
-/** 임시 로고: 집 윤곽 + 체크 */
+/** 가로형 로고 (어두운 바탕용, 작은 크기라 줄 5개 버전). 원본: assets/brand/inspecto/logo-horizontal-dark-small.svg */
 function Logo() {
   return (
-    <Image source={require('@/assets/images/logo-mark-white.png')} style={{ width: 28, height: 28 }} contentFit="contain" />
+    <Image source={require('@/assets/images/logo-horizontal-dark.png')} style={{ width: 124, height: 32 }} contentFit="contain" accessibilityLabel="Inspecto" />
   );
 }
 
 const styles = StyleSheet.create({
   top: { backgroundColor: C.navy, paddingHorizontal: 18, paddingBottom: 16, gap: 14 },
   brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brand: { color: '#fff', fontWeight: '700', fontSize: 19, letterSpacing: -0.4 },
   seg: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12, padding: 4, gap: 4 },
   segBtn: { flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: 'center' },
   segOn: { backgroundColor: '#fff' },

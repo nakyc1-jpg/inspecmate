@@ -5,7 +5,7 @@
 import type { Lang } from './i18n';
 
 export const BUSINESS = {
-  name: '[Business name]',          // 예: Inspecmate Pty Ltd
+  name: '[Business name]',          // 예: Inspecto Pty Ltd
   abn: '[ABN]',                     // 사업자 번호 (ABN)
   email: '[support email]',         // 예: support@inspecmate.com.au
 };
@@ -32,13 +32,13 @@ const en: Record<LegalId, LegalDoc> = {
     title: 'Terms of Service',
     sections: [
       { h: '1. About these terms', p: [
-        `These terms are an agreement between you and ${B.name} (ABN ${B.abn}) ("Inspecmate", "we", "us"), which operates the Inspecmate app. By creating an account or using the app, you agree to these terms, our Refund Policy and our Privacy Policy.`,
-        'You must be at least 18 years old to use Inspecmate.',
+        `These terms are an agreement between you and ${B.name} (ABN ${B.abn}) ("Inspecto", "we", "us"), which operates the Inspecto app. By creating an account or using the app, you agree to these terms, our Refund Policy and our Privacy Policy.`,
+        'You must be at least 18 years old to use Inspecto.',
       ] },
-      { h: '2. What Inspecmate does', p: [
-        'Inspecmate is a marketplace. It connects people who want a rental property viewed ("Clients") with independent people who attend the open inspection for them and send a photo report ("Mates").',
+      { h: '2. What Inspecto does', p: [
+        'Inspecto is a marketplace. It connects people who want a rental property viewed ("Clients") with independent people who attend the open inspection for them and send a photo report ("Mates").',
         'We currently operate in Brisbane, Queensland, for residential rental properties only.',
-        'Inspecmate is not a real estate agent, property manager, building inspector or pest inspector. A report is a visual record of what the Mate saw during the inspection. It is not a building, pest, safety or compliance inspection, and it is not advice about whether to rent a property. We cannot guarantee that a rental application will succeed.',
+        'Inspecto is not a real estate agent, property manager, building inspector or pest inspector. A report is a visual record of what the Mate saw during the inspection. It is not a building, pest, safety or compliance inspection, and it is not advice about whether to rent a property. We cannot guarantee that a rental application will succeed.',
       ] },
       { h: '3. Your account', p: [
         'Give accurate information, keep your password safe and tell us if you think someone else has used your account. You are responsible for activity on your account. One account can be used both as a Client and as a Mate.',
@@ -58,17 +58,17 @@ const en: Record<LegalId, LegalDoc> = {
         'Only ask a Mate to view the property and report on it. Do not ask a Mate to sign documents, pay money, give personal details on your behalf or enter a property without the agent’s permission.',
       ] },
       { h: '7. Mates', p: [
-        'Mates are independent contractors, not employees or agents of Inspecmate. To accept jobs, a Mate must hold an ABN, complete identity verification and set up payouts with Stripe.',
+        'Mates are independent contractors, not employees or agents of Inspecto. To accept jobs, a Mate must hold an ABN, complete identity verification and set up payouts with Stripe.',
         'Mates must arrive on time, check in at the property, follow the agent’s instructions and the law, and give an honest, accurate report. Photos must not show the occupants or their personal documents.',
-        'For each completed job the Mate receives 80% of the listed price for the service and Inspecmate keeps the rest as its service fee. Client discounts (welcome coupon, 3-pack) come out of Inspecmate’s fee, so they never reduce what the Mate receives. Payouts are made through Stripe Connect and are subject to Stripe’s Connected Account Agreement. Mates are responsible for their own tax, superannuation and GST obligations.',
+        'For each completed job the Mate receives 80% of the listed price for the service and Inspecto keeps the rest as its service fee. Client discounts (welcome coupon, 3-pack) come out of Inspecto’s fee, so they never reduce what the Mate receives. Payouts are made through Stripe Connect and are subject to Stripe’s Connected Account Agreement. Mates are responsible for their own tax, superannuation and GST obligations.',
         'We may suspend a Mate for no-shows, late cancellations, false reports or other breaches of these terms.',
       ] },
       { h: '8. Rules for everyone', p: [
-        'Do not harass or threaten anyone, give false information, misuse other people’s personal information or break the law. Do not arrange to pay for, or be paid for, a job outside Inspecmate once you have met through the app, including later jobs with the same person.',
-        'To protect both sides, in-app chat opens once a job is paid, closes 7 days after the job is completed, and automatically hides phone numbers, email addresses and links. We may review flagged messages and suspend accounts that repeatedly try to move jobs or payments outside Inspecmate.',
+        'Do not harass or threaten anyone, give false information, misuse other people’s personal information or break the law. Do not arrange to pay for, or be paid for, a job outside Inspecto once you have met through the app, including later jobs with the same person.',
+        'To protect both sides, in-app chat opens once a job is paid, closes 7 days after the job is completed, and automatically hides phone numbers, email addresses and links. We may review flagged messages and suspend accounts that repeatedly try to move jobs or payments outside Inspecto.',
       ] },
       { h: '9. Reports and content', p: [
-        'Mates keep ownership of the photos and notes they upload, and give Inspecmate and the Client a licence to use them to provide and improve the service and to help the Client decide about the property.',
+        'Mates keep ownership of the photos and notes they upload, and give Inspecto and the Client a licence to use them to provide and improve the service and to help the Client decide about the property.',
       ] },
       { h: '10. Problems and disputes', p: [
         'If something is wrong with a report, use “Report a problem” within 48 hours of receiving it. The payment stays on hold while we review the check-in record, photos and messages. We will tell you the outcome, which may be a full or partial refund.',
@@ -80,10 +80,10 @@ const en: Record<LegalId, LegalDoc> = {
         'To the extent the law allows, our liability for a booking is limited to supplying the service again or refunding the amount you paid for it, and we are not liable for indirect or consequential loss, including loss arising from a decision to rent or not rent a property.',
       ] },
       { h: '13. Suspending or closing accounts', p: [
-        'You can stop using Inspecmate and ask us to close your account at any time. We may suspend or close an account that breaches these terms, after finishing or refunding any open bookings.',
+        'You can stop using Inspecto and ask us to close your account at any time. We may suspend or close an account that breaches these terms, after finishing or refunding any open bookings.',
       ] },
       { h: '14. Changes', p: [
-        'We may update these terms. We will tell you in the app before important changes take effect. If you keep using Inspecmate after that, the new terms apply.',
+        'We may update these terms. We will tell you in the app before important changes take effect. If you keep using Inspecto after that, the new terms apply.',
       ] },
       { h: '15. Governing law and contact', p: [
         'These terms are governed by the laws of Queensland, Australia.',
@@ -144,7 +144,7 @@ const en: Record<LegalId, LegalDoc> = {
       ] },
       { h: 'Who can see it', p: [
         'A Mate who applies for or takes your job sees the property address, inspection time, agent details and your notes. You see the Mate’s name, rating and report.',
-        'We use service providers to run Inspecmate, including Supabase (database, login and file storage), Stripe (payments and identity checks) and an email provider (account emails). Some of them store or process information outside Australia, including in the United States.',
+        'We use service providers to run Inspecto, including Supabase (database, login and file storage), Stripe (payments and identity checks) and an email provider (account emails). Some of them store or process information outside Australia, including in the United States.',
         'We may also disclose information where the law requires it.',
       ] },
       { h: 'Keeping it safe', p: [
@@ -162,13 +162,13 @@ const ko: Record<LegalId, LegalDoc> = {
     title: '이용약관',
     sections: [
       { h: '1. 약관에 대하여', p: [
-        `이 약관은 Inspecmate 앱을 운영하는 ${B.name} (ABN ${B.abn}, 이하 "Inspecmate" 또는 "저희")와 이용자 사이의 계약입니다. 계정을 만들거나 앱을 이용하면 이 약관, 환불 정책, 개인정보 처리방침에 동의한 것으로 봅니다.`,
+        `이 약관은 Inspecto 앱을 운영하는 ${B.name} (ABN ${B.abn}, 이하 "Inspecto" 또는 "저희")와 이용자 사이의 계약입니다. 계정을 만들거나 앱을 이용하면 이 약관, 환불 정책, 개인정보 처리방침에 동의한 것으로 봅니다.`,
         '만 18세 이상만 이용할 수 있어요.',
       ] },
-      { h: '2. Inspecmate가 하는 일', p: [
-        'Inspecmate는 중개 플랫폼입니다. 임대 매물을 대신 봐 줄 사람이 필요한 분("의뢰인")과, 오픈 인스펙션에 대신 참석해 사진 리포트를 보내는 독립 대행인("Mate")을 연결해요.',
+      { h: '2. Inspecto가 하는 일', p: [
+        'Inspecto는 중개 플랫폼입니다. 임대 매물을 대신 봐 줄 사람이 필요한 분("의뢰인")과, 오픈 인스펙션에 대신 참석해 사진 리포트를 보내는 독립 대행인("Mate")을 연결해요.',
         '현재 퀸즐랜드 브리즈번의 주거용 임대 매물만 다룹니다.',
-        'Inspecmate는 부동산 중개인, 관리인, 건물 점검사, 해충 점검사가 아닙니다. 리포트는 Mate가 인스펙션에서 본 내용을 기록한 것이며 건물·해충·안전·법규 점검이나 임대 여부에 대한 조언이 아니에요. 임대 신청 승인도 보장하지 않습니다.',
+        'Inspecto는 부동산 중개인, 관리인, 건물 점검사, 해충 점검사가 아닙니다. 리포트는 Mate가 인스펙션에서 본 내용을 기록한 것이며 건물·해충·안전·법규 점검이나 임대 여부에 대한 조언이 아니에요. 임대 신청 승인도 보장하지 않습니다.',
       ] },
       { h: '3. 계정', p: [
         '정확한 정보를 입력하고 비밀번호를 안전하게 관리해 주세요. 다른 사람이 계정을 쓴 것 같으면 알려 주세요. 계정에서 일어난 활동은 계정 주인이 책임집니다. 계정 하나로 의뢰인과 Mate 모두 이용할 수 있어요.',
@@ -188,9 +188,9 @@ const ko: Record<LegalId, LegalDoc> = {
         'Mate에게는 매물을 보고 리포트를 작성하는 일만 요청할 수 있어요. 서류 서명, 돈 지불, 의뢰인 대신 개인정보 제공, 중개인 허락 없는 출입은 요청하면 안 됩니다.',
       ] },
       { h: '7. Mate', p: [
-        'Mate는 Inspecmate의 직원이나 대리인이 아닌 독립 계약자입니다. 일을 받으려면 ABN이 있어야 하고 신원 확인과 Stripe 정산 설정을 마쳐야 해요.',
+        'Mate는 Inspecto의 직원이나 대리인이 아닌 독립 계약자입니다. 일을 받으려면 ABN이 있어야 하고 신원 확인과 Stripe 정산 설정을 마쳐야 해요.',
         'Mate는 시간을 지키고, 현장에서 체크인하고, 중개인 안내와 법을 따르며, 정직하고 정확한 리포트를 작성해야 합니다. 사진에 거주자나 거주자의 개인 서류가 나오면 안 돼요.',
-        '완료한 의뢰마다 Mate는 서비스 정가의 80%를 받고, 나머지는 Inspecmate가 서비스 수수료로 가져갑니다. 의뢰인 할인(신규 쿠폰, 3회 묶음권)은 Inspecmate 수수료에서 부담하므로 Mate가 받는 금액은 줄지 않아요. 지급은 Stripe Connect로 이루어지며 Stripe 연결 계정 약관을 따릅니다. 세금, 연금(super), GST는 Mate 본인이 책임져요.',
+        '완료한 의뢰마다 Mate는 서비스 정가의 80%를 받고, 나머지는 Inspecto가 서비스 수수료로 가져갑니다. 의뢰인 할인(신규 쿠폰, 3회 묶음권)은 Inspecto 수수료에서 부담하므로 Mate가 받는 금액은 줄지 않아요. 지급은 Stripe Connect로 이루어지며 Stripe 연결 계정 약관을 따릅니다. 세금, 연금(super), GST는 Mate 본인이 책임져요.',
         '노쇼, 직전 취소, 허위 리포트 등 약관 위반이 있으면 Mate 활동을 정지할 수 있어요.',
       ] },
       { h: '8. 모두가 지킬 규칙', p: [
@@ -198,7 +198,7 @@ const ko: Record<LegalId, LegalDoc> = {
         '양쪽을 보호하기 위해 앱 채팅은 결제 후에 열리고, 의뢰 완료 7일 뒤 닫히며, 전화번호·이메일·링크는 자동으로 가려집니다. 표시된 메시지는 운영자가 확인할 수 있고, 의뢰나 결제를 반복해서 앱 밖으로 옮기려는 계정은 정지될 수 있어요.',
       ] },
       { h: '9. 리포트와 콘텐츠', p: [
-        'Mate가 올린 사진과 메모의 소유권은 Mate에게 있으며, Inspecmate와 의뢰인이 서비스 제공·개선과 매물 판단을 위해 사용할 수 있도록 허락하는 것으로 봅니다.',
+        'Mate가 올린 사진과 메모의 소유권은 Mate에게 있으며, Inspecto와 의뢰인이 서비스 제공·개선과 매물 판단을 위해 사용할 수 있도록 허락하는 것으로 봅니다.',
       ] },
       { h: '10. 문제 신고와 분쟁', p: [
         '리포트에 문제가 있으면 받은 뒤 48시간 안에 "문제 신고"를 눌러 주세요. 검토하는 동안 결제는 보류되고, 체크인 기록·사진·메시지를 확인한 뒤 결과(전액 또는 일부 환불 등)를 알려 드려요.',

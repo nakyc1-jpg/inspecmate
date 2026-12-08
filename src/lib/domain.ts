@@ -115,7 +115,7 @@ export const nextRoomId = (rooms: string[], kind: RoomKind) => {
 };
 
 export const MATES: Record<string, Mate> = {
-  m1: { id: 'm1', name: 'Jiwoo Park', rating: 4.9, done: 42, langs: 'Korean · English', badges: ['id', 'police', 'abn'], color: '#1F5EFF',
+  m1: { id: 'm1', name: 'Jiwoo Park', rating: 4.9, done: 42, langs: 'Korean · English', badges: ['id', 'police', 'abn'], color: '#0F6B5C',
     bio: { en: 'Lived in South Brisbane for 3 years. Always films water pressure, mould and noise.', ko: 'South Brisbane 거주 3년차. 수압, 곰팡이, 소음은 꼭 영상으로 남겨요.' } },
   m2: { id: 'm2', name: 'Daniel Nguyen', rating: 4.8, done: 31, langs: 'English · Vietnamese', badges: ['id', 'abn'], color: '#127F4D',
     bio: { en: 'Two years of real estate photography. Available weekends and evenings.', ko: '부동산 사진 촬영 경력 2년. 주말·저녁 가능.' } },

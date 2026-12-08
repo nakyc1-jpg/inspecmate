@@ -1,7 +1,8 @@
 // 이메일 + 비밀번호 로그인/가입 (실서비스 모드에서만 표시)
 import { Image } from 'expo-image';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C } from '@/constants/theme';
@@ -13,6 +14,7 @@ import { supabase } from '@/lib/supabase';
 import { Checkbox, Field } from './form';
 import { LegalBody } from './legal-view';
 import { Button, T } from './ui';
+import { Text } from './text';
 
 export function SignIn() {
   const insets = useSafeAreaInsets();
@@ -55,24 +57,20 @@ export function SignIn() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.navy }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, paddingTop: insets.top + 24, gap: 18 }} keyboardShouldPersistTaps="handled">
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Image source={require('@/assets/images/logo-mark-white.png')} style={{ width: 40, height: 40 }} contentFit="contain" />
-            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 24, letterSpacing: -0.5 }}>
-              Inspec<Text style={{ color: '#93C5FD' }}>mate</Text>
-            </Text>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 4 }}>
-            {LANGS.map(l => (
-              <Pressable key={l.id} onPress={() => setLang(l.id)} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: lang === l.id ? '#fff' : 'transparent' }}>
-                <Text style={{ color: lang === l.id ? C.navy : C.navyMuted, fontSize: 12, fontWeight: '600' }}>{l.label}</Text>
-              </Pressable>
-            ))}
-          </View>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, paddingTop: insets.top + 16, gap: 18 }} keyboardShouldPersistTaps="handled">
+        <StatusBar style="dark" />
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 4 }}>
+          {LANGS.map(l => (
+            <Pressable key={l.id} onPress={() => setLang(l.id)} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: lang === l.id ? C.primary : 'transparent' }}>
+              <Text style={{ color: lang === l.id ? '#fff' : C.muted, fontSize: 12, fontWeight: '600' }}>{l.label}</Text>
+            </Pressable>
+          ))}
         </View>
-        <View style={{ backgroundColor: C.surface, borderRadius: 16, padding: 20, gap: 14 }}>
+        {/* 세로형 로고 (밝은 바탕용). 원본: assets/brand/inspecto/logo-stacked.svg */}
+        <Image source={require('@/assets/images/logo-stacked.png')} style={{ width: 288, height: 180, alignSelf: 'center' }} contentFit="contain"
+          accessibilityLabel="Inspecto, rental inspections" />
+        <View style={{ backgroundColor: C.surface, borderRadius: 16, padding: 20, gap: 14, borderWidth: 1, borderColor: C.line }}>
           <T v="h2">{t(up ? 'auth.titleUp' : 'auth.title')}</T>
           <T v="muted">{t(up ? 'auth.bodyUp' : 'auth.body')}</T>
           {!!notice && <T v="small" style={{ color: C.green }}>{notice}</T>}

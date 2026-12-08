@@ -34,7 +34,7 @@ Deno.serve(handler(async req => {
         currency: 'aud',
         unit_amount: amount,
         product_data: {
-          name: `Inspecmate 3-pack · ${name} rental inspections`,
+          name: `Inspecto 3-pack · ${name} rental inspections`,
           description: `${QUANTITY} × ${name} inspections, 10% off (A$${(full / 100).toFixed(2)} → A$${(amount / 100).toFixed(2)}). Valid for 1 year.`,
         },
       },

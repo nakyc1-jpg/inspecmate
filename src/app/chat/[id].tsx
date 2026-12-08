@@ -1,14 +1,15 @@
 // 의뢰인 ↔ 배정된 Mate 채팅
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { Callout, ICONS, T } from '@/components/ui';
-import { C, R } from '@/constants/theme';
+import { C, F, R } from '@/constants/theme';
 import { CHAT_DAYS_AFTER_DONE, HIDDEN, canChat, chatWritable, useChat, type Message } from '@/lib/chat';
 import { setOpenScreen } from '@/lib/push';
 import { useJob, useStore } from '@/lib/store';
+import { Text } from '@/components/text';
 
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -102,7 +103,7 @@ function Bubble({ m, mine, hidden }: { m: Message; mine: boolean; hidden: string
 }
 
 const styles = StyleSheet.create({
-  input: { flex: 1, maxHeight: 120, borderWidth: 1, borderColor: C.line, backgroundColor: C.bg, borderRadius: R.input, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: C.fg },
+  input: { flex: 1, maxHeight: 120, borderWidth: 1, borderColor: C.line, backgroundColor: C.bg, borderRadius: R.input, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: C.fg, fontFamily: F.regular },
   send: { backgroundColor: C.primary, borderRadius: R.input, paddingHorizontal: 16, paddingVertical: 11 },
   bubble: { maxWidth: '80%', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
   mine: { alignSelf: 'flex-end', backgroundColor: C.primary, borderBottomRightRadius: 4 },

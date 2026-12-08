@@ -4,7 +4,8 @@ import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Poppins_500Medium } from '@expo-google-fonts/poppins/500Medium';
 import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack, usePathname } from 'expo-router';
+import { Stack, router, usePathname } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
@@ -16,14 +17,43 @@ import { StoreProvider, useStore } from '@/lib/store';
 /** 실서비스 모드에서는 로그인해야 앱을 볼 수 있습니다. 데모 모드는 바로 통과. */
 function AuthGate() {
   const { live, authReady, session } = useStore();
+  const cameFromSignIn = useRef(false);
   const path = usePathname();
+  const signedOut = live && authReady && !session;
+  useEffect(() => { if (signedOut) cameFromSignIn.current = true; }, [signedOut]);
   // 약관 페이지는 로그인 없이도 볼 수 있어야 해요 (앱 스토어 심사용 공개 링크)
   if (path.startsWith('/legal/')) return <Stack screenOptions={{ headerShown: false }} />;
   if (live && !authReady) {
     return <View style={{ flex: 1, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color="#fff" /></View>;
   }
   if (live && !session) return <SignIn />;
-  return <><Stack screenOptions={{ headerShown: false }} /><NotificationTaps /></>;
+  return <><Stack screenOptions={{ headerShown: false }} /><NotificationTaps /><ModeSync fromSignIn={cameFromSignIn} /></>;
+}
+
+// 아래쪽 탭 화면 주소 → 위쪽 Client/Mate 선택 칸
+const MATE_TABS = ['/jobs', '/schedule', '/earnings'];
+const CLIENT_TABS = ['/', '/new', '/trust'];
+
+/**
+ * 위쪽 Client/Mate 선택과 보이는 화면을 항상 맞춥니다.
+ * - 방금 로그인했으면 의뢰인 홈(/)에서 시작 (로그아웃 전 Mate 화면 주소가 남아 있어도)
+ * - 그 밖에는 주소를 따라감 (예: 정산 설정 후 /earnings로 돌아오면 Mate)
+ */
+function ModeSync({ fromSignIn }: { fromSignIn: { current: boolean } }) {
+  const { setMode } = useStore();
+  const path = usePathname();
+  // 주소가 바뀔 때만 맞춥니다 (선택 칸을 누르면 화면 이동이 따라오므로 그 사이에는 건드리지 않음)
+  useEffect(() => {
+    if (fromSignIn.current) {
+      fromSignIn.current = false;
+      setMode('requester');
+      if (path !== '/') router.replace('/');
+      return;
+    }
+    if (MATE_TABS.includes(path)) setMode('mate');
+    else if (CLIENT_TABS.includes(path)) setMode('requester');
+  }, [path, setMode, fromSignIn]);
+  return null;
 }
 
 /** 푸시 알림을 누르면 해당 의뢰·일감·채팅 화면으로 이동 */

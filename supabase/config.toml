@@ -27,3 +27,7 @@ verify_jwt = false
 # 매물 링크 자동 채우기 (로그인 사용자만)
 [functions.listing-lookup]
 verify_jwt = true
+
+# 가까운 Mate에게 새 의뢰 알림 (DB 트리거와 pg_cron이 x-cron-secret 헤더로 호출)
+[functions.job-alerts]
+verify_jwt = false

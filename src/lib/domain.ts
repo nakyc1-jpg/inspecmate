@@ -37,8 +37,11 @@ export interface Job {
   /** 집 사진 (매물 링크의 대표 사진 또는 의뢰인이 올린 사진). 없으면 카드에 집 아이콘 */
   photo?: string;
   status: Status;
-  /** Mate 기준 거리 (데모 값. 실서비스는 위치 기능 추가 전까지 없음) */
+  /** Mate 기준 거리(km). 실서비스는 Mate의 알림 위치와 매물 좌표로 화면에서 계산 */
   km?: number;
+  /** 매물 좌표 (서버가 주소로 찾아 저장. 못 찾았으면 없음) */
+  lat?: number;
+  lng?: number;
   applicants: string[];
   mateId?: string;
   /** 의뢰인이 Mate를 선택하면서 결제했는지. 결제 금액은 리포트 확인 전까지 보관(에스크로). */
@@ -181,3 +184,13 @@ export function seedJobs(): Job[] {
     { id: 'j9', requester: 'Yuna · Seoul', address: '2/15 Montague Rd', suburb: 'South Brisbane', rent: 600, date: addDays(-6), time: '11:30', agent: 'Place South Brisbane', tier: 'standard', notes: '', status: 'completed', km: 0.6, applicants: ['m1'], mateId: 'm1', paid: true, review: { stars: 4, text: 'Friendly and explained everything clearly.' } },
   ];
 }
+
+/** 두 좌표 사이 거리(km), 소수 첫째 자리 */
+export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+  return Math.round(2 * 6371 * Math.asin(Math.sqrt(a)) * 10) / 10;
+}
+
+/** 새 의뢰 알림 범위: 먼저 NEAR_KM 안, 지원자가 없으면 EXPAND_MIN분 뒤 FAR_KM까지 (DB의 job_alert_* 함수와 같은 값) */
+export const ALERT = { NEAR_KM: 5, FAR_KM: 10, EXPAND_MIN: 30 };

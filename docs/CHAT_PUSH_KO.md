@@ -128,3 +128,28 @@
 - 사진을 누르면 크게 볼 수 있어요.
 - 사진 속 글자(예: 사진으로 찍은 전화번호)는 자동으로 가리지 못해요.
 - 여러 번 실행해도 괜찮아요.
+
+---
+
+## 가까운 Mate에게만 새 의뢰 알림 (5km → 30분 뒤 10km)
+
+의뢰가 올라오면 매물에서 **5km 안**에 "알림 위치"를 저장한 Mate에게 먼저 알림이 가요. **30분** 동안 아무도 지원하지 않으면 **5~10km** Mate와 알림 위치를 아직 안 정한 Mate에게 한 번 더 가요. 처음 받은 Mate에게는 다시 보내지 않아요. 알림 내용에 거리도 나와요(예: "New Farm (2.3 km)").
+
+**Mate 위치는 어떻게 정하나요?** Mate가 앱의 "Find jobs" 화면 맨 위 **"Use my current location"(지금 위치로 저장)** 버튼을 한 번 누르면 돼요. 휴대폰 GPS 위치를 약 100m 단위로 저장하고, 본인만 볼 수 있어요. 자주 일하는 곳이 바뀌면 "Update to here"로 바꾸면 돼요. 저장해 두면 일감 목록에 거리(km)도 보이고 가까운 순으로 정렬돼요.
+
+> 매물 주소를 지도에서 못 찾으면(오타 등) 예전처럼 모든 Mate에게 바로 알림이 가요.
+
+### 적용 순서 (먼저 48시간 자동 확정 SQL과 채팅·푸시 SQL이 실행돼 있어야 해요)
+
+1. **서버 함수 배포**: 새 zip을 푼 `inspecmate` 폴더에서 터미널을 열고
+   ```
+   npx supabase functions deploy --use-api
+   ```
+   (새 함수 `job-alerts`가 올라가고, `check-in`도 같이 다시 올라가요.)
+2. **SQL 실행**: Supabase 대시보드 → SQL Editor → New query → `supabase/migrations/20261208020000_job_alerts.sql` 내용을 붙여넣고 **Run**. "Success"가 나오면 끝이에요. 여러 번 실행해도 괜찮아요.
+3. **앱 실행**: `npx expo start -c` 로 새 코드로 실행 → Mate 화면 "Find jobs"에서 "Use my current location" 누르기.
+
+### 확인 방법
+- 다른 계정(의뢰인)으로 의뢰를 등록 → 1분 안에 근처 Mate 휴대폰/알림 목록에 "New inspection request"(새 인스펙션 의뢰)가 오는지 확인.
+- Supabase → Edge Functions → `job-alerts` → Logs에서 `{"stage":1,"sent":1}` 같은 줄이 보이면 정상이에요(sent = 보낸 Mate 수).
+- 거리 기준을 바꾸고 싶으면 SQL의 `job_alert_near_km`(5), `job_alert_far_km`(10), `job_alert_expand_after`(30분) 숫자만 바꿔서 다시 Run 하면 돼요.

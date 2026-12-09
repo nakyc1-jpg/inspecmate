@@ -93,5 +93,6 @@ npx supabase functions deploy --use-api
 | Metrics에 요청이 안 잡힘 | 8단계 이름이 `GOOGLE_MAPS_API_KEY`인지, 9단계 배포를 했는지 |
 | Supabase **Edge Functions → Logs**에 `REQUEST_DENIED` | 4단계 Enable 했는지, 6단계에서 Geocoding API를 체크했는지, 3단계 결제 연결 |
 | Logs에 `OVER_QUERY_LIMIT` | 5단계 하루 한도에 걸림 → 그날은 OpenStreetMap 사용 (정상) |
-| `geo_precision`이 `none` | 주소를 못 찾음. 체크인은 허용되고 위치만 기록돼요. 주소 철자 확인 |
+| `geo_precision`이 `none` | Google·OpenStreetMap 둘 다 못 찾음. **Edge Functions → job-alerts → Logs**에서 `geocode`로 시작하는 줄을 확인하세요(`REQUEST_DENIED`면 키·결제 문제, `osm http 403/429`면 OpenStreetMap이 막힘). 체크인은 허용되고, 체크인할 때 한 번 더 찾아봐요 |
+| 키를 방금 만들었는데 안 됨 | 키 제한이 적용되는 데 최대 5분 걸려요. 5분 뒤 새 의뢰로 다시 시험 |
 | 키가 노출된 것 같음 | Credentials에서 키 **Delete** → 6단계로 새 키 → 8단계 다시 |

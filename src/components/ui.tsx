@@ -27,6 +27,7 @@ export const ICONS = {
   person: { ios: 'person.crop.circle', android: 'account_circle' },
   chevron: { ios: 'chevron.right', android: 'chevron_right' },
   people: { ios: 'person.2', android: 'group' },
+  check: { ios: 'checkmark', android: 'check' },
 } satisfies Record<string, SymbolName>;
 
 export function Icon({ name, color = C.fg, size = 20 }: { name: SymbolName; color?: ColorValue; size?: number }) {

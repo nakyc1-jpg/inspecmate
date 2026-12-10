@@ -6,6 +6,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C } from '@/constants/theme';
+import { confirmRedirectUrl } from '@/lib/auth-redirect';
 import { LANGS, type Key } from '@/lib/i18n';
 import { LEGAL_IDS, LEGAL_VERSION, type LegalId } from '@/lib/legal';
 import { useStore } from '@/lib/store';
@@ -34,7 +35,7 @@ export function SignIn() {
     setBusy(true); setErr(null); setNotice(null);
     const creds = { email: email.trim(), password };
     if (up) {
-      const { data, error } = await supabase!.auth.signUp({ ...creds, options: { data: { full_name: name.trim(), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() } } });
+      const { data, error } = await supabase!.auth.signUp({ ...creds, options: { emailRedirectTo: confirmRedirectUrl(), data: { full_name: name.trim(), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() } } });
       if (error) setErr(error.message);
       // 이메일 확인이 켜져 있으면 세션 없이 돌아옴 → 확인 메일 안내
       else if (!data.session) { setNotice(t('auth.checkEmail', { email: creds.email })); setUp(false); }

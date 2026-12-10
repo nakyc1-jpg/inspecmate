@@ -22,7 +22,8 @@ function AuthGate() {
   const signedOut = live && authReady && !session;
   useEffect(() => { if (signedOut) cameFromSignIn.current = true; }, [signedOut]);
   // 약관 페이지는 로그인 없이도 볼 수 있어야 해요 (앱 스토어 심사용 공개 링크)
-  if (path.startsWith('/legal/')) return <Stack screenOptions={{ headerShown: false }} />;
+  // 가입 확인 메일 링크로 열리는 '인증 완료' 화면도 로그인 없이 보여요
+  if (path.startsWith('/legal/') || path.startsWith('/auth/')) return <Stack screenOptions={{ headerShown: false }} />;
   if (live && !authReady) {
     return <View style={{ flex: 1, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color="#fff" /></View>;
   }

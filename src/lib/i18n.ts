@@ -40,6 +40,18 @@ const en = {
   'auth.agree': 'I am 18 or older and agree to the Terms of Service, Refund Policy and Privacy Policy.',
   'auth.read': 'Read:',
 
+  // 가입 확인 메일 링크를 누른 뒤 화면
+  'confirm.okTitle': 'Email confirmed',
+  'confirm.okBody': 'Your account is ready. You can now sign in with your email and password.',
+  'confirm.okBodySignedIn': 'Your account is ready.',
+  'confirm.toApp': 'Open Inspecto',
+  'confirm.errTitle': 'We couldn\'t confirm your email',
+  'confirm.errExpired': 'This confirmation link has expired or was already used. If you already confirmed, just sign in. Otherwise enter your email and we\'ll send a new link.',
+  'confirm.errBody': 'Something went wrong with this confirmation link. Enter your email and we\'ll send a new one.',
+  'confirm.resend': 'Send a new confirmation email',
+  'confirm.sent': 'Sent. Check {email} for a new confirmation link.',
+  'confirm.backToSignIn': 'Go to sign in',
+
   // 약관 문서
   'legal.terms': 'Terms of Service',
   'legal.refunds': 'Refund Policy',
@@ -415,6 +427,17 @@ const ko: Record<Key, string> = {
   'auth.signedIn': '로그인했어요.',
   'auth.agree': '만 18세 이상이며 이용약관, 환불 정책, 개인정보 처리방침에 동의합니다.',
   'auth.read': '읽어보기:',
+
+  'confirm.okTitle': '이메일 인증 완료',
+  'confirm.okBody': '계정이 준비됐어요. 이제 이메일과 비밀번호로 로그인하세요.',
+  'confirm.okBodySignedIn': '계정이 준비됐어요.',
+  'confirm.toApp': 'Inspecto 열기',
+  'confirm.errTitle': '이메일 인증을 하지 못했어요',
+  'confirm.errExpired': '확인 링크가 만료됐거나 이미 사용됐어요. 이미 인증했다면 그냥 로그인하세요. 아니면 이메일을 입력하면 새 링크를 보내 드려요.',
+  'confirm.errBody': '확인 링크에 문제가 있어요. 이메일을 입력하면 새 링크를 보내 드려요.',
+  'confirm.resend': '확인 메일 다시 보내기',
+  'confirm.sent': '보냈어요. {email} 메일함에서 새 확인 링크를 눌러 주세요.',
+  'confirm.backToSignIn': '로그인하러 가기',
 
   // 약관 문서
   'legal.terms': '이용약관',

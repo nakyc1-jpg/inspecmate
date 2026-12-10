@@ -5,13 +5,13 @@
 import type { Lang } from './i18n';
 
 export const BUSINESS = {
-  name: '[Business name]',          // 예: Inspecto Pty Ltd
-  abn: '[ABN]',                     // 사업자 번호 (ABN)
-  email: '[support email]',         // 예: support@inspecmate.com.au
+  name: 'BENEFLOW',                  // 사업자명 (ABN에 등록된 이름)
+  abn: '32 511 470 764',            // 사업자 번호 (ABN)
+  email: 'hello@inspectorentals.com.au', // 문의 메일 (VentraIP 이메일 포워딩 필요)
 };
 
 /** 문서가 바뀌면 날짜를 올려 주세요. 가입 시 사용자 정보(user metadata)에 함께 저장됩니다. */
-export const LEGAL_VERSION = '2026-12-06';
+export const LEGAL_VERSION = '2026-12-10';
 
 /** 점검 24시간 이내 의뢰인 취소 시 환불 비율 (%) */
 export const LATE_CANCEL_REFUND_PCT = 75;

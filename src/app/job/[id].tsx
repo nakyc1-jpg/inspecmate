@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
 import { Screen } from '@/components/screen';
+import { DisputeForm, DisputeInfo } from '@/components/dispute';
 import { ReportView, factsLine, prioLine } from '@/components/report-view';
 import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, Row, Stars, T, checkinText, HouseBanner } from '@/components/ui';
 import { C } from '@/constants/theme';
@@ -17,12 +18,13 @@ import { Text } from '@/components/text';
 export default function RequesterJob() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { live, mates, hasUnread, bookAndPay, bookWithCredit, promos, cancel, confirm, dispute, review, showToast, t, fmtDate, lang } = useStore();
+  const { live, mates, hasUnread, bookAndPay, bookWithCredit, promos, cancel, confirm, review, showToast, t, fmtDate, lang } = useStore();
   const [busy, setBusy] = useState(false);
   const [payFor, setPayFor] = useState<string | null>(null); // 결제 확인 중인 Mate
   const [payByCard, setPayByCard] = useState(false); // 묶음권 쿠폰이 있어도 카드로 결제
   const [stars, setStars] = useState(5);
   const [text, setText] = useState('');
+  const [disputing, setDisputing] = useState(false); // 문제 제기 양식 열림
 
   if (!job) return <Screen back={t('back.myRequests')}><T v="muted">{t('job.notFound')}</T></Screen>;
   const mate = job.mateId ? mates[job.mateId] : undefined;
@@ -130,7 +132,8 @@ export default function RequesterJob() {
       )}
       {job.report && <ReportView job={job} />}
 
-      {job.status === 'reported' && (
+      {job.status === 'reported' && disputing && <DisputeForm job={job} onClose={() => setDisputing(false)} />}
+      {job.status === 'reported' && !disputing && (
         <>
           <Callout icon={ICONS.lock}>
             {job.report?.autoConfirm
@@ -138,10 +141,10 @@ export default function RequesterJob() {
               : t('job.confirmNote')}
           </Callout>
           <Button label={t('job.confirm')} disabled={busy} onPress={async () => { setBusy(true); const ok = await confirm(job.id); setBusy(false); if (ok) showToast(t('job.confirmed')); }} />
-          <Button kind="danger" label={t('job.dispute')} onPress={async () => { if (await dispute(job.id)) showToast(t('job.disputed')); }} />
+          <Button kind="danger" label={t('job.dispute')} onPress={() => setDisputing(true)} />
         </>
       )}
-      {job.status === 'disputed' && <Callout tone="amber">{t('job.disputeNote')}</Callout>}
+      <DisputeInfo job={job} who="client" />
 
       {job.status === 'completed' && !job.review && mate && (
         <Card>

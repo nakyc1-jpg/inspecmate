@@ -73,6 +73,20 @@ export interface Job {
   parking?: number;
   /** 의뢰인이 고른 "꼭 봐 줬으면 하는 것" (checklist.ts PRIORITIES) */
   priorities?: string[];
+  /** 의뢰인의 문제 제기 (의뢰인 본인과 담당 Mate만). supabase_disputes.sql 실행 전이면 없음 */
+  dispute?: Dispute;
+}
+
+/** 문제 제기 카테고리. no_call은 영상통화가 있는 등급(Premium)에서만 보여요 */
+export const DISPUTE_CATEGORIES = ['inaccurate', 'photos', 'priorities', 'no_show', 'no_call', 'other'] as const;
+export type DisputeCategory = typeof DISPUTE_CATEGORIES[number];
+export interface Dispute {
+  category: DisputeCategory;
+  details: string;
+  /** open: 검토 중, released: Mate에게 지급, refunded: 의뢰인 환불 */
+  status: 'open' | 'released' | 'refunded';
+  at: string; // ISO
+  adminNote?: string;
 }
 
 // 확정값: 가격(AUD, GST 포함), 플랫폼 수수료, 출시 도시

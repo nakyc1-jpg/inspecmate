@@ -5,14 +5,15 @@ import { Poppins_500Medium } from '@expo-google-fonts/poppins/500Medium';
 import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack, router, usePathname } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { SignIn } from '@/components/sign-in';
 import { C } from '@/constants/theme';
 import { useNotificationTaps } from '@/lib/push';
 import { StoreProvider, useStore } from '@/lib/store';
+import { hasWebIntent } from '@/lib/web-intent';
 
 /** 실서비스 모드에서는 로그인해야 앱을 볼 수 있습니다. 데모 모드는 바로 통과. */
 function AuthGate() {
@@ -48,9 +49,12 @@ function ModeSync({ fromSignIn }: { fromSignIn: { current: boolean } }) {
     if (fromSignIn.current) {
       fromSignIn.current = false;
       setMode('requester');
-      if (path !== '/') router.replace('/');
+      // 홈페이지에서 매물 링크를 들고 왔으면 바로 새 의뢰 화면으로
+      const to = hasWebIntent() ? '/new' : '/';
+      if (path !== to) router.replace(to);
       return;
     }
+    if (path === '/' && hasWebIntent()) { setMode('requester'); router.replace('/new'); return; }
     if (MATE_TABS.includes(path)) setMode('mate');
     else if (CLIENT_TABS.includes(path)) setMode('requester');
   }, [path, setMode, fromSignIn]);
@@ -70,7 +74,17 @@ export default function RootLayout() {
   return (
     <StoreProvider>
       <StatusBar style="light" />
-      <AuthGate />
+      <WebFrame><AuthGate /></WebFrame>
     </StoreProvider>
+  );
+}
+
+/** 웹(컴퓨터 화면)에서는 앱을 가운데 휴대폰 너비로 보여줍니다. 휴대폰 브라우저에서는 꽉 차게. */
+function WebFrame({ children }: { children: ReactNode }) {
+  if (Platform.OS !== 'web') return <>{children}</>;
+  return (
+    <View style={{ flex: 1, backgroundColor: '#E6EEEC' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center', backgroundColor: C.bg, overflow: 'hidden' }}>{children}</View>
+    </View>
   );
 }

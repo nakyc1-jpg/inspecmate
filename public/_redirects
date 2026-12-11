@@ -1,0 +1,2 @@
+# Netlify: 앱 안의 모든 주소(/auth/confirmed, /legal/terms, /job/... 등)를 index.html로 보내 앱이 화면을 고르게 합니다.
+/*    /index.html   200

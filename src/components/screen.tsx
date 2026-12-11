@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,18 +18,25 @@ export function Screen({ children, back, footer, stickToBottom }: { children: Re
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
   const { mode, setMode, t } = useStore();
+  const path = usePathname();
 
-  function switchMode(m: Mode) {
-    if (m === mode) return;
-    setMode(m);
-    router.replace(m === 'requester' ? '/' : '/jobs');
+  /** 해당 모드의 첫 화면(의뢰인 = 내 의뢰, Mate = 일감 찾기)으로 이동. 쌓인 화면(내 정보 등)은 정리해요 */
+  function goHome(m: Mode) {
+    const home = m === 'requester' ? '/' : '/jobs';
+    if (m !== mode) setMode(m);
+    if (path === home) { scroll.current?.scrollTo({ y: 0, animated: true }); return; }
+    if (router.canDismiss()) router.dismissAll();
+    router.replace(home);
   }
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
         <View style={styles.brandRow}>
-          <Logo />
+          <Pressable onPress={() => goHome(mode)} accessibilityRole="button" accessibilityLabel={t('nav.home')} hitSlop={8}
+            style={({ pressed }) => pressed && { opacity: 0.7 }}>
+            <Logo />
+          </Pressable>
           <Pressable onPress={() => router.push('/me')} style={({ pressed }) => [styles.me, pressed && { backgroundColor: 'rgba(255,255,255,0.16)' }]}
             accessibilityRole="button" accessibilityLabel={t('me.open')} hitSlop={8}>
             <Icon name={ICONS.person} color="#fff" size={24} />
@@ -37,7 +44,7 @@ export function Screen({ children, back, footer, stickToBottom }: { children: Re
         </View>
         <View style={styles.seg} accessibilityRole="tablist">
           {(['requester', 'mate'] as Mode[]).map(m => (
-            <Pressable key={m} onPress={() => switchMode(m)} style={[styles.segBtn, mode === m && styles.segOn]} accessibilityRole="tab" accessibilityState={{ selected: mode === m }}>
+            <Pressable key={m} onPress={() => goHome(m)} style={[styles.segBtn, mode === m && styles.segOn]} accessibilityRole="tab" accessibilityState={{ selected: mode === m }}>
               <Text style={[styles.segText, mode === m && { color: C.fg }]}>{t(m === 'requester' ? 'mode.requester' : 'mode.mate')}</Text>
             </Pressable>
           ))}

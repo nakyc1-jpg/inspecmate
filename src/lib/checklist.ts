@@ -49,55 +49,47 @@ export const ADDABLE: SectionKind[] = ['living', 'kitchen', 'bedroom', 'bathroom
 export const NUMBERED: SectionKind[] = ['bedroom', 'bathroom', 'toilet', 'study', 'living'];
 export const FIXED_SECTIONS = ['property', 'agent'] as const;
 
+// 2026-12-11 YC: "너무 많다" → 공간마다 핵심 2~5개 + 추가 2~4개로 줄임
 export const TEMPLATES: Record<SectionKind, ItemDef[]> = {
   living: [
-    cond('floor', true), cond('walls', true), cond('windows', true), level('light', 'light', true), has('aircon', true), issue('mould', true),
-    level('size', 'size'), choice('floorType', ['CARPET', 'TIMBER', 'TILE', 'VINYL', 'OTHER']), has('fan'), has('screens'),
-    level('airflow', 'airflow'), issue('smell', false, { noPhoto: true }), level('noise', 'noise'), level('clean', 'clean'),
+    cond('floor', true), cond('walls', true), level('light', 'light', true), has('aircon', true), issue('mould', true),
+    cond('windows'), has('fan'), level('size', 'size'), level('noise', 'noise'),
   ],
   kitchen: [
-    choice('cooktop', ['GAS', 'ELECTRIC', 'INDUCTION'], true), cond('sink', true), level('pressure', 'pressure', true), issue('leak', true),
-    level('storage', 'size', true), issue('mould', true), issue('pests', true),
-    level('size', 'size'), cond('bench'), cond('appliances', false, { na: true }), has('oven'), has('dishwasher'), has('rangehood'),
-    level('fridge', 'size'), cond('floor'), level('clean', 'clean'),
+    choice('cooktop', ['GAS', 'ELECTRIC', 'INDUCTION'], true), level('pressure', 'pressure', true), issue('leak', true), issue('mould', true), issue('pests', true),
+    level('storage', 'size'), has('oven'), has('dishwasher'), level('clean', 'clean'),
   ],
   bedroom: [
-    level('size', 'size', true), choice('bed', ['SINGLE', 'DOUBLE', 'QUEEN', 'KING'], true), has('wardrobe', true), has('aircon', true),
-    level('light', 'light', true), cond('windows', true), issue('mould', true),
-    has('fan'), has('screens'), cond('floor'), cond('walls'), choice('view', ['VIEW_OPEN', 'VIEW_PARTIAL', 'VIEW_BLOCKED']),
-    level('privacy', 'privacy'), level('noise', 'noise'), level('airflow', 'airflow'), level('clean', 'clean'),
+    choice('bed', ['SINGLE', 'DOUBLE', 'QUEEN', 'KING'], true), has('wardrobe', true), has('aircon', true), level('light', 'light', true), issue('mould', true),
+    cond('windows'), has('fan'), level('noise', 'noise'), level('clean', 'clean'),
   ],
   bathroom: [
-    level('pressure', 'pressure', true), works('hotWater', true), has('exhaust', true), cond('tiles', true), issue('mould', true), issue('leak', true),
-    level('size', 'size'), choice('shower', ['SHOWER_SEPARATE', 'SHOWER_OVER_BATH']), has('bath'), cond('vanity'), cond('toilet'),
-    works('drain'), has('window'), issue('smell', false, { noPhoto: true }), level('clean', 'clean'),
+    level('pressure', 'pressure', true), works('hotWater', true), has('exhaust', true), issue('mould', true), issue('leak', true),
+    cond('tiles'), works('drain'), level('clean', 'clean'),
   ],
-  toilet: [cond('toilet', true), cond('vanity', true, { na: true }), has('exhaust', true), issue('mould', true), issue('leak', true)],
-  study: [cond('floor', true), cond('walls', true), cond('windows', true), level('light', 'light', true), issue('mould', true), has('aircon')],
+  toilet: [cond('toilet', true), issue('mould', true), issue('leak', true), has('exhaust')],
+  study: [cond('walls', true), level('light', 'light', true), issue('mould', true), has('aircon')],
   laundry: [
-    choice('location', ['LAUNDRY_SEPARATE', 'LAUNDRY_BATHROOM', 'LAUNDRY_KITCHEN', 'LAUNDRY_SHARED', 'LAUNDRY_NONE'], true),
-    has('washerSpace', true), has('drying', true),
-    has('washer'), has('dryer'), has('tub'), level('airflow', 'airflow'), level('clean', 'clean'),
+    choice('location', ['LAUNDRY_SEPARATE', 'LAUNDRY_BATHROOM', 'LAUNDRY_KITCHEN', 'LAUNDRY_SHARED', 'LAUNDRY_NONE'], true), has('washerSpace', true),
+    has('drying'), has('washer'),
   ],
   outdoor: [
-    choice('type', ['OUT_BALCONY', 'OUT_YARD', 'OUT_COURTYARD', 'OUT_NONE'], true), cond('cond', true), level('privacy', 'privacy', true),
-    level('size', 'size'), level('light', 'light'), level('noise', 'noise'), has('fence'), has('clothesline'),
+    choice('type', ['OUT_BALCONY', 'OUT_YARD', 'OUT_COURTYARD', 'OUT_NONE'], true), cond('cond', true),
+    level('privacy', 'privacy'), has('fence'),
   ],
   parking: [
     choice('parkType', ['PARK_UNDERGROUND', 'PARK_GARAGE', 'PARK_CARPORT', 'PARK_OUTDOOR', 'PARK_STREET'], true),
     choice('spaces', ['S0', 'S1', 'S2', 'S3'], true), has('entry', true),
-    has('visitor'), has('lift'), has('pool'), has('gym'), has('parcel'), cond('exterior'), level('common', 'clean'),
+    has('visitor'), has('lift'),
   ],
   property: [
     level('streetNoise', 'noise', true), level('signal', 'signal', true), choice('nbn', ['FTTP', 'FTTC', 'FTTN', 'HFC', 'NBN_WIRELESS', 'NBN_NONE'], true),
-    choice('furnished', ['UNFURNISHED', 'PARTLY', 'FURNISHED'], true), issue('smell', true, { noPhoto: true }),
-    issue('listing', true, { noPhoto: true }), choice('visitors', ['V1_5', 'V6_15', 'V16'], true),
-    text('transport'), text('shops'), level('streetParking', 'ease'), issue('construction'), has('smoke'),
+    choice('furnished', ['UNFURNISHED', 'PARTLY', 'FURNISHED'], true), issue('smell', true, { noPhoto: true }), choice('visitors', ['V1_5', 'V6_15', 'V16'], true),
+    text('transport'), issue('listing', false, { noPhoto: true }),
   ],
   agent: [
     text('available', true),
-    text('deadline'), choice('pets', ['PETS_OK', 'PETS_ASK', 'PETS_NO']), choice('water', ['WATER_TENANT', 'WATER_INCLUDED']),
-    text('lease'), text('bond'), has('applyUnseen'),
+    text('deadline'), choice('pets', ['PETS_OK', 'PETS_ASK', 'PETS_NO']), text('bond'),
   ],
 };
 
@@ -210,22 +202,22 @@ export const PRIORITIES = [
 export type Priority = (typeof PRIORITIES)[number];
 /** 관련 항목 ('<공간 종류>.<항목 id>') */
 export const PRIORITY_ITEMS: Record<Priority, string[]> = {
-  light: ['living.light', 'bedroom.light', 'study.light', 'outdoor.light'],
+  light: ['living.light', 'bedroom.light', 'study.light'],
   aircon: ['living.aircon', 'bedroom.aircon', 'study.aircon'],
   fan: ['living.fan', 'bedroom.fan'],
   quiet: ['property.streetNoise', 'living.noise', 'bedroom.noise'],
   transport: ['property.transport'],
-  parking: ['parking.parkType', 'parking.spaces', 'parking.visitor', 'property.streetParking'],
+  parking: ['parking.parkType', 'parking.spaces', 'parking.visitor'],
   pets: ['agent.pets', 'outdoor.fence'],
-  bigBedroom: ['bedroom.size', 'bedroom.bed'],
+  bigBedroom: ['bedroom.bed'],
   bigLiving: ['living.size'],
   storage: ['bedroom.wardrobe', 'kitchen.storage'],
   dishwasher: ['kitchen.dishwasher'],
   mould: ['living.mould', 'kitchen.mould', 'bedroom.mould', 'bathroom.mould', 'toilet.mould', 'study.mould'],
   pressure: ['kitchen.pressure', 'bathroom.pressure'],
   internet: ['property.nbn', 'property.signal'],
-  privacy: ['bedroom.privacy', 'outdoor.privacy'],
-  screens: ['living.screens', 'bedroom.screens'],
+  privacy: ['outdoor.privacy'],
+  screens: ['living.windows', 'bedroom.windows'],
   balcony: ['outdoor.type', 'outdoor.cond'],
 };
 export const isPriority = (p: string): p is Priority => (PRIORITIES as readonly string[]).includes(p);

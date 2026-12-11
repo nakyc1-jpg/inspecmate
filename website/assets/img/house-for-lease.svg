@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" role="img" aria-label="A raised timber house with a For Lease sign in the front yard">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE3E2"/><stop offset="1" stop-color="#F4F0E3"/></linearGradient>
+  </defs>
+  <rect width="1600" height="760" fill="url(#sky)"/>
+  <circle cx="1340" cy="150" r="60" fill="#F7D79A"/>
+  <!-- distant trees -->
+  <g fill="#A9C6B4"><ellipse cx="120" cy="520" rx="170" ry="120"/><ellipse cx="330" cy="540" rx="140" ry="90"/><ellipse cx="1430" cy="520" rx="200" ry="130"/></g>
+  <!-- ground -->
+  <rect y="590" width="1600" height="170" fill="#8DB39E"/>
+  <rect y="640" width="1600" height="120" fill="#7BA68E"/>
+  <!-- house shadow -->
+  <ellipse cx="800" cy="600" rx="470" ry="22" fill="#14201C" opacity=".15"/>
+  <!-- stilts -->
+  <g fill="#E9E1CF"><rect x="420" y="480" width="22" height="120"/><rect x="620" y="480" width="22" height="120"/><rect x="960" y="480" width="22" height="120"/><rect x="1160" y="480" width="22" height="120"/></g>
+  <g stroke="#D3C8B0" stroke-width="5"><path d="M442 500 L620 580 M442 580 L620 500 M982 500 L1160 580 M982 580 L1160 500"/></g>
+  <!-- body -->
+  <rect x="390" y="290" width="820" height="200" fill="#F7F4EC"/>
+  <g stroke="#E5DDCB" stroke-width="3"><path d="M390 315 H1210 M390 340 H1210 M390 365 H1210 M390 390 H1210 M390 415 H1210 M390 440 H1210 M390 465 H1210"/></g>
+  <!-- verandah -->
+  <rect x="380" y="410" width="840" height="16" fill="#0F6B5C"/>
+  <g fill="#FBFAF6"><rect x="400" y="426" width="10" height="64"/><rect x="560" y="426" width="10" height="64"/><rect x="720" y="426" width="10" height="64"/><rect x="870" y="426" width="10" height="64"/><rect x="1030" y="426" width="10" height="64"/><rect x="1190" y="426" width="10" height="64"/></g>
+  <g stroke="#FBFAF6" stroke-width="4"><path d="M400 456 H1200"/></g>
+  <g stroke="#FBFAF6" stroke-width="3" opacity=".9"><path d="M430 456 V490 M460 456 V490 M490 456 V490 M520 456 V490 M600 456 V490 M630 456 V490 M660 456 V490 M690 456 V490 M760 456 V490 M790 456 V490 M820 456 V490 M910 456 V490 M940 456 V490 M970 456 V490 M1000 456 V490 M1070 456 V490 M1100 456 V490 M1130 456 V490 M1160 456 V490"/></g>
+  <rect x="380" y="486" width="840" height="10" fill="#E0D6BF"/>
+  <!-- roof -->
+  <path d="M340 300 L800 120 L1260 300Z" fill="#9AA6A1"/>
+  <g stroke="#88948F" stroke-width="4"><path d="M420 270 L800 128 M500 270 L800 150 M580 270 L800 175 M660 270 L800 205 M1180 270 L800 128 M1100 270 L800 150 M1020 270 L800 175 M940 270 L800 205"/></g>
+  <rect x="330" y="296" width="940" height="14" fill="#14201C"/>
+  <path d="M740 230 h120 v60 h-120z" fill="#F7F4EC"/>
+  <path d="M760 250 h80 v40 h-80z" fill="#0F6B5C"/>
+  <!-- windows -->
+  <g><rect x="470" y="320" width="130" height="80" fill="#FBFAF6"/><rect x="478" y="328" width="114" height="64" fill="#CFE3E2"/><rect x="533" y="328" width="4" height="64" fill="#FBFAF6"/>
+     <rect x="1000" y="320" width="130" height="80" fill="#FBFAF6"/><rect x="1008" y="328" width="114" height="64" fill="#CFE3E2"/><rect x="1063" y="328" width="4" height="64" fill="#FBFAF6"/>
+     <rect x="455" y="312" width="160" height="10" fill="#0F6B5C"/><rect x="985" y="312" width="160" height="10" fill="#0F6B5C"/></g>
+  <!-- door -->
+  <rect x="750" y="318" width="100" height="138" fill="#0F6B5C"/>
+  <rect x="764" y="332" width="72" height="50" fill="#CFE3E2" opacity=".7"/>
+  <circle cx="834" cy="410" r="5" fill="#F2A93B"/>
+  <!-- stairs -->
+  <path d="M740 496 L860 496 L900 600 L700 600Z" fill="#E9E1CF"/>
+  <g stroke="#D3C8B0" stroke-width="4"><path d="M736 516 H864 M728 538 H872 M720 560 H880 M712 582 H888"/></g>
+  <!-- path -->
+  <path d="M700 600 L900 600 L1000 760 L600 760Z" fill="#E7DDC6"/>
+  <!-- shrubs -->
+  <g fill="#2E8A78"><ellipse cx="420" cy="600" rx="90" ry="40"/><ellipse cx="560" cy="610" rx="70" ry="34"/><ellipse cx="1060" cy="606" rx="80" ry="36"/><ellipse cx="1200" cy="602" rx="90" ry="40"/></g>
+  <!-- tree -->
+  <rect x="1360" y="400" width="26" height="220" fill="#7C6A55"/>
+  <g fill="#0F6B5C"><circle cx="1373" cy="370" r="90"/><circle cx="1300" cy="420" r="60"/><circle cx="1440" cy="420" r="64"/></g>
+  <!-- for lease sign -->
+  <rect x="236" y="470" width="12" height="200" fill="#14201C"/>
+  <rect x="236" y="470" width="190" height="10" fill="#14201C"/>
+  <rect x="398" y="480" width="4" height="20" fill="#14201C"/><rect x="266" y="480" width="4" height="20" fill="#14201C"/>
+  <rect x="250" y="498" width="166" height="96" fill="#F2A93B"/>
+  <text x="333" y="538" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#14201C">FOR</text>
+  <text x="333" y="572" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" fill="#14201C">LEASE</text>
+  <!-- inspected badge -->
+  <g transform="translate(1160 210)">
+    <rect width="250" height="66" rx="33" fill="#14201C"/>
+    <circle cx="33" cy="33" r="19" fill="#F2A93B"/><path d="M24 33 l7 7 l12 -14" stroke="#14201C" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <text x="64" y="41" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="#FBFAF6">Mate checked in</text>
+  </g>
+</svg>

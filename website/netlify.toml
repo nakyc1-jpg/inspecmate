@@ -1,0 +1,8 @@
+# 홈페이지(inspectorentals.com.au)용 Netlify 설정.
+# Netlify 홈페이지 사이트의 Base directory = website 로 두면 이 파일을 읽어요.
+# 빌드 과정 없이 이 폴더 그대로 올라가요.
+[build]
+  publish = "."
+  command = ""
+  # website 폴더가 안 바뀐 커밋이면 홈페이지는 다시 올리지 않아요.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."

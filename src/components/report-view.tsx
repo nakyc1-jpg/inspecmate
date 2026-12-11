@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { C } from '@/constants/theme';
 import {
-  NA, NOT_CHECKED, PRIORITY_ITEMS, TEMPLATES, allSections, autoNA, checkRate, isBad, isPriority, issuesOf, keyOf, kindOf, roomNo,
+  NA, NOT_CHECKED, PRIORITY_ITEMS, TEMPLATES, allSections, autoNA, checkRate, isBad, issuesOf, prioritiesFor, keyOf, kindOf, roomNo,
   type Answer, type ItemDef, type Sev,
 } from '@/lib/checklist';
 import type { Job } from '@/lib/domain';
@@ -46,7 +46,7 @@ export function factsLine(job: Job, t: TFn) {
   ].filter(Boolean).join(' · ');
 }
 export const prioLine = (job: Job, t: TFn) =>
-  (job.priorities ?? []).filter(isPriority).map(p => t(`prio.${p}` as Key)).join(', ');
+  prioritiesFor(job.tier, job.priorities).map(p => t(`prio.${p}` as Key)).join(', ');
 
 /* ---------- 고객용 리포트 ---------- */
 export function ReportView({ job }: { job: Job }) {
@@ -68,7 +68,7 @@ function ChecklistReport({ job }: { job: Job }) {
   const roomPhotos = (id: string) => r.photos.filter(p => p.area === id && !p.item);
   const known = new Set(allSections(rooms));
   const other = r.photos.filter(p => !p.item && (!p.area || !known.has(p.area)));
-  const priorities = (c.priorities ?? job.priorities ?? []).filter(isPriority);
+  const priorities = prioritiesFor(c.tier, c.priorities ?? job.priorities);
 
   return (
     <Card>

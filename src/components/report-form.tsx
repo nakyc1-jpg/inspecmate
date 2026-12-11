@@ -12,7 +12,7 @@ import { authStorage } from '@/lib/auth-storage';
 import {
   ADDABLE, CHECKLIST_VERSION, FIXED_SECTIONS, MIN_PHOTOS, NA, NOT_CHECKED, NUMBERED, PHOTO_REASONS, SEVS, SHOTS, TEMPLATES, WHY,
   allSections, answered, autoNA, defaultRooms, isBad, isPriority, isRequired, isVisible, issuesOf, keyOf, kindOf, needsPhoto, nextSectionId,
-  okAnswer, optionsOf, priorityItemSet, sectionStatus, sortSections,
+  okAnswer, optionsOf, prioritiesFor, priorityItemSet, sectionStatus, sortSections,
   type Answer, type Checklist, type ItemDef, type ReqStatus, type SectionKind,
 } from '@/lib/checklist';
 import { VIDEO, hasVideo, nowTime, type Job, type Photo, type ReportVideo } from '@/lib/domain';
@@ -52,7 +52,8 @@ const newDraft = (job: Job): Draft => ({
 export function ReportForm({ job }: { job: Job }) {
   const { live, submitReport, showToast, t } = useStore();
   const tier = job.tier;
-  const prio = useMemo(() => priorityItemSet(job.priorities), [job.priorities]);
+  const jobPrio = useMemo(() => prioritiesFor(tier, job.priorities), [tier, job.priorities]);
+  const prio = useMemo(() => priorityItemSet(jobPrio), [jobPrio]);
   const saved = useRef(loadDraft(job.id));
   const [d, setD] = useState<Draft>(() => saved.current ?? newDraft(job));
   const [open, setOpen] = useState<string | null>(() => d.rooms[0] ?? 'property');
@@ -182,7 +183,7 @@ export function ReportForm({ job }: { job: Job }) {
     const photos = d.photos.filter(p => (!p.area || known.has(p.area)) && (!p.item || issueKeys.has(p.item)));
     const checklist: Checklist = {
       v: CHECKLIST_VERSION, tier, rooms: d.rooms, items,
-      ...(job.priorities?.length ? { priorities: job.priorities } : {}),
+      ...(jobPrio.length ? { priorities: jobPrio } : {}),
       ...(job.notes && d.request.status ? { request: { status: d.request.status, answer: d.request.answer.trim() } } : {}),
       ...(d.pros.trim() ? { pros: d.pros.trim() } : {}),
       ...(photos.length < MIN_PHOTOS && d.photoReason ? { photoReason: d.photoReason } : {}),
@@ -202,7 +203,7 @@ export function ReportForm({ job }: { job: Job }) {
   }
 
   /* ---------- 화면 ---------- */
-  const priorities = (job.priorities ?? []).filter(isPriority);
+  const priorities = jobPrio;
   const go = (id: string | null) => setOpen(id);
 
   return (

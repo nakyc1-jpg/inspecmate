@@ -235,6 +235,11 @@ export const PRIORITY_ITEMS: Record<Priority, string[]> = {
 };
 export const isPriority = (p: string): p is Priority => (PRIORITIES as readonly string[]).includes(p);
 /** 의뢰인 우선 항목과 관련된 '<종류>.<항목>' 집합 */
+/** "꼭 봐 줬으면 하는 것"은 Standard·Premium에서만 (2026-12-12 YC) */
+export const allowsPriorities = (tier: TierId) => tier !== 'basic';
+/** 이 등급에서 유효한 의뢰인 우선 항목 (Basic이면 없음) */
+export const prioritiesFor = (tier: TierId, priorities: string[] = []) =>
+  allowsPriorities(tier) ? priorities.filter(isPriority) : [];
 export function priorityItemSet(priorities: string[] = []) {
   return new Set(priorities.filter(isPriority).flatMap(p => PRIORITY_ITEMS[p]));
 }
@@ -277,7 +282,7 @@ export function sectionStatus(roomId: string, items: Record<string, Answer>, tie
 
 /** 고객용 확인율: 적용되는 항목(해당 없음 제외) 중 실제 확인한 비율 */
 export function checkRate(c: Checklist) {
-  const prio = priorityItemSet(c.priorities);
+  const prio = priorityItemSet(prioritiesFor(c.tier, c.priorities));
   let applicable = 0, checked = 0, notChecked = 0, na = 0;
   for (const roomId of allSections(c.rooms)) {
     const kind = kindOf(roomId);

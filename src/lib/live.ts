@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { Platform } from 'react-native';
 
-import type { BadgeId, CallApp, CallContact, Credit, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
+import type { BadgeId, CallApp, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
 import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
 export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean }
@@ -83,6 +83,13 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
   const cc = await db().from('call_contacts').select('job_id, app, handle');
   if (!cc.error) (cc.data as { job_id: string; app: CallApp; handle: string }[]).forEach(c => { calls[c.job_id] = { app: c.app, handle: c.handle }; });
 
+  // 문제 제기 (RLS: 의뢰인 본인·담당 Mate). 표가 없으면 건너뜀
+  const disputes: Record<string, Dispute> = {};
+  const dq = await db().from('disputes').select('job_id, category, details, status, created_at, admin_note');
+  if (!dq.error) (dq.data as any[]).forEach(d => {
+    disputes[d.job_id] = { category: d.category as DisputeCategory, details: d.details, status: d.status, at: d.created_at, adminNote: d.admin_note || undefined };
+  });
+
   // 의뢰인이 올린 집 사진 (photo_path 열은 supabase_property_photos.sql 실행 뒤에 생겨요)
   const housePaths = rows.map(r => r.photo_path).filter((x): x is string => !!x);
   const houseSigned: Record<string, string> = {};
@@ -136,6 +143,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       bathrooms: r.bathrooms ?? undefined,
       parking: r.parking ?? undefined,
       priorities: r.priorities ?? undefined,
+      dispute: disputes[r.id],
     };
   });
 
@@ -405,6 +413,26 @@ export async function adminViolations(): Promise<Violation[]> {
     jobId: r.job_id, jobAddress: r.job_address, original: r.original_body, masked: r.masked_body, reasons: r.reasons ?? [],
   }));
 }
+export interface AdminDispute {
+  id: string; jobId: string; at: string; resolvedAt: string | null; status: Dispute['status']; category: DisputeCategory; details: string; adminNote: string;
+  address: string; tier: string; priceCents: number; date: string; time: string;
+  requesterName: string; requesterEmail: string; mateName: string; mateEmail: string;
+  paymentStatus: string | null; coupon: string | null; paidCents: number | null;
+  checkinAt: string | null; checkinDistanceM: number | null; reportAt: string | null; reportSummary: string; photoCount: number; hasVideo: boolean;
+}
+export async function adminDisputes(): Promise<AdminDispute[]> {
+  const rows = ok(await db().rpc('admin_disputes', { p_limit: 500 })) as any[];
+  return (rows ?? []).map(r => ({
+    id: r.id, jobId: r.job_id, at: r.created_at, resolvedAt: r.resolved_at, status: r.status, category: r.category, details: r.details, adminNote: r.admin_note ?? '',
+    address: r.job_address, tier: r.tier, priceCents: r.price_cents, date: r.inspect_date, time: r.inspect_time,
+    requesterName: r.requester_name, requesterEmail: r.requester_email, mateName: r.mate_name, mateEmail: r.mate_email,
+    paymentStatus: r.payment_status, coupon: r.coupon, paidCents: r.paid_cents,
+    checkinAt: r.checkin_at, checkinDistanceM: r.checkin_distance_m, reportAt: r.report_at, reportSummary: r.report_summary ?? '',
+    photoCount: r.photo_count ?? 0, hasVideo: !!r.has_video,
+  }));
+}
+export const resolveDispute = (jobId: string, action: 'release' | 'refund', note: string) =>
+  callFunction<{ status: string }>('resolve-dispute', { job_id: jobId, action, note });
 export const adminSetSuspended = (userId: string, on: boolean) => rpc('admin_set_suspended', { p_user: userId, p_suspended: on });
 
 /** Mate의 새 의뢰 알림 위치 (본인만 볼 수 있음). supabase_job_alerts.sql 실행 전이면 null */

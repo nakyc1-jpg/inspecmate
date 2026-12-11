@@ -31,3 +31,7 @@ verify_jwt = true
 # 가까운 Mate에게 새 의뢰 알림 (DB 트리거와 pg_cron이 x-cron-secret 헤더로 호출)
 [functions.job-alerts]
 verify_jwt = false
+
+# 관리자: 문제 제기 처리 (Mate 지급 또는 환불). 함수 안에서 is_admin 확인
+[functions.resolve-dispute]
+verify_jwt = true

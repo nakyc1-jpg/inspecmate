@@ -10,7 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { MATES, ME_MATE, VIDEO, addDays, nowTime, seedJobs, type CallContact, type Credit, type Job, type Mate, type Promos, type Report, type TierId } from './domain';
+import { MATES, ME_MATE, VIDEO, addDays, nowTime, seedJobs, type CallContact, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type TierId } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
@@ -70,7 +70,7 @@ interface Store {
   setCallContact: (jobId: string, c: CallContact) => Promise<boolean>;
   /** 리포트 확인 → 의뢰 완료, Mate에게 지급 */
   confirm: (jobId: string) => Promise<boolean>;
-  dispute: (jobId: string) => Promise<boolean>;
+  dispute: (jobId: string, category: DisputeCategory, details: string) => Promise<boolean>;
   review: (jobId: string, stars: number, text: string) => Promise<boolean>;
   /** Mate 등록 + 정산 계좌 연결 (Stripe). 준비 완료 true, 미완료 false, 오류 null(오류 안내는 이미 표시) */
   setupPayouts: (checkOnly?: boolean) => Promise<boolean | null>;
@@ -382,9 +382,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   }, [run, patch]);
 
-  const dispute = useCallback(async (jobId: string) => {
-    if (LIVE) return run(() => live.rpc('dispute_job', { p_job: jobId }));
-    patch(jobId, { status: 'disputed' });
+  const dispute = useCallback(async (jobId: string, category: DisputeCategory, details: string) => {
+    if (LIVE) return run(() => live.rpc('dispute_job', { p_job: jobId, p_category: category, p_details: details }));
+    patch(jobId, { status: 'disputed', dispute: { category, details, status: 'open', at: new Date().toISOString() } });
     return true;
   }, [run, patch]);
 

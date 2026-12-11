@@ -7,6 +7,7 @@ import { Linking, Platform, Pressable, View } from 'react-native';
 import { Field, ScorePicker } from '@/components/form';
 import { ReportForm } from '@/components/report-form';
 import { Screen } from '@/components/screen';
+import { DisputeInfo } from '@/components/dispute';
 import { ReportView, factsLine, prioLine } from '@/components/report-view';
 import { VideoBox, fmtLen } from '@/components/video';
 import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, Row, T, areaLabel, checkinText, HouseBanner } from '@/components/ui';
@@ -79,6 +80,7 @@ export default function MateTask() {
       )}
       {mine && job.report && <ReportView job={job} />}
       {mine && job.status === 'reported' && <Callout icon={ICONS.lock}>{t('task.pendingPay', { amount: money(payout(job)) })}</Callout>}
+      {mine && <DisputeInfo job={job} who="mate" />}
     </Screen>
   );
 }

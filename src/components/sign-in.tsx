@@ -11,6 +11,7 @@ import { LANGS, type Key } from '@/lib/i18n';
 import { LEGAL_IDS, LEGAL_VERSION, type LegalId } from '@/lib/legal';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
+import { hasWebIntent } from '@/lib/web-intent';
 
 import { Checkbox, Field } from './form';
 import { LegalBody } from './legal-view';
@@ -20,7 +21,7 @@ import { Text } from './text';
 export function SignIn() {
   const insets = useSafeAreaInsets();
   const { t, lang, setLang, showToast } = useStore();
-  const [up, setUp] = useState(false); // true: 계정 만들기, false: 로그인
+  const [up, setUp] = useState(hasWebIntent); // true: 계정 만들기, false: 로그인 (홈페이지에서 의뢰하러 온 사람은 가입부터)
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

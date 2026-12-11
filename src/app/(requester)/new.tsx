@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Checkbox, Field } from '@/components/form';
@@ -11,6 +11,7 @@ import { TIERS, addDays, money, type TierId } from '@/lib/domain';
 import { formatDate, type Key } from '@/lib/i18n';
 import { agentLine, listingFromText, listingSource, lookupListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
 import { useStore } from '@/lib/store';
+import { takeWebIntent } from '@/lib/web-intent';
 
 // 데모용 예시 값. 실서비스에서는 빈 폼 (매물 링크를 붙여넣으면 자동으로 채움)
 const initial = () => ({
@@ -57,6 +58,14 @@ export default function NewRequest() {
     if (!res.canceled && res.assets[0]) setPicked(res.assets[0].uri);
   }
   const reqId = useRef(0);
+
+  // 홈페이지에서 넘어온 매물 링크·서비스를 채웁니다 (링크가 들어가면 아래 자동 채우기가 이어서 동작)
+  useFocusEffect(useCallback(() => {
+    const intent = takeWebIntent();
+    if (!intent) return;
+    setF(p => ({ ...p, url: intent.listing ?? p.url, tier: intent.tier ?? p.tier }));
+    if (intent.tier) touched.current.add('tier');
+  }, []));
 
   /** 읽어온 정보로, 사용자가 직접 고치지 않은 칸만 채웁니다. */
   function apply(info: ListingInfo) {

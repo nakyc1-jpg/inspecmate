@@ -16,6 +16,7 @@ import * as live from './live';
 import { authStorage } from './auth-storage';
 import { getPushToken } from './push';
 import { LIVE, supabase } from './supabase';
+import { webStartLang } from './web-intent';
 
 export type Mode = 'requester' | 'mate';
 export type NewJob = live.NewJobInput;
@@ -110,7 +111,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [promos, setPromos] = useState<Promos>({ welcome: true, credits: [] });
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<Mode>('requester');
-  const [lang, setLangState] = useState<Lang>('en'); // TODO: 로그인 전 기본값을 기기 언어(expo-localization)로
+  const [lang, setLangState] = useState<Lang>(() => webStartLang() ?? 'en'); // 웹: ?lang=ko 또는 브라우저 언어. TODO: 앱은 기기 언어(expo-localization)로
   const langRef = useRef(lang);
   langRef.current = lang;
   const pushToken = useRef<string | null>(null);

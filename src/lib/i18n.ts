@@ -457,6 +457,7 @@ const en = {
   'new.photoRemove': 'Remove',
   // 내 정보
   'me.open': 'My account',
+  'nav.home': 'Home',
   'me.title': 'My account',
   'me.demoEmail': 'Demo mode (not signed in)',
   'me.roleClient': 'Client',
@@ -1193,6 +1194,7 @@ const ko: Record<Key, string> = {
   'new.photoChange': '사진 바꾸기',
   'new.photoRemove': '빼기',
   'me.open': '내 정보',
+  'nav.home': '홈',
   'me.title': '내 정보',
   'me.demoEmail': '데모 모드 (로그인 안 함)',
   'me.roleClient': '의뢰인',

@@ -7,7 +7,7 @@ import { Checkbox, Chip, Field, Stepper } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Button, Callout, HouseThumb, ICONS, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
-import { PRIORITIES, PROPERTY_TYPES } from '@/lib/checklist';
+import { PRIORITIES, PROPERTY_TYPES, allowsPriorities } from '@/lib/checklist';
 import { TIERS, addDays, money, type TierId } from '@/lib/domain';
 import { formatDate, type Key } from '@/lib/i18n';
 import { agentLine, listingFromText, listingSource, lookupListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
@@ -140,7 +140,7 @@ export default function NewRequest() {
   async function submit() {
     setBusy(true);
     const id = await create({ address: f.address, suburb: f.suburb, rent: Number(f.rent) || 0, date: f.date, time: f.time, agent: f.agent, tier: f.tier, notes: f.notes, url: f.url, photo: listingPhoto, photoUri: picked,
-      propertyType: f.propertyType, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: f.parking, priorities: f.priorities });
+      propertyType: f.propertyType, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: f.parking, priorities: allowsPriorities(f.tier) ? f.priorities : [] });
     setBusy(false);
     if (!id) return;
     showToast(t('new.posted'));
@@ -248,9 +248,15 @@ export default function NewRequest() {
       <View style={{ gap: 8 }}>
         <T v="small" style={{ fontWeight: '600' }}>{t('new.prio')}</T>
         <T v="xs">{t('new.prioHint')}</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {!allowsPriorities(f.tier) && (
+          <Callout tone="amber" icon={ICONS.lock}>
+            <T v="small">{t('new.prioLocked')}</T>
+            <View style={{ marginTop: 6 }}><Button small kind="light" label={t('new.prioUpgrade')} onPress={() => set('tier')('standard')} /></View>
+          </Callout>
+        )}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, opacity: allowsPriorities(f.tier) ? 1 : 0.4 }} pointerEvents={allowsPriorities(f.tier) ? 'auto' : 'none'}>
           {PRIORITIES.map(p => {
-            const on = f.priorities.includes(p);
+            const on = allowsPriorities(f.tier) && f.priorities.includes(p);
             return <Chip key={p} small label={t(`prio.${p}` as Key)} on={on} onPress={() => set('priorities')(on ? f.priorities.filter(x => x !== p) : [...f.priorities, p])} />;
           })}
         </View>

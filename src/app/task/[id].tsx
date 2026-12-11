@@ -98,14 +98,17 @@ function MateCall({ job }: { job: Job }) {
     <Callout tone="green" icon={ICONS.info}>
       <T v="small" style={{ fontWeight: '700' }}>{t('call.mateNote', { when, app })}</T>
       <T v="body" style={{ fontWeight: '600' }} >{c.handle}</T>
-      <View style={{ marginTop: 6 }}><Button small label={t('call.mateOpen', { app })} onPress={open} /></View>
+      <View style={{ marginTop: 6 }}>
+        <Button small label={c.app === 'facetime' ? t('call.facetimeStart') : t('call.mateOpen', { app })} onPress={open} />
+      </View>
+      <T v="xs">{c.app === 'facetime' ? t('call.facetimeHint', { handle: c.handle }) : t('call.whatsappHint')}</T>
     </Callout>
   );
 }
 
-/** WhatsApp은 wa.me/<국가번호포함 숫자> (호주 04… → 614…), FaceTime은 facetime: 주소 */
+/** WhatsApp은 wa.me/<국가번호포함 숫자> (호주 04… → 614…, 대화창까지만 열림). FaceTime은 facetime:// 로 바로 영상통화 시작 */
 function callUrl(c: CallContact) {
-  if (c.app === 'facetime') return `facetime:${c.handle.replace(/\s+/g, '')}`;
+  if (c.app === 'facetime') return `facetime://${c.handle.replace(/\s+/g, '')}`;
   let d = c.handle.replace(/\D/g, '');
   if (d.startsWith('0') && d.length === 10) d = '61' + d.slice(1);
   return `https://wa.me/${d}`;

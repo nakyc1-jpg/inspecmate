@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
-import { Callout, ICONS, Icon, T } from '@/components/ui';
+import { Button, Callout, ICONS, Icon, T } from '@/components/ui';
 import { C, F, R } from '@/constants/theme';
 import { CHAT_DAYS_AFTER_DONE, HIDDEN, canChat, chatWritable, useChat, type Message } from '@/lib/chat';
 import { setOpenScreen } from '@/lib/push';
@@ -15,8 +15,8 @@ import { Text } from '@/components/text';
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { mates, mode, live, t, fmtDate, markChatRead } = useStore();
-  const { messages, loading, send, myId } = useChat(job);
+  const { mates, mode, live, t, fmtDate, markChatRead, profile } = useStore();
+  const { messages, loading, send, myId, warning, dismissWarning } = useChat(job);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null); // 보내기 전 고른 사진
@@ -59,7 +59,7 @@ export default function Chat() {
     if (!res.canceled && res.assets[0]) setPhoto(res.assets[0].uri);
   }
 
-  const footer = open ? (
+  const footer = open && profile?.suspended ? <Callout tone="amber" icon={ICONS.lock}>{t('chat.suspended')}</Callout> : open ? (
     <View style={{ gap: 8 }}>
     {photo && (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -119,6 +119,18 @@ export default function Chat() {
           );
         })}
       </View>
+      {/* 앱 밖 거래 경고 (보낸 사람에게만) */}
+      <Modal visible={warning !== null} transparent animationType="fade" onRequestClose={dismissWarning}>
+        <View style={styles.dim}>
+          <View style={styles.warnBox} accessibilityRole="alert">
+            <Icon name={ICONS.lock} color={C.amber} size={28} />
+            <T v="title" style={{ textAlign: 'center' }}>{t('chat.warnTitle')}</T>
+            <T v="body">{t('chat.warnBody')}</T>
+            {!!warning && <T v="small" style={{ color: C.amber, fontWeight: '700' }}>{t(warning >= 3 ? 'chat.warnCountFinal' : 'chat.warnCount', { n: warning })}</T>}
+            <Button label={t('chat.warnOk')} onPress={dismissWarning} />
+          </View>
+        </View>
+      </Modal>
       {/* 사진 크게 보기 */}
       <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
         <Pressable style={styles.viewer} onPress={() => setViewing(null)} accessibilityRole="button" accessibilityLabel={t('chat.closePhoto')}>
@@ -154,6 +166,8 @@ const styles = StyleSheet.create({
   preview: { width: 56, height: 56, borderRadius: 8, backgroundColor: C.line },
   photo: { width: 220, height: 220, borderRadius: 12, backgroundColor: C.line },
   viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  dim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  warnBox: { width: '100%', maxWidth: 420, backgroundColor: C.surface, borderRadius: 16, padding: 20, gap: 12, alignItems: 'stretch' },
   send: { backgroundColor: C.primary, borderRadius: R.input, paddingHorizontal: 16, paddingVertical: 11 },
   bubble: { maxWidth: '80%', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
   mine: { alignSelf: 'flex-end', backgroundColor: C.primary, borderBottomRightRadius: 4 },

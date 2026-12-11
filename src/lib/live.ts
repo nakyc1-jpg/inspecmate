@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 import type { BadgeId, CallApp, CallContact, Credit, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
 import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
-export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; payouts_enabled: boolean }
+export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean }
 
 const db = (): SupabaseClient => {
   if (!supabase) throw new Error('Supabase is not configured');
@@ -54,7 +54,7 @@ export async function getProfile(userId: string): Promise<Profile | null> {
   ]);
   const row = ok(p) as Omit<Profile, 'payouts_enabled'> | null;
   // lang 열은 채팅·푸시 SQL을 실행한 뒤에 생깁니다. 없어도 동작하도록 select('*')로 읽습니다.
-  return row && { id: row.id, full_name: row.full_name, is_mate: row.is_mate, lang: row.lang, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
+  return row && { id: row.id, full_name: row.full_name, is_mate: row.is_mate, lang: row.lang, is_admin: !!row.is_admin, suspended: !!row.suspended, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
 }
 
 /** 내가 볼 수 있는 의뢰 전체 + 관련 Mate 프로필 (권한은 DB의 RLS가 걸러줌) */
@@ -333,12 +333,13 @@ export const unregisterPushToken = (token: string) => rpc('unregister_push_token
 
 /* ---------- 채팅 ---------- */
 /** imageUri: 화면에 보여줄 사진 주소 (비공개 저장소라 1시간짜리 서명 URL) */
-export interface Message { id: string; jobId: string; senderId: string; body: string; at: string; imageUri?: string }
-interface MessageRow { id: string; job_id: string; sender_id: string; body: string; created_at: string; image_path?: string | null }
+export interface Message { id: string; jobId: string; senderId: string; body: string; at: string; imageUri?: string; flagged?: boolean }
+interface MessageRow { id: string; job_id: string; sender_id: string; body: string; created_at: string; image_path?: string | null; flagged?: boolean }
 const CHAT_BUCKET = 'chat-photos';
 const toMessage = (r: MessageRow, signed: Record<string, string> = {}): Message => ({
   id: r.id, jobId: r.job_id, senderId: r.sender_id, body: r.body ?? '', at: r.created_at,
   imageUri: r.image_path ? signed[r.image_path] : undefined,
+  flagged: !!r.flagged,
 });
 /** 사진 경로들을 서명 URL로 */
 async function signChatPhotos(paths: string[]): Promise<Record<string, string>> {
@@ -384,6 +385,27 @@ export function subscribeMessages(jobId: string, onMessage: (m: Message) => void
     .subscribe();
   return () => { db().removeChannel(ch); };
 }
+
+/** 내가 받은 채팅 경고 횟수 (supabase_chat_guard_v2.sql 실행 전이면 0) */
+export async function myChatWarnings(): Promise<number> {
+  const { data, error } = await db().rpc('my_chat_warnings');
+  return error ? 0 : Number(data) || 0;
+}
+
+/* ---------- 관리자 ---------- */
+export interface Violation {
+  id: number; at: string; senderId: string; senderName: string; senderEmail: string; senderIsMate: boolean; senderSuspended: boolean;
+  senderTotal: number; jobId: string | null; jobAddress: string; original: string; masked: string; reasons: string[];
+}
+export async function adminViolations(): Promise<Violation[]> {
+  const rows = ok(await db().rpc('admin_chat_violations', { p_limit: 1000 })) as any[];
+  return (rows ?? []).map(r => ({
+    id: r.id, at: r.created_at, senderId: r.sender_id, senderName: r.sender_name, senderEmail: r.sender_email,
+    senderIsMate: !!r.sender_is_mate, senderSuspended: !!r.sender_suspended, senderTotal: r.sender_total,
+    jobId: r.job_id, jobAddress: r.job_address, original: r.original_body, masked: r.masked_body, reasons: r.reasons ?? [],
+  }));
+}
+export const adminSetSuspended = (userId: string, on: boolean) => rpc('admin_set_suspended', { p_user: userId, p_suspended: on });
 
 /** Mate의 새 의뢰 알림 위치 (본인만 볼 수 있음). supabase_job_alerts.sql 실행 전이면 null */
 export interface MateArea { lat: number; lng: number; label: string }

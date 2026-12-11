@@ -140,8 +140,9 @@ export function ReportForm({ job }: { job: Job }) {
     const res = camera && Platform.OS !== 'web' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     if (res.canceled || !res.assets[0]) return;
     const a = res.assets[0];
-    const sec = (a.duration ?? 0) / 1000;
+    const sec = await videoSeconds(a.uri, a.duration);
     const max = fmtLen(VIDEO.MAX_SEC);
+    // 길이를 못 읽으면(0) 길이 검사는 건너뛰고 크기만 확인합니다.
     if (sec && sec < VIDEO.MIN_SEC) { showToast(t('video.tooShort', { len: fmtLen(sec) })); return; }
     if (sec > VIDEO.MAX_SEC + 2) { showToast(t('video.tooLong', { len: fmtLen(sec), max })); return; }
     if (a.fileSize && a.fileSize > VIDEO.MAX_MB * 1024 * 1024) { showToast(t('video.tooLarge', { mb: String(VIDEO.MAX_MB) })); return; }
@@ -449,4 +450,26 @@ function ItemRow({ room, def, x, star, optional, photos, onSet, onPhoto, onRemov
       )}
     </View>
   );
+}
+
+/**
+ * 영상 길이(초). 휴대폰은 ImagePicker가 밀리초로 주고, 웹은 초로 줍니다(가끔 비어 있음).
+ * 웹은 <video> 메타데이터로 직접 다시 읽고, 끝내 모르면 0을 돌려줘서 길이 검사를 건너뜁니다.
+ */
+async function videoSeconds(uri: string, duration?: number | null) {
+  const ok = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
+  if (Platform.OS !== 'web') return ok(duration) ? duration / 1000 : 0;
+  const read = await new Promise<number>(resolve => {
+    try {
+      const v = document.createElement('video');
+      const done = (n: number) => { clearTimeout(timer); v.onloadedmetadata = v.onerror = null; v.removeAttribute('src'); resolve(n); };
+      const timer = setTimeout(() => done(0), 5000);
+      v.preload = 'metadata';
+      v.muted = true;
+      v.onloadedmetadata = () => done(ok(v.duration) ? v.duration : 0);
+      v.onerror = () => done(0);
+      v.src = uri;
+    } catch { resolve(0); }
+  });
+  return read || (ok(duration) ? duration : 0);
 }

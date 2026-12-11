@@ -14,10 +14,15 @@ export function confirmRedirectUrl(): string {
   return Linking.createURL(CONFIRMED_PATH);
 }
 
-export type ConfirmResult = { ok: true } | { ok: false; code: string; message: string };
+export type ConfirmResult =
+  | { ok: true }
+  | { ok: false; code: string; message: string }
+  /** 메일 템플릿이 ?token_hash=... 로 보낸 경우: 사용자가 버튼을 눌러야 인증 (메일 보안 검사기가 링크를 미리 열어도 안전) */
+  | { ok: 'pending'; tokenHash: string; type: string };
 
 /**
  * Supabase가 돌려보낸 주소를 읽습니다.
+ * 인증 대기: ?token_hash=...&type=email (Supabase 메일 템플릿을 바꾼 경우, 권장)
  * 성공: #access_token=... 또는 ?code=... (이 시점에 이메일 확인은 이미 끝났어요)
  * 실패: #error=access_denied&error_code=otp_expired&error_description=... (쿼리로 올 수도 있음)
  */
@@ -34,6 +39,8 @@ export function readConfirmResult(url: string | null | undefined): ConfirmResult
     }
   }
   const error = params.get('error') || params.get('error_code');
+  const tokenHash = params.get('token_hash');
+  if (!error && tokenHash) return { ok: 'pending', tokenHash, type: params.get('type') || 'email' };
   if (!error) return { ok: true };
   return {
     ok: false,

@@ -10,10 +10,11 @@ import { Field } from '@/components/form';
 import { Text } from '@/components/text';
 import { Button, Icon, ICONS, T } from '@/components/ui';
 import { C } from '@/constants/theme';
-import { confirmRedirectUrl, readConfirmResult } from '@/lib/auth-redirect';
+import { confirmRedirectUrl, readConfirmResult, type ConfirmResult } from '@/lib/auth-redirect';
 import { LANGS } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
+import type { EmailOtpType } from '@supabase/supabase-js';
 
 export default function EmailConfirmed() {
   const insets = useSafeAreaInsets();
@@ -21,7 +22,10 @@ export default function EmailConfirmed() {
   const nativeUrl = Linking.useURL();
   // 웹은 화면이 열릴 때의 주소(#access_token=... 또는 #error=...)를 붙잡아 둡니다.
   const [webUrl] = useState(() => (Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.href : null));
-  const result = useMemo(() => readConfirmResult(webUrl ?? nativeUrl), [webUrl, nativeUrl]);
+  const fromUrl = useMemo(() => readConfirmResult(webUrl ?? nativeUrl), [webUrl, nativeUrl]);
+  // 버튼을 눌러 인증한 결과가 있으면 그걸 우선 보여 줍니다.
+  const [verified, setVerified] = useState<ConfirmResult | null>(null);
+  const result = verified ?? fromUrl;
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -32,6 +36,17 @@ export default function EmailConfirmed() {
   function goSignIn() {
     if (Platform.OS === 'web' && typeof window !== 'undefined') window.history.replaceState(null, '', '/');
     router.replace('/');
+  }
+
+  // 메일 보안 검사기는 링크를 열기만 하고 버튼은 누르지 않으므로, 인증 코드는 사용자가 누를 때 씁니다.
+  // 성공하면 바로 로그인된 상태가 돼요.
+  async function confirm() {
+    if (!supabase || fromUrl.ok !== 'pending') return;
+    setBusy(true); setErr(null);
+    const { error } = await supabase.auth.verifyOtp({ token_hash: fromUrl.tokenHash, type: fromUrl.type as EmailOtpType });
+    setBusy(false);
+    if (error) setVerified({ ok: false, code: (error as { code?: string }).code || 'verify_failed', message: error.message });
+    else setVerified({ ok: true });
   }
 
   async function resend() {
@@ -56,7 +71,14 @@ export default function EmailConfirmed() {
         ))}
       </View>
       <View style={{ backgroundColor: C.surface, borderRadius: 16, padding: 24, gap: 14, borderWidth: 1, borderColor: C.line, alignItems: 'stretch', maxWidth: 480, width: '100%', alignSelf: 'center' }}>
-        {result.ok ? (
+        {result.ok === 'pending' ? (
+          <>
+            <T v="h2" style={{ textAlign: 'center' }}>{t('confirm.pendingTitle')}</T>
+            <T v="muted" style={{ textAlign: 'center' }}>{t('confirm.pendingBody')}</T>
+            <Button label={t('confirm.pendingBtn')} disabled={busy} onPress={confirm} />
+            {busy && <ActivityIndicator color={C.primary} />}
+          </>
+        ) : result.ok ? (
           <>
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' }}>
               <Icon name={ICONS.check} color="#fff" size={34} />
@@ -67,21 +89,24 @@ export default function EmailConfirmed() {
           </>
         ) : (
           <>
-            <T v="h2">{t('confirm.errTitle')}</T>
+            {/* 만료/이미 사용된 링크: 메일 보안 검사기가 먼저 열어서 인증이 이미 끝난 경우가 대부분 → 로그인을 먼저 권함 */}
+            <T v="h2">{t(expired ? 'confirm.usedTitle' : 'confirm.errTitle')}</T>
             <T v="muted">{t(expired ? 'confirm.errExpired' : 'confirm.errBody')}</T>
-            {!!result.message && <T v="xs">{result.message}</T>}
+            {expired && <Button label={t('auth.signIn')} onPress={goSignIn} />}
+            {expired && <T v="small" style={{ marginTop: 6 }}>{t('confirm.cantSignIn')}</T>}
+            {!expired && !!result.message && <T v="xs">{result.message}</T>}
             {sent ? (
               <T v="small" style={{ color: C.green }}>{t('confirm.sent', { email: email.trim() })}</T>
             ) : (
               <>
                 <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address"
                   onSubmitEditing={() => validEmail && !busy && resend()} />
-                <Button label={t('confirm.resend')} disabled={!validEmail || busy} onPress={resend} />
+                <Button kind={expired ? 'ghost' : 'primary'} label={t('confirm.resend')} disabled={!validEmail || busy} onPress={resend} />
               </>
             )}
             {busy && <ActivityIndicator color={C.primary} />}
             {!!err && <T v="small" style={{ color: C.red }}>{err}</T>}
-            <Button kind="ghost" label={t('confirm.backToSignIn')} onPress={goSignIn} />
+            {!expired && <Button kind="ghost" label={t('confirm.backToSignIn')} onPress={goSignIn} />}
           </>
         )}
       </View>

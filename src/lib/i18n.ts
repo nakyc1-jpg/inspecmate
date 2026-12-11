@@ -119,7 +119,7 @@ const en = {
   'tier.premium': 'Premium',
   'tier.basic.desc': 'Core room-by-room checklist + 20+ photos',
   'tier.standard.desc': 'Full checklist + more agent details + video walkthrough',
-  'tier.premium.desc': 'Standard + live video call (WhatsApp or FaceTime) + extra requests',
+  'tier.premium.desc': 'Standard + detailed checklist + live video call (WhatsApp or FaceTime) + extra requests',
   'tier.tag': 'Most popular',
 
   // 체크리스트
@@ -836,7 +836,7 @@ const ko: Record<Key, string> = {
   'tier.premium': '프리미엄',
   'tier.basic.desc': '방별 핵심 체크리스트 + 사진 20장 이상',
   'tier.standard.desc': '전체 체크리스트 + 중개인 상세 확인 + 영상 워크스루',
-  'tier.premium.desc': '표준 + 라이브 영상통화(WhatsApp·FaceTime) + 추가 요청사항 이행',
+  'tier.premium.desc': '표준 + 세부 체크리스트 + 라이브 영상통화(WhatsApp·FaceTime) + 추가 요청사항 이행',
   'tier.tag': '가장 많이 선택',
 
   'check.mould': '곰팡이·누수',

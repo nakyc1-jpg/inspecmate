@@ -11,7 +11,7 @@ import { C } from '@/constants/theme';
 import { authStorage } from '@/lib/auth-storage';
 import {
   ADDABLE, CHECKLIST_VERSION, FIXED_SECTIONS, MIN_PHOTOS, NA, NOT_CHECKED, NUMBERED, PHOTO_REASONS, SEVS, SHOTS, TEMPLATES, WHY,
-  allSections, answered, autoNA, defaultRooms, isBad, isPriority, isRequired, issuesOf, keyOf, kindOf, needsPhoto, nextSectionId,
+  allSections, answered, autoNA, defaultRooms, isBad, isPriority, isRequired, isVisible, issuesOf, keyOf, kindOf, needsPhoto, nextSectionId,
   okAnswer, optionsOf, priorityItemSet, sectionStatus, sortSections,
   type Answer, type Checklist, type ItemDef, type ReqStatus, type SectionKind,
 } from '@/lib/checklist';
@@ -246,7 +246,7 @@ export function ReportForm({ job }: { job: Job }) {
         const isOpen = open === id;
         const done = st.missing.length === 0 && (fixed || !!d.scores[id]);
         const left = st.missing.length + (fixed || d.scores[id] ? 0 : 1);
-        const defs = TEMPLATES[kind].filter(def => !autoNA(id, def, d.items));
+        const defs = TEMPLATES[kind].filter(def => isVisible(def, tier) && !autoNA(id, def, d.items));
         const required = defs.filter(def => isRequired(kind, def, tier, prio));
         const optional = defs.filter(def => !isRequired(kind, def, tier, prio));
         const showMore = more[id] || optional.some(def => d.items[keyOf(id, def.id)]);

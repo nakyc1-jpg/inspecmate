@@ -25,6 +25,8 @@ export interface ItemDef {
   noPhoto?: boolean;
   /** "해당 없음" 버튼을 보여줄지 */
   na?: boolean;
+  /** Premium 전용 세부 항목 (Basic·Standard에서는 안 보임) */
+  detail?: boolean;
 }
 
 /** 이 단계가 "문제"인 scale (예: 채광 LOW = 어두움) */
@@ -39,6 +41,8 @@ const works = (id: string, core = false): ItemDef => ({ id, type: 'works', core,
 const level = (id: string, scale: Scale, core = false): ItemDef => ({ id, type: 'level', scale, core, noPhoto: true });
 const choice = (id: string, opts: string[], core = false): ItemDef => ({ id, type: 'choice', opts, core });
 const text = (id: string, core = false): ItemDef => ({ id, type: 'text', core });
+/** Premium 전용 세부 항목으로 표시 */
+const P = (d: ItemDef): ItemDef => ({ ...d, detail: true });
 
 /** 공간 종류 (리포트 v2). property(집 전체·주변)와 agent(중개인 확인)는 모든 리포트에 하나씩 있는 고정 칸 */
 export const SECTION_KINDS = ['living', 'kitchen', 'bedroom', 'bathroom', 'toilet', 'study', 'laundry', 'outdoor', 'parking', 'property', 'agent'] as const;
@@ -49,47 +53,56 @@ export const ADDABLE: SectionKind[] = ['living', 'kitchen', 'bedroom', 'bathroom
 export const NUMBERED: SectionKind[] = ['bedroom', 'bathroom', 'toilet', 'study', 'living'];
 export const FIXED_SECTIONS = ['property', 'agent'] as const;
 
-// 2026-12-11 YC: "너무 많다" → 공간마다 핵심 2~5개 + 추가 2~4개로 줄임
+// 2026-12-11 YC: "너무 많다" → 공간마다 핵심 2~5개 + 추가 2~4개로 줄이고, 뺀 세부 항목은 Premium 전용(P)으로
 export const TEMPLATES: Record<SectionKind, ItemDef[]> = {
   living: [
     cond('floor', true), cond('walls', true), level('light', 'light', true), has('aircon', true), issue('mould', true),
     cond('windows'), has('fan'), level('size', 'size'), level('noise', 'noise'),
+    P(choice('floorType', ['CARPET', 'TIMBER', 'TILE', 'VINYL', 'OTHER'])), P(level('airflow', 'airflow')), P(issue('smell', false, { noPhoto: true })), P(level('clean', 'clean')),
   ],
   kitchen: [
     choice('cooktop', ['GAS', 'ELECTRIC', 'INDUCTION'], true), level('pressure', 'pressure', true), issue('leak', true), issue('mould', true), issue('pests', true),
     level('storage', 'size'), has('oven'), has('dishwasher'), level('clean', 'clean'),
+    P(level('size', 'size')), P(cond('sink')), P(cond('bench')), P(cond('appliances', false, { na: true })), P(has('rangehood')), P(level('fridge', 'size')), P(cond('floor')),
   ],
   bedroom: [
     choice('bed', ['SINGLE', 'DOUBLE', 'QUEEN', 'KING'], true), has('wardrobe', true), has('aircon', true), level('light', 'light', true), issue('mould', true),
     cond('windows'), has('fan'), level('noise', 'noise'), level('clean', 'clean'),
+    P(cond('floor')), P(cond('walls')), P(choice('view', ['VIEW_OPEN', 'VIEW_PARTIAL', 'VIEW_BLOCKED'])), P(level('privacy', 'privacy')), P(level('airflow', 'airflow')),
   ],
   bathroom: [
     level('pressure', 'pressure', true), works('hotWater', true), has('exhaust', true), issue('mould', true), issue('leak', true),
     cond('tiles'), works('drain'), level('clean', 'clean'),
+    P(level('size', 'size')), P(choice('shower', ['SHOWER_SEPARATE', 'SHOWER_OVER_BATH'])), P(has('bath')), P(cond('vanity')), P(cond('toilet')), P(has('window')), P(issue('smell', false, { noPhoto: true })),
   ],
-  toilet: [cond('toilet', true), issue('mould', true), issue('leak', true), has('exhaust')],
-  study: [cond('walls', true), level('light', 'light', true), issue('mould', true), has('aircon')],
+  toilet: [cond('toilet', true), issue('mould', true), issue('leak', true), has('exhaust'), P(cond('vanity', false, { na: true }))],
+  study: [cond('walls', true), level('light', 'light', true), issue('mould', true), has('aircon'), P(cond('floor')), P(cond('windows'))],
   laundry: [
     choice('location', ['LAUNDRY_SEPARATE', 'LAUNDRY_BATHROOM', 'LAUNDRY_KITCHEN', 'LAUNDRY_SHARED', 'LAUNDRY_NONE'], true), has('washerSpace', true),
     has('drying'), has('washer'),
+    P(has('dryer')), P(has('tub')), P(level('airflow', 'airflow')), P(level('clean', 'clean')),
   ],
   outdoor: [
     choice('type', ['OUT_BALCONY', 'OUT_YARD', 'OUT_COURTYARD', 'OUT_NONE'], true), cond('cond', true),
     level('privacy', 'privacy'), has('fence'),
+    P(level('size', 'size')), P(level('light', 'light')), P(level('noise', 'noise')), P(has('clothesline')),
   ],
   parking: [
     choice('parkType', ['PARK_UNDERGROUND', 'PARK_GARAGE', 'PARK_CARPORT', 'PARK_OUTDOOR', 'PARK_STREET'], true),
     choice('spaces', ['S0', 'S1', 'S2', 'S3'], true), has('entry', true),
     has('visitor'), has('lift'),
+    P(has('pool')), P(has('gym')), P(has('parcel')), P(cond('exterior')), P(level('common', 'clean')),
   ],
   property: [
     level('streetNoise', 'noise', true), level('signal', 'signal', true), choice('nbn', ['FTTP', 'FTTC', 'FTTN', 'HFC', 'NBN_WIRELESS', 'NBN_NONE'], true),
     choice('furnished', ['UNFURNISHED', 'PARTLY', 'FURNISHED'], true), issue('smell', true, { noPhoto: true }), choice('visitors', ['V1_5', 'V6_15', 'V16'], true),
     text('transport'), issue('listing', false, { noPhoto: true }),
+    P(text('shops')), P(level('streetParking', 'ease')), P(issue('construction')), P(has('smoke')),
   ],
   agent: [
     text('available', true),
     text('deadline'), choice('pets', ['PETS_OK', 'PETS_ASK', 'PETS_NO']), text('bond'),
+    P(choice('water', ['WATER_TENANT', 'WATER_INCLUDED'])), P(text('lease')), P(has('applyUnseen')),
   ],
 };
 
@@ -202,12 +215,12 @@ export const PRIORITIES = [
 export type Priority = (typeof PRIORITIES)[number];
 /** 관련 항목 ('<공간 종류>.<항목 id>') */
 export const PRIORITY_ITEMS: Record<Priority, string[]> = {
-  light: ['living.light', 'bedroom.light', 'study.light'],
+  light: ['living.light', 'bedroom.light', 'study.light', 'outdoor.light'],
   aircon: ['living.aircon', 'bedroom.aircon', 'study.aircon'],
   fan: ['living.fan', 'bedroom.fan'],
   quiet: ['property.streetNoise', 'living.noise', 'bedroom.noise'],
   transport: ['property.transport'],
-  parking: ['parking.parkType', 'parking.spaces', 'parking.visitor'],
+  parking: ['parking.parkType', 'parking.spaces', 'parking.visitor', 'property.streetParking'],
   pets: ['agent.pets', 'outdoor.fence'],
   bigBedroom: ['bedroom.bed'],
   bigLiving: ['living.size'],
@@ -216,7 +229,7 @@ export const PRIORITY_ITEMS: Record<Priority, string[]> = {
   mould: ['living.mould', 'kitchen.mould', 'bedroom.mould', 'bathroom.mould', 'toilet.mould', 'study.mould'],
   pressure: ['kitchen.pressure', 'bathroom.pressure'],
   internet: ['property.nbn', 'property.signal'],
-  privacy: ['outdoor.privacy'],
+  privacy: ['bedroom.privacy', 'outdoor.privacy'],
   screens: ['living.windows', 'bedroom.windows'],
   balcony: ['outdoor.type', 'outdoor.cond'],
 };
@@ -227,8 +240,14 @@ export function priorityItemSet(priorities: string[] = []) {
 }
 
 /* ---------- 필수 여부·진행률·확인율 ---------- */
-/** 이 공간에서 꼭 답해야 하는 항목 */
+/** 이 등급에서 보이는 항목 (Premium 전용 세부 항목은 Premium에서만) */
+export const isVisible = (def: ItemDef, tier: TierId) => !def.detail || tier === 'premium';
+/**
+ * 이 공간에서 꼭 답해야 하는 항목
+ * Basic: 핵심 · Standard: 핵심 + 추가 · Premium: 핵심 + 추가 + 세부. 의뢰인 우선 항목은 등급과 상관없이 필수
+ */
 export function isRequired(kind: SectionKind, def: ItemDef, tier: TierId, prio: Set<string>) {
+  if (!isVisible(def, tier)) return false;
   return !!def.core || tier !== 'basic' || prio.has(`${kind}.${def.id}`);
 }
 /** "해당 없음"이 자동으로 적용되는지 (세탁 시설 없음, 야외 공간 없음) */

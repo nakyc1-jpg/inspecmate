@@ -58,6 +58,7 @@ npx expo start
 ## 문제가 생기면
 | 증상 | 확인할 것 |
 | --- | --- |
+| "Could not find the table 'public.bundles'" 오류 | 2단계 SQL(`supabase_promotions.sql`)을 아직 실행하지 않은 것. 실행하면 바로 해결 |
 | 묶음권 결제 후 쿠폰이 안 보임 | 2단계 SQL 실행했는지, 3단계 배포 후 `stripe-webhook`이 새 버전인지 |
 | "Function not found" (구매 버튼) | 3단계에서 `buy-bundle`이 올라갔는지 |
 | "No bundle credit available" | 쿠폰과 의뢰의 **등급이 같은지** (Standard 쿠폰은 Standard 의뢰에만) |

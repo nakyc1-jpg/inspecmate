@@ -1,4 +1,5 @@
 // 도메인 모델과 예시 데이터. 화면 문구는 i18n.ts에 있습니다.
+import { defaultRooms, type Answer, type Checklist } from './checklist';
 // 가격, 수수료 20%, 출시 도시(Brisbane), 대상(우선 임대만)은 2026-12-03 확정된 값입니다.
 
 export type TierId = 'basic' | 'standard' | 'premium';
@@ -9,7 +10,8 @@ export type BadgeId = 'id' | 'police' | 'abn';
 export interface Tier { id: TierId; price: number; popular?: boolean }
 export interface Mate { id: string; name: string; rating: number; done: number; langs: string; badges: BadgeId[]; color: string; bio: { en: string; ko: string } }
 /** area: 사진이 속한 공간 id (예: 'bedroom-2'). 없으면 '기타 사진' */
-export interface Photo { uri?: string; label: string; area?: string }
+/** area: 사진이 속한 공간 id (예: 'bedroom-2'). 없으면 '기타 사진'. shot: 추천 촬영 항목 id, item: 연결된 문제 항목 ('<공간>.<항목>') */
+export interface Photo { uri?: string; label: string; area?: string; shot?: string; item?: string; at?: string }
 export interface Report {
   /** 공간·항목 id → 1~5점 (5가 가장 좋음). 공간 id는 'kitchen', 'bedroom-2'처럼 종류-번호 */
   scores: Record<string, number>;
@@ -22,6 +24,8 @@ export interface Report {
   autoConfirm?: { date: string; time: string };
   /** Standard·Premium 워크스루 영상. uri: 기기 파일(작성 중) 또는 서명 URL(보기). 데모는 uri 없음 */
   video?: ReportVideo;
+  /** 방별 체크리스트 (리포트 v2). 없으면 예전 리포트 */
+  checklist?: Checklist;
 }
 export interface ReportVideo { uri?: string; seconds?: number; mimeType?: string; fileName?: string }
 /** Premium 영상통화: 의뢰인이 알려준 앱과 번호/이메일 */
@@ -62,6 +66,13 @@ export interface Job {
   completedAt?: string;
   /** Premium 영상통화 연락처. 의뢰인 본인과, 점검 전·점검 중인 담당 Mate에게만 옵니다 */
   callContact?: CallContact;
+  /** 매물 유형·방 개수 (의뢰 등록 때 입력. 예전 의뢰는 없음) */
+  propertyType?: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  parking?: number;
+  /** 의뢰인이 고른 "꼭 봐 줬으면 하는 것" (checklist.ts PRIORITIES) */
+  priorities?: string[];
 }
 
 // 확정값: 가격(AUD, GST 포함), 플랫폼 수수료, 출시 도시
@@ -169,28 +180,28 @@ export function seedJobs(): Job[] {
   return [
     { id: 'j1', mine: true, requester: 'Me', address: '12/48 Grey St', suburb: 'South Brisbane', rent: 720, date: addDays(-1), time: '11:15', agent: 'Ray White South Brisbane · Emma', tier: 'standard', notes: 'Please check the washing machine connection and which way the balcony faces.', status: 'reported', km: 1.2, applicants: ['m2', 'm3'], mateId: 'm2', paid: true,
       checkIn: { time: '11:09', note: 'within 30 m of the property' },
+      propertyType: 'apartment', bedrooms: 2, bathrooms: 1, parking: 1, priorities: ['mould', 'aircon', 'quiet'],
       report: {
-        scores: { exterior: 4, living: 5, kitchen: 5, 'bedroom-1': 4, 'bedroom-2': 4, 'bathroom-1': 4, laundry: 4, outdoor: 5, mould: 3, light: 5, noise: 3, parking: 4, area: 5 },
+        scores: { living: 5, kitchen: 5, 'bedroom-1': 4, 'bedroom-2': 4, 'bathroom-1': 3, laundry: 4, outdoor: 5, parking: 4 },
         notes: {
-          'bedroom-2': 'Smaller room, fits a queen bed. Built-in wardrobe.',
-          'bathroom-1': 'Good water pressure. Exhaust fan is a little noisy.',
-          mould: 'One small mark in the bathroom ceiling corner (see Bathroom photos). Agent says it will be treated before move-in.',
-          noise: 'Easy to talk with the Grey St windows closed. Buses are audible with them open.',
-          light: 'Living room faces north. Bright without lights at 1 pm.',
-          parking: 'One basement car space plus a storage cage.',
+          'bedroom-2': 'Smaller room. A queen bed fits with about 60 cm each side.',
+          living: 'Faces north. Bright without lights at 1 pm.',
         },
         photos: [
-          { label: 'Living', area: 'living' }, { label: 'Kitchen', area: 'kitchen' }, { label: 'Bedroom 1', area: 'bedroom-1' },
-          { label: 'Bedroom 2', area: 'bedroom-2' }, { label: 'Bathroom', area: 'bathroom-1' }, { label: 'Bath ceiling', area: 'bathroom-1' },
-          { label: 'Balcony', area: 'outdoor' }, { label: 'Laundry', area: 'laundry' }, { label: 'Car park' },
+          { label: 'Living area · Whole room', area: 'living', shot: 'overall' }, { label: 'Kitchen · Whole room', area: 'kitchen', shot: 'overall' },
+          { label: 'Bedroom 1 · Whole room', area: 'bedroom-1', shot: 'overall' }, { label: 'Bedroom 2 · Wardrobe', area: 'bedroom-2', shot: 'wardrobe' },
+          { label: 'Bathroom 1 · Shower', area: 'bathroom-1', shot: 'shower' }, { label: 'Bathroom 1 · Mould or damp traces', area: 'bathroom-1', item: 'bathroom-1.mould' },
+          { label: 'Balcony · View', area: 'outdoor', shot: 'view' }, { label: 'Laundry · Whole room', area: 'laundry', shot: 'overall' },
+          { label: 'Parking · Parking', area: 'parking', shot: 'parking' }, { label: 'Whole property · NBN socket', area: 'property', shot: 'nbn' },
         ],
-        summary: 'Well kept overall. Worth confirming the bathroom ceiling mark is fixed before move-in. I got the application link from Emma and attached it below.',
+        checklist: demoChecklist(),
+        summary: 'Well kept and bright. Main thing to sort out before signing is the mould mark on the bathroom ceiling. Street noise is noticeable with the windows open.',
         appLink: 'apply.example.com/12-48-grey-st',
         submittedAt: '11:52',
         video: { seconds: 128 },
       } },
     { id: 'j2', mine: true, requester: 'Me', address: '5 Sylvan Rd', suburb: 'Toowong', rent: 560, date: addDays(2), time: '16:30', agent: 'Place Toowong · Marcus', tier: 'basic', notes: 'How far is the nearest bus stop to UQ?', status: 'open', km: 2.4, applicants: ['m3', 'm2'] },
-    { id: 'j10', mine: true, requester: 'Me', address: '9/120 Wickham Tce', suburb: 'Spring Hill', rent: 680, date: addDays(1), time: '14:00', agent: 'Ray White Spring Hill · Chloe', tier: 'premium', notes: 'Please show me the view from the balcony on the call.', status: 'assigned', km: 1.1, applicants: ['m1'], mateId: 'm1', paid: true },
+    { id: 'j10', mine: true, requester: 'Me', address: '9/120 Wickham Tce', suburb: 'Spring Hill', rent: 680, date: addDays(1), time: '14:00', agent: 'Ray White Spring Hill · Chloe', tier: 'premium', notes: 'Please show me the view from the balcony on the call.', status: 'assigned', km: 1.1, applicants: ['m1'], mateId: 'm1', paid: true, propertyType: 'apartment', bedrooms: 1, bathrooms: 1, parking: 1, priorities: ['light'] },
     { id: 'j3', mine: true, requester: 'Me', address: '3/17 Merthyr Rd', suburb: 'New Farm', rent: 650, date: addDays(-9), time: '10:00', agent: 'McGrath New Farm · Lily', tier: 'basic', notes: '', status: 'completed', km: 3.1, applicants: ['m1'], mateId: 'm1', paid: true,
       checkIn: { time: '09:55', note: 'within 20 m of the property' },
       report: { scores: { exterior: 4, living: 4, kitchen: 3, 'bedroom-1': 4, 'bathroom-1': 4, mould: 5, light: 4, noise: 4, parking: 2, area: 5 }, notes: { parking: 'No off-street parking, street parking only.' }, photos: [{ label: 'Living', area: 'living' }, { label: 'Kitchen', area: 'kitchen' }, { label: 'Bathroom', area: 'bathroom-1' }], summary: 'Quiet street. Parking is the biggest downside.', appLink: 'apply.example.com/3-17-merthyr', submittedAt: '10:31' },
@@ -198,7 +209,7 @@ export function seedJobs(): Job[] {
     { id: 'j4', requester: 'Hannah · moving from Seoul', address: '807/31 Musk Ave', suburb: 'Kelvin Grove', rent: 610, date: addDays(1), time: '10:00', agent: 'LJ Hooker Kelvin Grove', tier: 'premium', notes: "I'd like to join on a live video call.", status: 'open', km: 2.1, applicants: [] },
     { id: 'j5', requester: 'Lucas · Sydney', address: '22 Ross St', suburb: 'Paddington', rent: 780, date: addDays(3), time: '12:45', agent: 'Belle Property Paddington', tier: 'standard', notes: 'How steep is the hill, and how many steps to the door?', status: 'open', km: 3.4, applicants: ['m2'] },
     { id: 'j6', requester: 'Mei · Melbourne', address: '14 Park Rd', suburb: 'Milton', rent: 540, date: addDays(2), time: '09:30', agent: 'Ray White Milton', tier: 'basic', notes: '', status: 'open', km: 1.6, applicants: [] },
-    { id: 'j7', requester: 'Sora · Gold Coast', address: '6/90 Vulture St', suburb: 'West End', rent: 590, date: addDays(0), time: '15:00', agent: 'Urban Property West End · Josh', tier: 'standard', notes: "I'm getting a dog, so please check the yard fence.", status: 'assigned', km: 0.8, applicants: ['m1'], mateId: 'm1', paid: true },
+    { id: 'j7', requester: 'Sora · Gold Coast', address: '6/90 Vulture St', suburb: 'West End', rent: 590, date: addDays(0), time: '15:00', agent: 'Urban Property West End · Josh', tier: 'standard', notes: "I'm getting a dog, so please check the yard fence.", status: 'assigned', km: 0.8, applicants: ['m1'], mateId: 'm1', paid: true, propertyType: 'townhouse', bedrooms: 3, bathrooms: 2, parking: 2, priorities: ['pets', 'quiet', 'aircon'] },
     { id: 'j8', requester: 'Ken · Perth', address: '41 Dornoch Tce', suburb: 'Highgate Hill', rent: 690, date: addDays(-4), time: '13:00', agent: 'Ray White West End', tier: 'basic', notes: '', status: 'completed', km: 1.9, applicants: ['m1'], mateId: 'm1', paid: true, review: { stars: 5, text: 'Great photos, very fast.' } },
     { id: 'j9', requester: 'Yuna · Seoul', address: '2/15 Montague Rd', suburb: 'South Brisbane', rent: 600, date: addDays(-6), time: '11:30', agent: 'Place South Brisbane', tier: 'standard', notes: '', status: 'completed', km: 0.6, applicants: ['m1'], mateId: 'm1', paid: true, review: { stars: 4, text: 'Friendly and explained everything clearly.' } },
   ];
@@ -213,3 +224,38 @@ export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: numbe
 
 /** 새 의뢰 알림 범위: 먼저 NEAR_KM 안, 지원자가 없으면 EXPAND_MIN분 뒤 FAR_KM까지 (DB의 job_alert_* 함수와 같은 값) */
 export const ALERT = { NEAR_KM: 5, FAR_KM: 10, EXPAND_MIN: 30 };
+
+/** 데모 리포트 체크리스트 (j1: 침실 2·욕실 1 아파트, Standard) */
+function demoChecklist(): Checklist {
+  const A = (a: string, extra: Partial<Answer> = {}): Answer => ({ a, ...extra });
+  const rooms = defaultRooms({ propertyType: 'apartment', bedrooms: 2, bathrooms: 1 });
+  const items: Record<string, Answer> = {};
+  const put = (room: string, o: Record<string, Answer | string>) =>
+    Object.entries(o).forEach(([k, v]) => { items[`${room}.${k}`] = typeof v === 'string' ? A(v) : v; });
+  put('living', { floor: 'GOOD', walls: 'GOOD', windows: 'GOOD', light: 'HIGH', aircon: 'YES', mould: 'NONE', size: 'MID', floorType: 'TIMBER', fan: 'YES', screens: 'YES', airflow: 'HIGH', smell: 'NONE', noise: 'MID', clean: 'HIGH' });
+  put('kitchen', { cooktop: 'INDUCTION', sink: 'GOOD', pressure: 'MID', leak: 'NONE', storage: 'MID', mould: 'NONE', pests: 'NONE', size: 'MID', bench: 'GOOD', appliances: 'GOOD', oven: 'YES', dishwasher: 'YES', rangehood: 'YES', fridge: 'MID', floor: 'GOOD', clean: 'HIGH' });
+  put('bedroom-1', { size: 'HIGH', bed: 'QUEEN', wardrobe: 'YES', aircon: 'YES', light: 'MID', windows: 'GOOD', mould: 'NONE', fan: 'YES', screens: 'YES', floor: 'WORN', walls: 'GOOD', view: 'VIEW_PARTIAL', privacy: 'MID', noise: 'MID', airflow: 'MID', clean: 'HIGH' });
+  put('bedroom-2', { size: 'LOW', bed: 'QUEEN', wardrobe: 'YES', aircon: 'NO', light: 'MID', windows: 'GOOD', mould: 'NONE', fan: 'YES', screens: 'YES', floor: 'GOOD', walls: 'WORN', view: 'VIEW_BLOCKED', privacy: 'HIGH', noise: 'LOW', airflow: 'MID', clean: 'HIGH' });
+  put('bathroom-1', {
+    pressure: 'HIGH', hotWater: 'WORKS', exhaust: 'YES', tiles: 'WORN',
+    mould: A('FOUND', { sev: 'check', note: 'Dark patch about 10 cm wide in the ceiling corner above the shower. Agent says it will be treated before move-in.' }),
+    leak: 'NONE', size: 'MID', shower: 'SHOWER_SEPARATE', bath: 'NO', vanity: 'GOOD', toilet: 'GOOD', drain: 'WORKS', window: 'NO', smell: 'NONE', clean: 'MID',
+  });
+  put('laundry', { location: 'LAUNDRY_BATHROOM', washerSpace: 'YES', drying: 'YES', washer: 'NO', dryer: 'NO', tub: 'NO', airflow: 'MID', clean: 'HIGH' });
+  put('outdoor', { type: 'OUT_BALCONY', cond: 'GOOD', privacy: 'MID', size: 'MID', light: 'HIGH', noise: 'MID', fence: 'NO', clothesline: 'NO' });
+  put('parking', { parkType: 'PARK_UNDERGROUND', spaces: 'S1', entry: 'YES', visitor: 'NO', lift: 'YES', pool: 'YES', gym: 'NO', parcel: 'YES', exterior: 'GOOD', common: 'HIGH' });
+  put('property', {
+    streetNoise: A('HIGH', { sev: 'caution', note: 'Buses on Grey St are easy to hear with the windows open. Fine with them closed.' }),
+    signal: 'HIGH', nbn: 'FTTP', furnished: 'UNFURNISHED', smell: 'NONE', listing: 'NONE', visitors: 'V6_15',
+    transport: A('TEXT', { v: '3 min to South Brisbane station' }), shops: A('TEXT', { v: 'Woolworths 5 min walk' }), streetParking: 'LOW', construction: 'NONE', smoke: 'YES',
+  });
+  put('agent', {
+    available: A('TEXT', { v: 'From 1 Feb' }), deadline: A('TEXT', { v: 'Applications close Friday' }), pets: 'PETS_ASK', water: 'WATER_TENANT',
+    lease: A('TEXT', { v: '12 months' }), bond: A('TEXT', { v: '4 weeks' }), applyUnseen: 'YES',
+  });
+  return {
+    v: 2, tier: 'standard', rooms, items, priorities: ['mould', 'aircon', 'quiet'],
+    request: { status: 'DONE', answer: 'Washer goes in the bathroom (taps and drain are there). The balcony faces north.' },
+    pros: 'Bright north-facing living room, induction cooktop, 3 min walk to the station.',
+  };
+}

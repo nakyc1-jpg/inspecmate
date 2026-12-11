@@ -97,12 +97,14 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
     const report: Report | undefined = rep && {
       scores: rep.scores,
       notes: rep.notes ?? {},
-      photos: (rep.photos ?? []).map((p: { path?: string; label: string; area?: string }): Photo => ({ label: p.label, area: p.area, uri: p.path ? signed[p.path] : undefined })),
+      photos: (rep.photos ?? []).map((p: { path?: string; label: string; area?: string; shot?: string; item?: string; at?: string }): Photo =>
+        ({ label: p.label, area: p.area, shot: p.shot, item: p.item, at: p.at, uri: p.path ? signed[p.path] : undefined })),
       summary: rep.summary,
       appLink: rep.app_link,
       submittedAt: hhmm(rep.submitted_at),
       autoConfirm: autoConfirmOf(rep.submitted_at),
       video: rep.video_path ? { uri: videoSigned[rep.video_path], seconds: rep.video_seconds ?? undefined } : undefined,
+      checklist: rep.checklist ?? undefined,
     };
     return {
       id: r.id,
@@ -129,6 +131,11 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       lat: r.lat ?? undefined,
       lng: r.lng ?? undefined,
       callContact: calls[r.id],
+      propertyType: r.property_type ?? undefined,
+      bedrooms: r.bedrooms ?? undefined,
+      bathrooms: r.bathrooms ?? undefined,
+      parking: r.parking ?? undefined,
+      priorities: r.priorities ?? undefined,
     };
   });
 
@@ -147,7 +154,11 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
 }
 
 /** photo: 매물 링크에서 가져온 사진 주소(https), photoUri: 의뢰인이 고른 사진(기기 안 파일). 둘 다 있으면 고른 사진 우선 */
-export interface NewJobInput { address: string; suburb: string; rent: number; date: string; time: string; agent: string; tier: TierId; notes: string; url?: string; photo?: string; photoUri?: string }
+export interface NewJobInput {
+  address: string; suburb: string; rent: number; date: string; time: string; agent: string; tier: TierId; notes: string; url?: string; photo?: string; photoUri?: string;
+  /** 리포트 v2: 매물 유형·방 개수·"꼭 봐 줬으면 하는 것" (supabase_report_checklist.sql 실행 뒤 저장됨) */
+  propertyType?: string; bedrooms?: number; bathrooms?: number; parking?: number; priorities?: string[];
+}
 
 const HOUSE_BUCKET = 'property-photos';
 
@@ -163,7 +174,14 @@ export async function createJob(j: NewJobInput, userId: string): Promise<string>
   } catch (e) {
     console.warn('house photo upload failed', e); // 사진이 안 올라가도 의뢰는 등록
   }
-  let res = await db().from('jobs').insert({ ...base, ...photo }).select('id').single();
+  const facts = j.propertyType ? {
+    property_type: j.propertyType, bedrooms: j.bedrooms ?? null, bathrooms: j.bathrooms ?? null, parking: j.parking ?? null, priorities: j.priorities ?? [],
+  } : {};
+  let res = await db().from('jobs').insert({ ...base, ...photo, ...facts }).select('id').single();
+  // 체크리스트 SQL을 아직 실행하지 않았으면(열이 없음) 매물 정보 없이 등록
+  if (res.error && Object.keys(facts).length && /property_type|bedrooms|bathrooms|parking|priorities|schema cache/i.test(res.error.message)) {
+    res = await db().from('jobs').insert({ ...base, ...photo }).select('id').single();
+  }
   // 사진 SQL을 아직 실행하지 않았으면(열이 없음) 사진 없이 등록
   if (res.error && Object.keys(photo).length && /photo_(url|path)|schema cache/i.test(res.error.message)) {
     res = await db().from('jobs').insert(base).select('id').single();
@@ -193,13 +211,15 @@ const VIDEO_BUCKET = 'report-videos';
 /** 사진·영상을 Storage에 올리고 리포트 제출. onProgress: 영상 업로드 진행률 0~1 */
 export async function submitReport(jobId: string, r: Omit<Report, 'submittedAt'>, onProgress?: (p: number) => void) {
   // area: 사진이 속한 공간 (예: 'bedroom-2'). DB의 photos jsonb에 그대로 저장됩니다.
-  const photos: { path?: string; label: string; area?: string }[] = [];
+  type Saved = { path?: string; label: string; area?: string; shot?: string; item?: string; at?: string };
+  const photos: Saved[] = [];
+  const meta = (p: Photo): Omit<Saved, 'path'> => ({ label: p.label, area: p.area, ...(p.shot ? { shot: p.shot } : {}), ...(p.item ? { item: p.item } : {}), ...(p.at ? { at: p.at } : {}) });
   for (const [i, p] of r.photos.entries()) {
-    if (!p.uri) { photos.push({ label: p.label, area: p.area }); continue; }
+    if (!p.uri) { photos.push(meta(p)); continue; }
     const blob = await (await fetch(p.uri)).arrayBuffer();
     const path = `${jobId}/${Date.now()}-${i}.jpg`;
     ok(await db().storage.from('report-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
-    photos.push({ path, label: p.label, area: p.area });
+    photos.push({ path, ...meta(p) });
   }
   let video: { path: string; seconds: number } | undefined;
   if (r.video?.uri) {
@@ -213,6 +233,8 @@ export async function submitReport(jobId: string, r: Omit<Report, 'submittedAt'>
   await rpc('submit_report', {
     p_job: jobId, p_scores: r.scores, p_notes: r.notes, p_photos: photos, p_summary: r.summary, p_app_link: r.appLink,
     ...(video ? { p_video: video } : {}),
+    // 리포트 v2 체크리스트 (supabase_report_checklist.sql 필요)
+    ...(r.checklist ? { p_checklist: r.checklist, p_video: video ?? null } : {}),
   });
 }
 

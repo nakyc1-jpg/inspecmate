@@ -3,10 +3,11 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
-import { Checkbox, Field } from '@/components/form';
+import { Checkbox, Chip, Field, Stepper } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Button, Callout, HouseThumb, ICONS, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
+import { PRIORITIES, PROPERTY_TYPES } from '@/lib/checklist';
 import { TIERS, addDays, money, type TierId } from '@/lib/domain';
 import { formatDate, type Key } from '@/lib/i18n';
 import { agentLine, listingFromText, listingSource, lookupListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
@@ -24,10 +25,18 @@ const initial = () => ({
   tier: 'standard' as TierId,
   notes: '',
   consent: true,
+  propertyType: 'apartment',
+  bedrooms: 2,
+  bathrooms: 1,
+  parking: 1,
+  priorities: ['mould', 'aircon'] as string[],
 });
 
 // 실서비스 모드: 빈 폼 (날짜는 3일 뒤 기본값)
-const empty = () => ({ url: '', address: '', suburb: '', rent: '', date: addDays(3), time: '11:00', agent: '', tier: 'standard' as TierId, notes: '', consent: false });
+const empty = () => ({
+  url: '', address: '', suburb: '', rent: '', date: addDays(3), time: '11:00', agent: '', tier: 'standard' as TierId, notes: '', consent: false,
+  propertyType: '', bedrooms: 1, bathrooms: 1, parking: 1, priorities: [] as string[],
+});
 
 /** 의뢰 등록. 결제는 의뢰인이 Mate를 선택할 때 합니다. */
 export default function NewRequest() {
@@ -117,11 +126,12 @@ export default function NewRequest() {
     : lookup === 'none' ? t('new.lookup.none')
     : t('new.urlHint');
   const showPaste = lookup === 'partial' || lookup === 'none' || pasteMsg !== null;
-  const valid = !!(f.address && f.suburb && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{2}:\d{2}$/.test(f.time) && f.consent);
+  const valid = !!(f.address && f.suburb && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{2}:\d{2}$/.test(f.time) && f.consent && !!f.propertyType);
 
   async function submit() {
     setBusy(true);
-    const id = await create({ address: f.address, suburb: f.suburb, rent: Number(f.rent) || 0, date: f.date, time: f.time, agent: f.agent, tier: f.tier, notes: f.notes, url: f.url, photo: listingPhoto, photoUri: picked });
+    const id = await create({ address: f.address, suburb: f.suburb, rent: Number(f.rent) || 0, date: f.date, time: f.time, agent: f.agent, tier: f.tier, notes: f.notes, url: f.url, photo: listingPhoto, photoUri: picked,
+      propertyType: f.propertyType, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: f.parking, priorities: f.priorities });
     setBusy(false);
     if (!id) return;
     showToast(t('new.posted'));
@@ -192,6 +202,24 @@ export default function NewRequest() {
       </Row>
 
       <View style={{ gap: 8 }}>
+        <T v="small" style={{ fontWeight: '600' }}>{t('new.ptype')}</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }} accessibilityRole="radiogroup">
+          {PROPERTY_TYPES.map(p => (
+            <Chip key={p} label={t(`ptype.${p}` as Key)} on={f.propertyType === p} onPress={() => {
+              set('propertyType')(p);
+              if (p === 'studio') setF(x => ({ ...x, bedrooms: 0 }));
+              else if (f.propertyType === 'studio' && f.bedrooms === 0) setF(x => ({ ...x, bedrooms: 1 }));
+            }} />
+          ))}
+        </View>
+      </View>
+      <Row style={{ alignItems: 'flex-start' }}>
+        <Stepper label={t('new.beds')} value={f.bedrooms} onChange={set('bedrooms')} />
+        <Stepper label={t('new.baths')} value={f.bathrooms} onChange={set('bathrooms')} min={1} />
+        <Stepper label={t('new.parking')} value={f.parking} onChange={set('parking')} />
+      </Row>
+
+      <View style={{ gap: 8 }}>
         <T v="small" style={{ fontWeight: '600' }}>{t('new.tier')}</T>
         {TIERS.map(tier => {
           const on = f.tier === tier.id;
@@ -208,6 +236,16 @@ export default function NewRequest() {
         })}
       </View>
 
+      <View style={{ gap: 8 }}>
+        <T v="small" style={{ fontWeight: '600' }}>{t('new.prio')}</T>
+        <T v="xs">{t('new.prioHint')}</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {PRIORITIES.map(p => {
+            const on = f.priorities.includes(p);
+            return <Chip key={p} small label={t(`prio.${p}` as Key)} on={on} onPress={() => set('priorities')(on ? f.priorities.filter(x => x !== p) : [...f.priorities, p])} />;
+          })}
+        </View>
+      </View>
       <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
       <Checkbox checked={f.consent} onChange={set('consent')} label={t('new.consent')} />
       <Callout icon={ICONS.lock}>{t('new.payLater')}</Callout>

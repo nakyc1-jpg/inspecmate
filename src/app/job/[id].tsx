@@ -83,7 +83,7 @@ export default function RequesterJob() {
             const paid = withCredit ? await bookWithCredit(job.id, m.id) : await bookAndPay(job.id, m.id);
             setBusy(false);
             if (paid) { setPayFor(null); showToast(t(withCredit ? 'pay.creditDone' : 'pay.done', { name: m.name })); }
-            else if (!withCredit) showToast(t('pay.notYet'));
+            else if (!withCredit && paid === false) showToast(t('pay.notYet')); // null: 오류 안내가 이미 떠 있음
           }} />
         {credits.length === 0 && <Button kind="ghost" small label={t('pay.bundleTip')} onPress={() => router.push('/bundles')} />}
         <Button kind="ghost" label={t('pay.cancel')} onPress={() => setPayFor(null)} />

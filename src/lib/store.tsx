@@ -53,11 +53,12 @@ interface Store {
   cancel: (jobId: string) => Promise<boolean>;
   apply: (jobId: string) => Promise<boolean>;
   /** 의뢰인이 Mate를 선택하고 바로 결제. 결제가 확인되면 true. 금액은 리포트 확인 전까지 보관됩니다. */
-  bookAndPay: (jobId: string, mateId: string) => Promise<boolean>;
+  bookAndPay: (jobId: string, mateId: string) => Promise<boolean | null>;
   /** 할인 현황 (신규 쿠폰 대상 여부, 사용 가능한 묶음권 쿠폰) */
   promos: Promos;
   /** 3회 묶음권 구매 (Stripe 결제). 쿠폰이 발급되면 true */
-  buyBundle: (tier: TierId) => Promise<boolean>;
+  /** true: 쿠폰 발급됨, false: 아직 결제 확인 전, null: 오류(오류 안내는 이미 표시) */
+  buyBundle: (tier: TierId) => Promise<boolean | null>;
   /** 묶음권 쿠폰으로 Mate 예약 (결제창 없음) */
   bookWithCredit: (jobId: string, mateId: string) => Promise<boolean>;
   /** GPS 체크인: 기기 위치를 받아 서버가 매물과의 거리를 확인. 데모는 위치 확인 없이 note로 체크인 */
@@ -272,7 +273,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return false;
     } catch (e) {
       setToast(tRef.current('error', { msg: (e as Error).message }));
-      return false;
+      return null; // 오류 안내를 '결제 확인 중' 안내로 덮어쓰지 않도록
     }
   }, [refresh]);
 
@@ -298,7 +299,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return false;
     } catch (e) {
       setToast(tRef.current('error', { msg: (e as Error).message }));
-      return false;
+      return null; // 오류 안내를 '결제 확인 중' 안내로 덮어쓰지 않도록
     }
   }, [promos.credits.length]);
 

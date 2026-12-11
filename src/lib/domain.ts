@@ -67,7 +67,7 @@ export interface Job {
 // 확정값: 가격(AUD, GST 포함), 플랫폼 수수료, 출시 도시
 export const TIERS: Tier[] = [
   { id: 'basic', price: 49 },
-  { id: 'standard', price: 69, popular: true },
+  { id: 'standard', price: 69 }, // '가장 많이 선택' 배지는 출시 후 실제 데이터가 생기면 popular: true로
   { id: 'premium', price: 89 },
 ];
 export const FEE = 0.2;

@@ -17,7 +17,7 @@ export default function Bundles() {
     setBusy(tier);
     const ok = await buyBundle(tier);
     setBusy(null);
-    showToast(t(ok ? 'bundle.bought' : 'bundle.notYet'));
+    if (ok !== null) showToast(t(ok ? 'bundle.bought' : 'bundle.notYet')); // null: 오류 안내가 이미 떠 있음
   }
 
   // 등급별 남은 쿠폰 (유효기간이 가장 빠른 날짜 표시)

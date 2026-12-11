@@ -55,6 +55,19 @@ export default function Me() {
         ))}
       </Card>
 
+      {live && !!profile?.is_admin && (
+        <>
+          <T v="sec">{t('admin.sec')}</T>
+          <Card style={{ paddingVertical: 4, gap: 0 }}>
+            <Pressable onPress={() => router.push('/admin')} accessibilityRole="link" style={styles.link}>
+              <T v="body" style={{ flex: 1 }}>{t('admin.title')}</T>
+              <Icon name={ICONS.chevron} color={C.muted} size={16} />
+            </Pressable>
+          </Card>
+        </>
+      )}
+      {live && !!profile?.suspended && <T v="small" style={{ color: C.red }}>{t('chat.suspended')}</T>}
+
       {live && !!session && <Button kind="ghost" label={t('auth.signOut')} onPress={signOut} />}
       <T v="xs" style={{ textAlign: 'center' }}>{t('me.version', { v: Constants.expoConfig?.version ?? '1.0.0' })}</T>
     </Screen>

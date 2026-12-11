@@ -25,7 +25,7 @@ export interface ItemDef {
   noPhoto?: boolean;
   /** "해당 없음" 버튼을 보여줄지 */
   na?: boolean;
-  /** Premium 전용 세부 항목 (Basic·Standard에서는 안 보임) */
+  /** Premium 전용 세부 항목 (Basic·Standard에서는 안 보임, Premium에서도 선택) */
   detail?: boolean;
 }
 
@@ -53,7 +53,7 @@ export const ADDABLE: SectionKind[] = ['living', 'kitchen', 'bedroom', 'bathroom
 export const NUMBERED: SectionKind[] = ['bedroom', 'bathroom', 'toilet', 'study', 'living'];
 export const FIXED_SECTIONS = ['property', 'agent'] as const;
 
-// 2026-12-11 YC: "너무 많다" → 공간마다 핵심 2~5개 + 추가 2~4개로 줄이고, 뺀 세부 항목은 Premium 전용(P)으로
+// 2026-12-11 YC: "너무 많다" → 공간마다 핵심 2~5개 + 추가 2~4개로 줄이고, 뺀 세부 항목은 Premium 전용 선택 항목(P)으로
 export const TEMPLATES: Record<SectionKind, ItemDef[]> = {
   living: [
     cond('floor', true), cond('walls', true), level('light', 'light', true), has('aircon', true), issue('mould', true),
@@ -244,11 +244,13 @@ export function priorityItemSet(priorities: string[] = []) {
 export const isVisible = (def: ItemDef, tier: TierId) => !def.detail || tier === 'premium';
 /**
  * 이 공간에서 꼭 답해야 하는 항목
- * Basic: 핵심 · Standard: 핵심 + 추가 · Premium: 핵심 + 추가 + 세부. 의뢰인 우선 항목은 등급과 상관없이 필수
+ * Basic: 핵심 · Standard·Premium: 핵심 + 추가. 의뢰인 우선 항목은 등급과 상관없이 필수.
+ * Premium 세부 항목은 선택 (영상통화를 하면서 15~20분 안에 다 채우기 어려워서, 2026-12-11)
  */
 export function isRequired(kind: SectionKind, def: ItemDef, tier: TierId, prio: Set<string>) {
   if (!isVisible(def, tier)) return false;
-  return !!def.core || tier !== 'basic' || prio.has(`${kind}.${def.id}`);
+  if (prio.has(`${kind}.${def.id}`)) return true;
+  return !def.detail && (!!def.core || tier !== 'basic');
 }
 /** "해당 없음"이 자동으로 적용되는지 (세탁 시설 없음, 야외 공간 없음) */
 export function autoNA(roomId: string, def: ItemDef, items: Record<string, Answer>) {

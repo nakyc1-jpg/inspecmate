@@ -5,7 +5,8 @@ import { Pressable, View } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
 import { Screen } from '@/components/screen';
-import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, ReportView, Row, Stars, T, checkinText, HouseBanner } from '@/components/ui';
+import { ReportView, factsLine, prioLine } from '@/components/report-view';
+import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, Row, Stars, T, checkinText, HouseBanner } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
 import { hasCall, money, tierOf, welcomePrice, type CallApp, type Job } from '@/lib/domain';
@@ -102,8 +103,10 @@ export default function RequesterJob() {
           [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
           [t('job.agent'), job.agent],
           [t('job.rent'), t('perWeek', { amount: money(job.rent) })],
+          ...(factsLine(job, t) ? [[t('job.property'), factsLine(job, t)!] as [string, string]] : []),
           [t('job.service'), `${tierName} · ${money(tier.price)} (${job.paid ? t('job.held') : t('job.unpaid')})`],
           ...(job.notes ? [[t('job.notes'), job.notes] as [string, string]] : []),
+          ...(prioLine(job, t) ? [[t('job.priorities'), prioLine(job, t)] as [string, string]] : []),
         ]} />
       </Card>
 

@@ -327,7 +327,8 @@ function ScoreBar({ label, v, note, first, children }: { label: string; v: numbe
   );
 }
 
-export function ReportView({ job }: { job: Job }) {
+/** 예전 리포트 (방별 체크리스트 이전). 새 리포트는 report-view.tsx */
+export function LegacyReportView({ job }: { job: Job }) {
   const { t } = useStore();
   const r = job.report!;
   const ids = Object.keys(r.scores);

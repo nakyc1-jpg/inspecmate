@@ -46,6 +46,38 @@ export function ScorePicker({ value, onChange }: { value?: number; onChange: (n:
   );
 }
 
+/** 숫자 − n + (침실·욕실·주차 개수) */
+export function Stepper({ label, value, onChange, min = 0, max = 9 }: { label: string; value: number; onChange: (n: number) => void; min?: number; max?: number }) {
+  const btn = (d: number, sign: string) => (
+    <Pressable onPress={() => onChange(Math.min(max, Math.max(min, value + d)))} disabled={d < 0 ? value <= min : value >= max} hitSlop={6}
+      accessibilityLabel={`${label} ${sign}`} style={({ pressed }) => [styles.step, pressed && { borderColor: C.primary }, (d < 0 ? value <= min : value >= max) && { opacity: 0.35 }]}>
+      <Text style={{ fontSize: 16, fontWeight: '700', color: C.primary }}>{sign}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ gap: 6, flex: 1 }}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {btn(-1, '−')}
+        <Text style={{ minWidth: 18, textAlign: 'center', fontSize: 16, fontWeight: '700', color: C.fg }} accessibilityLiveRegion="polite">{value}</Text>
+        {btn(1, '+')}
+      </View>
+    </View>
+  );
+}
+
+/** 칩 하나 (선택형 버튼). tone: 선택됐을 때 색 (문제 답은 red) */
+export function Chip({ label, on, onPress, tone = 'primary', small }: { label: string; on: boolean; onPress: () => void; tone?: 'primary' | 'red' | 'muted'; small?: boolean }) {
+  const color = tone === 'red' ? C.red : tone === 'muted' ? C.muted : C.primary;
+  const bg = tone === 'red' ? C.redTint : tone === 'muted' ? C.bg : C.tint;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} hitSlop={2}
+      style={[styles.chip, small && { paddingVertical: 5, paddingHorizontal: 10 }, on && { borderColor: color, backgroundColor: on && tone === 'primary' ? C.primary : bg }]}>
+      <Text style={{ fontSize: small ? 12 : 13, fontWeight: '600', color: on ? (tone === 'primary' ? '#fff' : color) : C.fg }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export function StarPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   const { t } = useStore();
   return (
@@ -63,5 +95,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', color: C.fg },
   input: { borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: R.input, paddingHorizontal: 12, paddingVertical: 11, fontSize: 15, color: C.fg, fontFamily: F.regular },
   box: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  step: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' },
+  chip: { borderWidth: 1.5, borderColor: C.line, backgroundColor: C.surface, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 12 },
   score: { flex: 1, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, borderRadius: 8, paddingVertical: 7, alignItems: 'center' },
 });

@@ -20,7 +20,13 @@ export interface Report {
   submittedAt: string;
   /** 의뢰인이 확인하지 않으면 자동 확정되는 시각 (현지 날짜 YYYY-MM-DD, 시각 HH:mm) */
   autoConfirm?: { date: string; time: string };
+  /** Standard·Premium 워크스루 영상. uri: 기기 파일(작성 중) 또는 서명 URL(보기). 데모는 uri 없음 */
+  video?: ReportVideo;
 }
+export interface ReportVideo { uri?: string; seconds?: number; mimeType?: string; fileName?: string }
+/** Premium 영상통화: 의뢰인이 알려준 앱과 번호/이메일 */
+export type CallApp = 'whatsapp' | 'facetime';
+export interface CallContact { app: CallApp; handle: string }
 export interface Job {
   id: string;
   mine?: boolean; // 데모: 현재 사용자가 의뢰인인 의뢰
@@ -54,6 +60,8 @@ export interface Job {
   lastMessageAt?: string;
   /** 의뢰가 완료된 시각 (ISO). 완료 7일 뒤 채팅이 닫힙니다 */
   completedAt?: string;
+  /** Premium 영상통화 연락처. 의뢰인 본인과, 점검 전·점검 중인 담당 Mate에게만 옵니다 */
+  callContact?: CallContact;
 }
 
 // 확정값: 가격(AUD, GST 포함), 플랫폼 수수료, 출시 도시
@@ -66,6 +74,15 @@ export const FEE = 0.2;
 export const LAUNCH_CITY = 'Brisbane';
 
 export const tierOf = (id: TierId) => TIERS.find(t => t.id === id)!;
+/** 워크스루 영상이 포함된 등급 (Standard, Premium) */
+export const hasVideo = (id: TierId) => id !== 'basic';
+/** 라이브 영상통화가 포함된 등급 (Premium). 출시 때는 WhatsApp/FaceTime으로 통화 */
+export const hasCall = (id: TierId) => id === 'premium';
+/*
+ * 워크스루 영상 제한 (저장 비용 관리). 크기 한도는 DB의 report-videos 버킷(50MB)과 같아야 합니다.
+ * 권장 길이 1~3분, 허용 15초~3분 30초.
+ */
+export const VIDEO = { MIN_SEC: 15, MAX_SEC: 210, MAX_MB: 50 };
 
 /*
  * 할인 (2026-12-06 YC 결정). 할인은 플랫폼 수수료에서 부담하고 Mate는 언제나 원래 가격의 80%를 받습니다.
@@ -121,7 +138,7 @@ export const nextRoomId = (rooms: string[], kind: RoomKind) => {
 
 export const MATES: Record<string, Mate> = {
   m1: { id: 'm1', name: 'Jiwoo Park', rating: 4.9, done: 42, langs: 'Korean · English', badges: ['id', 'police', 'abn'], color: '#0F6B5C',
-    bio: { en: 'Lived in South Brisbane for 3 years. Always films water pressure, mould and noise.', ko: 'South Brisbane 거주 3년차. 수압, 곰팡이, 소음은 꼭 영상으로 남겨요.' } },
+    bio: { en: 'Lived in South Brisbane for 3 years. Always checks water pressure, mould and noise.', ko: 'South Brisbane 거주 3년차. 수압, 곰팡이, 소음은 꼭 확인해요.' } },
   m2: { id: 'm2', name: 'Daniel Nguyen', rating: 4.8, done: 31, langs: 'English · Vietnamese', badges: ['id', 'abn'], color: '#127F4D',
     bio: { en: 'Two years of real estate photography. Available weekends and evenings.', ko: '부동산 사진 촬영 경력 2년. 주말·저녁 가능.' } },
   m3: { id: 'm3', name: 'Sophie Lee', rating: 4.7, done: 12, langs: 'Korean · English', badges: ['id'], color: '#9A6300',
@@ -170,12 +187,14 @@ export function seedJobs(): Job[] {
         summary: 'Well kept overall. Worth confirming the bathroom ceiling mark is fixed before move-in. I got the application link from Emma and attached it below.',
         appLink: 'apply.example.com/12-48-grey-st',
         submittedAt: '11:52',
+        video: { seconds: 128 },
       } },
     { id: 'j2', mine: true, requester: 'Me', address: '5 Sylvan Rd', suburb: 'Toowong', rent: 560, date: addDays(2), time: '16:30', agent: 'Place Toowong · Marcus', tier: 'basic', notes: 'How far is the nearest bus stop to UQ?', status: 'open', km: 2.4, applicants: ['m3', 'm2'] },
+    { id: 'j10', mine: true, requester: 'Me', address: '9/120 Wickham Tce', suburb: 'Spring Hill', rent: 680, date: addDays(1), time: '14:00', agent: 'Ray White Spring Hill · Chloe', tier: 'premium', notes: 'Please show me the view from the balcony on the call.', status: 'assigned', km: 1.1, applicants: ['m1'], mateId: 'm1', paid: true },
     { id: 'j3', mine: true, requester: 'Me', address: '3/17 Merthyr Rd', suburb: 'New Farm', rent: 650, date: addDays(-9), time: '10:00', agent: 'McGrath New Farm · Lily', tier: 'basic', notes: '', status: 'completed', km: 3.1, applicants: ['m1'], mateId: 'm1', paid: true,
       checkIn: { time: '09:55', note: 'within 20 m of the property' },
       report: { scores: { exterior: 4, living: 4, kitchen: 3, 'bedroom-1': 4, 'bathroom-1': 4, mould: 5, light: 4, noise: 4, parking: 2, area: 5 }, notes: { parking: 'No off-street parking, street parking only.' }, photos: [{ label: 'Living', area: 'living' }, { label: 'Kitchen', area: 'kitchen' }, { label: 'Bathroom', area: 'bathroom-1' }], summary: 'Quiet street. Parking is the biggest downside.', appLink: 'apply.example.com/3-17-merthyr', submittedAt: '10:31' },
-      review: { stars: 5, text: 'The video was so thorough it felt like I was there.' } },
+      review: { stars: 5, text: 'The report was so thorough it felt like I was there.' } },
     { id: 'j4', requester: 'Hannah · moving from Seoul', address: '807/31 Musk Ave', suburb: 'Kelvin Grove', rent: 610, date: addDays(1), time: '10:00', agent: 'LJ Hooker Kelvin Grove', tier: 'premium', notes: "I'd like to join on a live video call.", status: 'open', km: 2.1, applicants: [] },
     { id: 'j5', requester: 'Lucas · Sydney', address: '22 Ross St', suburb: 'Paddington', rent: 780, date: addDays(3), time: '12:45', agent: 'Belle Property Paddington', tier: 'standard', notes: 'How steep is the hill, and how many steps to the door?', status: 'open', km: 3.4, applicants: ['m2'] },
     { id: 'j6', requester: 'Mei · Melbourne', address: '14 Park Rd', suburb: 'Milton', rent: 540, date: addDays(2), time: '09:30', agent: 'Ray White Milton', tier: 'basic', notes: '', status: 'open', km: 1.6, applicants: [] },

@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inspecto — 去不了看房？让Mate替你去。</title>
+  <meta name="description" content="Inspecto 为你派出经过验证的附近Mate，代你参加布里斯班租房的开放看房，并发送包含每个房间评分和照片的报告。A$49起，含GST。">
+  <meta name="theme-color" content="#0C1311">
+  <meta property="og:title" content="Inspecto — 去不了看房？让Mate替你去。">
+  <meta property="og:description" content="Inspecto 为你派出经过验证的附近Mate，代你参加布里斯班租房的开放看房，并发送包含每个房间评分和照片的报告。A$49起，含GST。">
+  <meta property="og:image" content="https://inspectorentals.com.au/assets/inspecto-app-icon-1024.png">
+  <link rel="canonical" href="https://inspectorentals.com.au/zh/">
+  <link rel="alternate" hreflang="en-AU" href="https://inspectorentals.com.au/">
+  <link rel="alternate" hreflang="ko" href="https://inspectorentals.com.au/ko/">
+  <link rel="alternate" hreflang="ja" href="https://inspectorentals.com.au/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://inspectorentals.com.au/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://inspectorentals.com.au/">
+  <link rel="icon" type="image/png" href="../assets/inspecto-app-icon-1024.png">
+  <link rel="apple-touch-icon" href="../assets/inspecto-app-icon-1024.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".14"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m7.5 12.5 3 3 6-7"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.7 3 2.4 3.5 5.2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3.5 10h17M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m3.5 6.5 8.5 7 8.5-7"/></symbol>
+</svg>
+
+
+<!-- 1. HEADER -->
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <a class="logo" href="index.html" aria-label="Inspecto"><img src="../assets/inspecto-logo-horizontal-dark.svg" alt="Inspecto" width="108" height="28"></a>
+    <nav class="nav" aria-label="主菜单">
+      <a href="#how">使用流程</a>
+      <a href="#pricing">价格</a>
+      <a href="#mate">成为Mate</a>
+      <a href="#trust">安全保障</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="header-actions">
+      <details class="lang-menu">
+        <summary aria-label="语言"><svg aria-hidden="true"><use href="#i-globe"/></svg><span>中文</span></summary>
+        <div class="lang-pop"><a class="" href="../index.html" hreflang="en-AU" lang="en-AU">English</a><a class="" href="../ko/index.html" hreflang="ko" lang="ko">한국어</a><a class="" href="../ja/index.html" hreflang="ja" lang="ja">日本語</a><a class="" href="../zh/index.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></div>
+      </details>
+      <a class="btn btn-sm btn-dark hide-xs" href="#mate">成为Mate</a>
+      <a class="btn btn-sm btn-light" href="#request">预约Mate</a>
+      <button class="menu-btn" type="button" aria-label="打开菜单" data-open-label="打开菜单" data-close-label="关闭菜单" aria-expanded="false" aria-controls="menu">
+        <svg class="i-menu"><use href="#i-menu"/></svg>
+        <svg class="i-close"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu-overlay" id="menu">
+  <div class="container">
+    <ul class="menu-list">
+      <li><a href="#how">使用流程</a></li>
+      <li><a href="#pricing">价格</a></li>
+      <li><a href="#mate">成为Mate</a></li>
+      <li><a href="#trust">安全保障</a></li>
+      <li><a href="#faq">常见问题</a></li>
+      <li><a href="#contact">联系我们</a></li>
+    </ul>
+    <p class="menu-label">语言</p>
+    <div class="menu-langs"><a class="btn btn-ghost btn-sm" href="../index.html" hreflang="en-AU" lang="en-AU">English</a><a class="btn btn-ghost btn-sm" href="../ko/index.html" hreflang="ko" lang="ko">한국어</a><a class="btn btn-ghost btn-sm" href="../ja/index.html" hreflang="ja" lang="ja">日本語</a><a class="btn btn-ghost btn-sm" href="../zh/index.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></div>
+  </div>
+</div>
+
+<main>
+
+  <!-- 2. HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="where"><svg aria-hidden="true"><use href="#i-pin"/></svg> 昆士兰州布里斯班 · 住宅租赁</p>
+        <h1 class="h1">去不了看房？<br>让Mate<br>替你去。</h1>
+        <p class="lead">经过验证的附近Mate代你参加开放看房，然后把每个房间的评分、照片和中介的租房申请链接整理成报告发给你。</p>
+
+        <form class="quick" id="request" novalidate data-msg-empty="请先粘贴租房房源的链接。" data-msg-done="谢谢！委托需要在 Inspecto 应用中发布，应用即将登陆 App Store 和 Google Play。">
+          <label class="field">
+            <span class="sr-only">房源链接</span>
+            <svg aria-hidden="true"><use href="#i-link"/></svg>
+            <input type="url" name="listing" placeholder="粘贴房源链接" inputmode="url" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="sr-only">服务</span>
+            <svg aria-hidden="true"><use href="#i-list"/></svg>
+            <select name="service">
+              <option value="basic">Basic · A$49</option><option value="standard" selected>Standard · A$69</option><option value="premium">Premium · A$89</option>
+            </select>
+            <svg class="chev"><use href="#i-chev"/></svg>
+          </label>
+          <div class="btn-row">
+            <button class="btn btn-amber" type="submit">发布委托</button>
+            <a class="link" href="#mate">或成为Mate</a>
+          </div>
+          <p class="form-hint">发布委托免费，选定Mate时才付款。</p>
+          <p class="form-note" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="hero-art">
+        <img src="../assets/img/hero-living-room.svg" alt="开放看房时，Mate用平板电脑填写带有房间评分的客厅报告" width="1200" height="900" fetchpriority="high">
+        <div class="stat-chip"><b><svg aria-hidden="true"><use href="#i-pin"/></svg></b> GPS签到 · 距房源80米</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="accent-line" aria-hidden="true"></div>
+
+  <!-- 3. WHAT YOU GET -->
+  <section class="section section-tight" id="features">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2 class="h2">每次看房都包含</h2>
+        <p class="body">无论选择哪种服务，以下功能都是标配。</p>
+      </div>
+      <div class="services">
+        <article class="service reveal">
+          <div><h3>逐房间报告</h3><p>每个空间按1分（差）到5分（非常好）评分，并附照片、备注和综合评分。</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#0F6B5C"/><rect x="26" y="18" width="52" height="68" rx="5" fill="#F6F5F2"/><rect x="34" y="28" width="22" height="5" rx="2" fill="#14201C"/><g fill="#F2A93B"><rect x="34" y="42" width="7" height="7" rx="2"/><rect x="43" y="42" width="7" height="7" rx="2"/><rect x="52" y="42" width="7" height="7" rx="2"/><rect x="61" y="42" width="7" height="7" rx="2"/></g><rect x="70" y="42" width="7" height="7" rx="2" fill="#D3CDBF"/><rect x="34" y="56" width="36" height="20" rx="3" fill="#BFD7CE"/><path d="M38 72l8-8 6 5 5-4 9 7z" fill="#2E8A78"/></svg>
+        </article>
+        <article class="service reveal">
+          <div><h3>GPS签到</h3><p>Mate只能在房源附近签到，确保真正到过现场。</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#1E2A26"/><ellipse cx="52" cy="78" rx="26" ry="8" fill="none" stroke="#2E8A78" stroke-width="3"/><ellipse cx="52" cy="78" rx="12" ry="4" fill="#2E8A78"/><path d="M52 76S32 54 32 40a20 20 0 0 1 40 0c0 14-20 36-20 36z" fill="#F2A93B"/><circle cx="52" cy="40" r="8" fill="#14201C"/></svg>
+        </article>
+        <article class="service reveal">
+          <div><h3>转交申请链接</h3><p>中介提供的租房申请链接会随报告一起发给你，可以立即申请。</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#0F6B5C"/><rect x="22" y="30" width="60" height="44" rx="6" fill="#F6F5F2"/><rect x="22" y="30" width="60" height="12" rx="6" fill="#14201C"/><rect x="22" y="38" width="60" height="4" fill="#14201C"/><rect x="30" y="50" width="30" height="5" rx="2" fill="#D3CDBF"/><rect x="30" y="60" width="22" height="5" rx="2" fill="#D3CDBF"/><g fill="none" stroke="#F2A93B" stroke-width="5" stroke-linecap="round"><path d="M66 70a7 7 0 0 1 0-10l5-5a7 7 0 0 1 10 10l-3 3"/><path d="M76 66a7 7 0 0 1 0 10l-5 5a7 7 0 0 1-10-10l3-3"/></g></svg>
+        </article>
+        <article class="service reveal">
+          <div><h3>应用内聊天</h3><p>付款后可以与Mate聊天、互传照片。聊天在完成7天后关闭。</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#1E2A26"/><path d="M20 30a8 8 0 0 1 8-8h34a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H36l-12 10V58a8 8 0 0 1-4-7z" fill="#F6F5F2"/><rect x="30" y="34" width="28" height="5" rx="2" fill="#D3CDBF"/><rect x="30" y="44" width="18" height="5" rx="2" fill="#D3CDBF"/><path d="M84 52a8 8 0 0 0-8-8H52a8 8 0 0 0-8 8v16a8 8 0 0 0 8 8h18l10 8v-9a8 8 0 0 0 4-7z" fill="#F2A93B"/><rect x="52" y="54" width="22" height="14" rx="3" fill="#14201C" opacity=".75"/></svg>
+        </article>
+        <article class="service reveal">
+          <div><h3>房源信息自动填写</h3><p>粘贴房源链接，地址、租金、看房时间和照片会自动填好。</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#0F6B5C"/><rect x="20" y="22" width="64" height="60" rx="6" fill="#F6F5F2"/><path d="M28 50l14-12 14 12v16H28z" fill="#BFD7CE"/><rect x="38" y="56" width="8" height="10" fill="#2E8A78"/><rect x="60" y="34" width="16" height="5" rx="2" fill="#14201C"/><rect x="60" y="44" width="16" height="5" rx="2" fill="#D3CDBF"/><rect x="60" y="54" width="12" height="5" rx="2" fill="#D3CDBF"/><path d="M74 66l4 10 3-4 5 5 3-3-5-5 4-3z" fill="#F2A93B" stroke="#14201C" stroke-width="2" stroke-linejoin="round"/></svg>
+        </article>
+        <article class="service reveal">
+          <div><h3>付款保障</h3><p>在你确认报告之前，付款金额由平台代为保管。</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#1E2A26"/><path d="M52 16l28 10v20c0 20-12 32-28 40-16-8-28-20-28-40V26z" fill="#F6F5F2"/><path d="M52 24l20 7v15c0 14-8 23-20 29z" fill="#E7E2D6"/><circle cx="52" cy="50" r="14" fill="#0F6B5C"/><path d="M45 50l5 5 9-10" stroke="#F6F5F2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. HOW IT WORKS -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container" data-carousel>
+      <div class="section-head reveal">
+        <h2 class="h2" id="how-title">使用流程</h2>
+        <p class="body">从委托到报告只需5步。应用中也会按“委托 → 指派 → 签到 → 报告 → 完成”的顺序显示进度。</p>
+      </div>
+      <div class="carousel-track" tabindex="0" aria-label="使用流程">
+        <article class="step">
+          <div class="step-top"><span class="num">01</span><span class="ico"><svg aria-hidden="true"><use href="#i-link"/></svg></span></div>
+          <h3 class="h3">粘贴房源链接</h3>
+          <p class="body">注册后粘贴租房房源链接，地址、租金和看房时间会自动填写。</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="num">02</span><span class="ico"><svg aria-hidden="true"><use href="#i-list"/></svg></span></div>
+          <h3 class="h3">免费发布委托</h3>
+          <p class="body">在Basic、Standard、Premium中选择，写下想重点查看的地方后发布。发布免费。</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="num">03</span><span class="ico"><svg aria-hidden="true"><use href="#i-users"/></svg></span></div>
+          <h3 class="h3">选择你的Mate</h3>
+          <p class="body">附近的Mate报名后，比较评分和完成单数，选定一位并付款。</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="num">04</span><span class="ico"><svg aria-hidden="true"><use href="#i-pin"/></svg></span></div>
+          <h3 class="h3">Mate现场签到</h3>
+          <p class="body">Mate在房源处通过GPS签到。看房期间你可以在聊天中随时提问。</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="num">05</span><span class="ico"><svg aria-hidden="true"><use href="#i-file"/></svg></span></div>
+          <h3 class="h3">收到报告</h3>
+          <p class="body">收到评分、照片和申请链接。确认报告后，款项将支付给Mate。</p>
+        </article>
+      </div>
+      <div class="carousel-ctrl">
+        <span class="count" aria-live="polite"></span>
+        <button class="round" type="button" data-prev aria-label="上一页"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="round" type="button" data-next aria-label="下一页"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. WHY INSPECTO -->
+  <section class="section" id="why" aria-labelledby="why-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">为什么选择Inspecto</p><h2 class="h2" id="why-title">人不在现场，<br>也能看清房子。</h2></div>
+      </div>
+      <ol class="why-list">
+        <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-tag"/></svg></span><div><h3 class="h3">A$49起</h3><p class="body">只需要照片报告？从Basic开始。所有价格均含GST。</p></div></li>
+        <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-users"/></svg></span><div><h3 class="h3">自己挑选Mate</h3><p class="body">决定前可以查看每位Mate的评分和完成单数。</p></div></li>
+        <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-shield"/></svg></span><div><h3 class="h3">付款保障</h3><p class="body">你确认后才支付给Mate，如有问题可在48小时内反馈。</p></div></li>
+        <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-pin"/></svg></span><div><h3 class="h3">到访证明</h3><p class="body">GPS签到时间以及与房源的距离都会记录在报告中。</p></div></li>
+        <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><div><h3 class="h3">中文网站介绍</h3><p class="body">本网站提供中文版本。应用目前支持英文和韩文。</p></div></li>
+      </ol>
+      <div class="wide-art reveal">
+        <img src="../assets/img/house-for-lease.svg" alt="立着For Lease招牌的布里斯班房屋，以及Mate已签到的标记" width="1600" height="760" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. BANNER -->
+  <section class="section" aria-labelledby="move-title">
+    <div class="container">
+      <div class="banner-copy reveal">
+        <h2 class="h2" id="move-title">要从远方<br>搬到布里斯班？</h2>
+        <p class="lead">开放看房时间很短，而且常在工作日上班时间。如果你在海外、在其他州或正在上班，Mate可以替你到场。</p>
+        <div class="btn-row">
+          <label class="select-pill">
+            <span class="dot"><svg aria-hidden="true"><use href="#i-route"/></svg></span>
+            <span class="sr-only">你从哪里搬来？</span>
+            <select data-jump>
+              <option>从海外搬来</option><option>从其他州搬来</option><option>人在布里斯班但没空</option>
+            </select>
+            <svg class="chev"><use href="#i-chev"/></svg>
+          </label>
+          <a class="btn btn-ghost" href="#pricing">查看价格</a>
+        </div>
+      </div>
+      <div class="wide-art pos-left reveal">
+        <img src="../assets/img/kitchen-cooktop.svg" alt="Mate检查灶台四个炉头是否都能正常使用，并在平板上记录" width="1600" height="800" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. WHO IT'S FOR -->
+  <section class="section" aria-labelledby="who-title">
+    <div class="container" data-carousel>
+      <div class="section-head reveal"><h2 class="h2" id="who-title">谁在使用Inspecto</h2></div>
+      <div class="carousel-track" tabindex="0" aria-label="谁在使用Inspecto">
+        <article class="way">
+          <span class="ico"><svg aria-hidden="true"><use href="#i-globe"/></svg></span>
+          <h3 class="h3">从海外搬来</h3>
+          <p class="body">想在抵达前就把住处定下来的留学生、打工度假者和新移民。</p>
+          <a class="link" href="#request">发布委托</a>
+        </article>
+        <article class="way">
+          <span class="ico"><svg aria-hidden="true"><use href="#i-route"/></svg></span>
+          <h3 class="h3">从其他城市搬来</h3>
+          <p class="body">从其他州或城市搬到布里斯班，无法每次看房都亲自前来。</p>
+          <a class="link" href="#request">发布委托</a>
+        </article>
+        <article class="way">
+          <span class="ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+          <h3 class="h3">工作日要上班</h3>
+          <p class="body">看房在上班时间也没关系。你照常工作，Mate替你去。</p>
+          <a class="link" href="#request">发布委托</a>
+        </article>
+        <article class="way">
+          <span class="ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span>
+          <h3 class="h3">看房时间冲突</h3>
+          <p class="body">两套心仪的房子同一时间开放？一套自己去，另一套交给Mate。</p>
+          <a class="link" href="#request">发布委托</a>
+        </article>
+      </div>
+      <div class="carousel-ctrl">
+        <span class="count" aria-live="polite"></span>
+        <button class="round" type="button" data-prev aria-label="上一页"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="round" type="button" data-next aria-label="下一页"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. LIGHT BLOCK: pricing, report, payment protection -->
+  <section class="light" id="pricing" aria-labelledby="price-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">价格</p><h2 class="h2" id="price-title">价格简单明了，<br>均含GST。</h2></div>
+        <p class="lead">发布委托免费。选定Mate时付款，金额会保管到你确认报告为止。</p>
+      </div>
+
+      <div class="tiers">
+        <article class="tier reveal">
+          
+          <h3 class="tier-name">Basic</h3>
+          <p class="tier-desc">想用照片清楚记录房屋状况时。</p>
+          <p class="tier-price"><span>A$49</span> <small>每次</small></p>
+          <ul class="tier-list"><li><svg aria-hidden="true"><use href="#i-check"/></svg>逐房间基础检查清单</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>20张以上照片</li></ul>
+          <dl class="tier-deals">
+            <div><dt>首次预约9折</dt><dd>A$44.10</dd></div>
+            <div><dt>3次套餐（总价）</dt><dd>A$132.30</dd></div>
+          </dl>
+          <a class="btn btn-ghost" href="#request" data-tier="basic">选择此服务</a>
+        </article>
+        <article class="tier reveal is-popular">
+          <span class="badge">最受欢迎</span>
+          <h3 class="tier-name">Standard</h3>
+          <p class="tier-desc">想感受空间氛围和动线时。</p>
+          <p class="tier-price"><span>A$69</span> <small>每次</small></p>
+          <ul class="tier-list"><li><svg aria-hidden="true"><use href="#i-check"/></svg>逐房间完整检查清单</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>自选必查项目</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>视频导览</li></ul>
+          <dl class="tier-deals">
+            <div><dt>首次预约9折</dt><dd>A$62.10</dd></div>
+            <div><dt>3次套餐（总价）</dt><dd>A$186.30</dd></div>
+          </dl>
+          <a class="btn btn-dark" href="#request" data-tier="standard">选择此服务</a>
+        </article>
+        <article class="tier reveal">
+          
+          <h3 class="tier-name">Premium</h3>
+          <p class="tier-desc">想像亲自到场一样查看时。</p>
+          <p class="tier-price"><span>A$89</span> <small>每次</small></p>
+          <ul class="tier-list"><li><svg aria-hidden="true"><use href="#i-check"/></svg>逐房间完整检查清单</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>实时视频通话</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>处理额外要求</li></ul>
+          <dl class="tier-deals">
+            <div><dt>首次预约9折</dt><dd>A$80.10</dd></div>
+            <div><dt>3次套餐（总价）</dt><dd>A$240.30</dd></div>
+          </dl>
+          <a class="btn btn-ghost" href="#request" data-tier="premium">选择此服务</a>
+        </article>
+      </div>
+
+      <div class="all-in reveal">
+        <h3 class="h3">所有服务均包含</h3>
+        <ul><li><svg aria-hidden="true"><use href="#i-check"/></svg>逐房间1–5分评分</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>GPS签到记录</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>中介申请链接</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>应用内聊天</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>推送通知</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>付款保障</li></ul>
+      </div>
+
+      <div class="notes">
+        <div class="note reveal"><h3 class="h3">新用户优惠</h3><p class="body">首次刷卡付款自动享受9折。每人限一次，不可与3次套餐同时使用。</p></div>
+        <div class="note reveal"><h3 class="h3">3次套餐</h3><p class="body">以9折预购同一服务3次，一年内有效。未使用的券可在有效期内退款。</p></div>
+        <div class="note reveal"><h3 class="h3">取消与退款</h3><p class="body">看房前24小时以上取消全额退款，24小时内取消退款75%（其余补偿为你预留时间的Mate）。如Mate未到场或中介取消看房，全额退款。</p></div>
+      </div>
+
+      <div class="photo-cards">
+        <article class="photo-card reveal">
+          <div class="frame"><img src="../assets/img/bathroom-detail.svg" alt="用放大镜查看浴室瓷砖缝的细小裂纹，并给出3分（满分5分）" width="900" height="640" loading="lazy"></div>
+          <h3 class="h3">每个房间都有评分</h3>
+          <p class="body">每个房间都有1–5分评分、照片和备注，方便你把几套房子放在一起比较。</p>
+        </article>
+        <article class="photo-card reveal">
+          <div class="frame"><img src="../assets/img/bedroom-clipboard.svg" alt="整理好的床上放着带检查清单的写字板" width="900" height="640" loading="lazy"></div>
+          <h3 class="h3">随时可以申请</h3>
+          <p class="body">中介的申请链接随报告一起送达，决定后马上就能申请。</p>
+        </article>
+      </div>
+
+      <div class="plus" id="protection">
+        <div class="reveal">
+          <p class="eyebrow">付款保障</p>
+          <h2 class="h2">你确认之后，<br>才支付给Mate。</h2>
+          <ul class="perks"><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>选定Mate时刷卡付款，但款项不会立即支付，而是由平台保管。</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>查看并确认报告后，款项才会支付给Mate。</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>如有问题，请在48小时内点击“反馈问题”。在团队审核期间，付款将保持冻结。</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>收到报告后48小时内未进行任何操作，将自动确认。</span></li></ul>
+          <div class="btn-row"><a class="btn btn-dark" href="#request">发布委托</a><a class="link" href="#faq">取消与退款说明</a></div>
+        </div>
+        <div class="gold-frame reveal">
+          <img src="../assets/img/keys-handover.svg" alt="钥匙旁边的手机显示已确认的Inspecto报告" width="900" height="700" loading="lazy">
+        </div>
+      </div>
+
+      <div class="quote reveal">
+        <blockquote>“即使无法亲自到场，<br>也能通过值得信赖的眼睛看房。”</blockquote>
+        <cite>Inspecto的承诺</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. BECOME A MATE -->
+  <section class="section" id="mate" aria-labelledby="mate-title">
+    <div class="container" data-carousel>
+      <div class="earn-art reveal">
+        <img src="../assets/img/inspector-at-door.svg" alt="穿着荧光背心的Mate来到房门前参加开放看房" width="1600" height="760" loading="lazy">
+      </div>
+      <div class="section-head reveal">
+        <div><p class="eyebrow">招募Mate</p><h2 class="h2" id="mate-title">成为Inspecto Mate</h2></div>
+        <p class="lead">住在布里斯班？利用空闲时间参加附近的开放看房，每份报告都有收入。</p>
+      </div>
+      <div class="carousel-track" tabindex="0" aria-label="成为Inspecto Mate">
+        <article class="earn-card">
+          <p class="big">A$39–71<span> / 单</span></p>
+          <h3 class="h3">价格的80%</h3>
+          <p class="body">Basic A$39.20、Standard A$55.20、Premium A$71.20。客户优惠由平台佣金承担，Mate收入不受影响。</p>
+          <div class="btn-row"><a class="btn btn-light" href="#apps">获取应用</a></div>
+        </article>
+        <article class="earn-card">
+          <p class="big">5公里<span> 范围</span></p>
+          <h3 class="h3">附近的工作</h3>
+          <p class="body">设置提醒位置后，会通知你5公里内的新委托。30分钟无人报名时，范围扩大到10公里。</p>
+          
+        </article>
+        <article class="earn-card">
+          <p class="big">2–4<span> 个工作日</span></p>
+          <h3 class="h3">直接打款到账户</h3>
+          <p class="body">客户确认后（或48小时后），Stripe通常会在2–4个工作日内打款到你的澳大利亚银行账户。</p>
+          
+        </article>
+        <article class="earn-card">
+          <p class="big">18岁以上<span> · ABN</span></p>
+          <h3 class="h3">你需要准备</h3>
+          <p class="body">年满18岁并持有ABN，完成Stripe身份验证并绑定澳大利亚银行账户。</p>
+          
+        </article>
+      </div>
+      <div class="carousel-ctrl">
+        <span class="count" aria-live="polite"></span>
+        <button class="round" type="button" data-prev aria-label="上一页"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="round" type="button" data-next aria-label="下一页"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. TRUST & SAFETY -->
+  <section class="section" id="trust" aria-labelledby="trust-title">
+    <div class="container biz">
+      <div class="biz-tiles reveal">
+        <div class="biz-tile"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88S22 58 22 38a28 28 0 0 1 56 0c0 20-28 50-28 50z" fill="#F2A93B"/><circle cx="50" cy="38" r="11" fill="#14201C"/></svg><span>GPS签到</span></div>
+        <div class="biz-tile"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 24a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H38L22 80V66h-2a8 8 0 0 1-8-8z" fill="#F6F5F2"/><rect x="22" y="30" width="22" height="8" rx="3" fill="#D3CDBF"/><rect x="48" y="30" width="22" height="8" rx="3" fill="#14201C"/><rect x="22" y="46" width="30" height="8" rx="3" fill="#14201C"/><circle cx="76" cy="72" r="16" fill="#0F6B5C"/><rect x="69" y="70" width="14" height="10" rx="2" fill="#F6F5F2"/><path d="M71 70v-3a5 5 0 0 1 10 0v3" stroke="#F6F5F2" stroke-width="3" fill="none"/></svg><span>受保护的聊天</span></div>
+        <div class="biz-tile"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="24" width="80" height="54" rx="8" fill="#2E8A78"/><rect x="10" y="36" width="80" height="10" fill="#14201C"/><rect x="20" y="58" width="26" height="8" rx="3" fill="#F6F5F2"/><circle cx="74" cy="62" r="7" fill="#F2A93B"/><circle cx="64" cy="62" r="7" fill="#F2A93B" opacity=".6"/></svg><span>安全支付</span></div>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">安全保障</p>
+        <h2 class="h2" id="trust-title">让双方都能放心。</h2>
+        <ul class="perks perks-dark"><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>Mate只能在房源附近签到，签到时间和距离都会被记录。</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>聊天中的电话号码、邮箱和链接会被自动隐藏，所有交易都在应用内受到保护。</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>刷卡付款由Stripe处理，Inspecto不会保存你的银行卡信息。</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>Mate只负责看房和发送报告，不会代签文件、代付款项或代交个人信息。</span></li></ul>
+        <p class="fine">报告记录的是Mate现场所见，并非专业的房屋结构、虫害或安全检查。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head reveal"><h2 class="h2" id="faq-title">常见问题</h2></div>
+      <div class="faq-grid">
+        <div class="faq-col">
+          <h3 class="faq-h">委托人</h3>
+          <details class="faq"><summary>发布委托后会马上扣款吗？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>不会。发布委托免费，在报名的Mate中选定一位时才付款。</p></details>
+          <details class="faq"><summary>付的钱什么时候给到Mate？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>你确认报告时支付。收到报告后48小时内未进行任何操作，将自动确认。</p></details>
+          <details class="faq"><summary>对报告不满意怎么办？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>请在收到报告后48小时内点击“反馈问题”。期间付款保持冻结，团队会查看GPS记录、照片和聊天内容，并在48小时内联系你。根据结果全额或部分退款。</p></details>
+          <details class="faq"><summary>取消可以退款吗？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>看房前24小时以上取消全额退款，24小时内取消退款75%。如Mate未到场或中介取消看房，全额退款。选定Mate后，请将地址和时间发送至 hello@inspectorentals.com.au 办理取消。</p></details>
+          <details class="faq"><summary>退款需要多久？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>退回到付款所用的银行卡，视银行而定，通常需要5–10个工作日。</p></details>
+          <details class="faq"><summary>怎么知道Mate真的去了？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Mate只能在房源附近进行GPS签到，签到时间和与房源的距离会记录在报告中。</p></details>
+          <details class="faq"><summary>Mate会替我向中介提交租房申请吗？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>不会。Mate只负责看房和发送报告，不会代签文件、代付款项或代交个人信息。中介提供的申请链接会随报告转交给你。</p></details>
+          <details class="faq"><summary>看房预约登记由谁来做？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>如果中介要求提前登记，请委托人自行登记。</p></details>
+          <details class="faq"><summary>可以做房屋结构和虫害检查（building and pest）吗？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>不可以。报告记录的是Mate现场所见，并非专业的房屋结构、虫害或安全检查。</p></details>
+          <details class="faq"><summary>3次套餐怎么使用？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>以9折预购同一服务3次，选定Mate后在付款页面点击“使用套餐券”即可。一年内有效，未使用的券可在有效期内退款。</p></details>
+          <details class="faq"><summary>哪些地区可以使用？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>目前仅限昆士兰州布里斯班的住宅租赁房源，暂不支持买卖房源和商业房源。</p></details>
+          <details class="faq"><summary>应用支持中文吗？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>应用目前支持英文（默认）和韩文，暂不支持中文。</p></details>
+          <details class="faq"><summary>可以把电话号码告诉Mate吗？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>为了安全，聊天中的电话号码、邮箱和链接会被自动隐藏。为保障付款安全，请在应用内沟通和交易。</p></details>
+        </div>
+        <div class="faq-col">
+          <h3 class="faq-h">Mate</h3>
+          <details class="faq"><summary>成为Mate需要什么条件？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>年满18岁、持有ABN、完成Stripe身份验证，并有澳大利亚银行账户。</p></details>
+          <details class="faq"><summary>每单能赚多少？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>价格的80%：Basic A$39.20、Standard A$55.20、Premium A$71.20，不受客户优惠影响。</p></details>
+          <details class="faq"><summary>什么时候到账？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>客户确认报告后（或48小时后自动确认），Stripe通常会在2–4个工作日内打款到你的账户。</p></details>
+          <details class="faq"><summary>怎么接单？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>设置提醒位置后，会立即通知你5公里内的新委托。30分钟无人报名时，提醒范围扩大到10公里。</p></details>
+          <details class="faq"><summary>税务怎么处理？<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Mate是独立承包人，需要自行处理所得税、GST和养老金（super）。</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. APPS + CONTACT -->
+  <section class="section" id="apps" aria-labelledby="apps-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2 class="h2" id="apps-title">用应用更方便</h2>
+        <p class="body">委托人和Mate使用同一个应用，切换到Mate模式即可。</p>
+      </div>
+      <div class="apps">
+        <div class="app-row reveal">
+          <img src="../assets/inspecto-app-icon-1024.png" alt="" width="64" height="64" loading="lazy">
+          <span><strong>Inspecto iPhone版</strong><small>English · 한국어</small></span>
+          <span class="soon">即将上线</span>
+        </div>
+        <div class="app-row reveal">
+          <img src="../assets/inspecto-app-icon-1024.png" alt="" width="64" height="64" loading="lazy">
+          <span><strong>Inspecto Android版</strong><small>English · 한국어</small></span>
+          <span class="soon">即将上线</span>
+        </div>
+      </div>
+      <div class="contact reveal" id="contact">
+        <div>
+          <h3 class="h3">上线前有疑问？</h3>
+          <p class="body">欢迎发邮件给我们，我们会尽快回复。</p>
+        </div>
+        <a class="btn btn-light" href="mailto:hello@inspectorentals.com.au"><svg aria-hidden="true"><use href="#i-mail"/></svg> hello@inspectorentals.com.au</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 13. FOOTER -->
+<footer class="site-footer" id="footer">
+  <div class="container">
+    <div class="foot-top">
+      <img src="../assets/inspecto-logo-horizontal-dark.svg" alt="Inspecto" width="108" height="28">
+      <p class="foot-mission">即使无法亲自到场，也能通过值得信赖的眼睛看房。</p>
+    </div>
+    <div class="foot-grid">
+      <div><h4>服务</h4><ul><li><a href="#how">使用流程</a></li><li><a href="#pricing">价格</a></li><li><a href="#why">为什么选择Inspecto</a></li><li><a href="#faq">常见问题</a></li></ul></div>
+      <div><h4>Mate</h4><ul><li><a href="#mate">成为Mate</a></li><li><a href="legal/mate-terms/index.html">Mate条款</a></li><li><a href="legal/community-guidelines/index.html">社区准则</a></li><li><a href="#trust">安全保障</a></li></ul></div>
+      <div><h4>条款与政策</h4><ul><li><a href="legal/terms/index.html">使用条款</a></li><li><a href="legal/refunds/index.html">退款与取消政策</a></li><li><a href="legal/privacy/index.html">隐私政策</a></li><li><a href="legal/delete-account/index.html">删除账户</a></li><li><a href="legal/index.html">全部条款与政策</a></li></ul></div>
+      <div><h4>联系我们</h4><ul><li><a href="mailto:hello@inspectorentals.com.au">hello@inspectorentals.com.au</a></li><li><span>昆士兰州布里斯班</span></li></ul></div>
+    </div>
+    <div class="foot-langs"><a class="" href="../index.html" hreflang="en-AU" lang="en-AU">English</a><a class="" href="../ko/index.html" hreflang="ko" lang="ko">한국어</a><a class="" href="../ja/index.html" hreflang="ja" lang="ja">日本語</a><a class="" href="../zh/index.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></div>
+    <div class="foot-bottom">
+      <span>Inspecto 由 BENEFLOW 运营 · ABN 32 511 470 764 · 昆士兰州布里斯班</span>
+      <span>© 2026 BENEFLOW</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../script.js"></script>
+</body>
+</html>

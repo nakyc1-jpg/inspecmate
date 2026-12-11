@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" role="img" aria-label="A clipboard checklist resting on a neatly made bed">
+  <rect width="900" height="640" fill="#EFE8DA"/>
+  <!-- window -->
+  <rect x="560" y="60" width="240" height="230" fill="#FBFAF6"/>
+  <rect x="574" y="74" width="212" height="202" fill="#D7E8E6"/>
+  <path d="M574 230 C640 200 700 220 786 196 V276 H574Z" fill="#A9C6B4"/>
+  <rect x="676" y="74" width="8" height="202" fill="#FBFAF6"/>
+  <!-- wall art -->
+  <rect x="110" y="70" width="150" height="190" fill="#FBFAF6"/>
+  <rect x="122" y="82" width="126" height="166" fill="#0F6B5C"/>
+  <circle cx="185" cy="150" r="36" fill="#F2A93B"/>
+  <!-- floor -->
+  <rect y="540" width="900" height="100" fill="#C9A57D"/>
+  <!-- bedhead -->
+  <rect x="60" y="300" width="560" height="140" rx="22" fill="#14201C"/>
+  <!-- bed -->
+  <rect x="40" y="400" width="600" height="160" rx="18" fill="#F7F4EC"/>
+  <path d="M40 470 H640 V540 a18 18 0 0 1 -18 18 H58 a18 18 0 0 1 -18 -18Z" fill="#0F6B5C"/>
+  <rect x="40" y="462" width="600" height="14" fill="#13786A"/>
+  <rect x="90" y="362" width="200" height="70" rx="24" fill="#FBFAF6"/>
+  <rect x="320" y="362" width="200" height="70" rx="24" fill="#FBFAF6"/>
+  <rect x="110" y="374" width="160" height="46" rx="20" fill="#EFE8DA" opacity=".6"/>
+  <!-- bedside -->
+  <rect x="680" y="430" width="160" height="120" rx="8" fill="#D7B98C"/>
+  <rect x="700" y="470" width="120" height="6" rx="3" fill="#B8966A"/>
+  <rect x="745" y="360" width="30" height="70" fill="#FBFAF6"/>
+  <path d="M715 300 H805 L790 360 H730Z" fill="#F2A93B"/>
+  <!-- clipboard on bed (top-down tilt) -->
+  <g transform="rotate(-10 330 470)">
+    <rect x="230" y="400" width="210" height="140" rx="10" fill="#B8916A"/>
+    <rect x="246" y="414" width="178" height="118" rx="4" fill="#FFFFFF"/>
+    <rect x="300" y="390" width="70" height="26" rx="8" fill="#8F9894"/>
+    <g fill="#0F6B5C"><circle cx="266" cy="438" r="7"/><circle cx="266" cy="466" r="7"/></g>
+    <circle cx="266" cy="494" r="7" fill="#F2A93B"/>
+    <circle cx="266" cy="520" r="7" fill="none" stroke="#C9C2B2" stroke-width="3"/>
+    <g fill="#D3CDBF"><rect x="282" y="434" width="110" height="8" rx="4"/><rect x="282" y="462" width="90" height="8" rx="4"/><rect x="282" y="490" width="120" height="8" rx="4"/><rect x="282" y="516" width="80" height="8" rx="4"/></g>
+  </g>
+  <rect x="440" y="470" width="130" height="10" rx="5" fill="#F2A93B" transform="rotate(-28 505 475)"/>
+  <path d="M556 438 l14 -8 l-2 12z" fill="#14201C" transform="rotate(0)"/>
+</svg>

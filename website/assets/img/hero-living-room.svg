@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Inspector holding a tablet checklist in a bright living room">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1EBDD"/><stop offset="1" stop-color="#E6DDC9"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A57D"/><stop offset="1" stop-color="#B08861"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D7E8E6"/><stop offset="1" stop-color="#EEF3EC"/></linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#wall)"/>
+  <!-- window -->
+  <rect x="92" y="120" width="340" height="420" rx="4" fill="#FAF7EF"/>
+  <rect x="110" y="138" width="304" height="384" fill="url(#sky)"/>
+  <path d="M110 430 C170 390 230 410 290 395 C340 383 380 400 414 388 V522 H110Z" fill="#A9C6B4"/>
+  <path d="M110 470 C190 445 260 470 414 448 V522 H110Z" fill="#8DB39E"/>
+  <rect x="256" y="138" width="12" height="384" fill="#FAF7EF"/>
+  <rect x="110" y="326" width="304" height="12" fill="#FAF7EF"/>
+  <rect x="84" y="536" width="356" height="16" rx="3" fill="#FAF7EF"/>
+  <!-- sunlight patch -->
+  <path d="M110 552 L414 552 L560 900 L-40 900Z" fill="url(#light)"/>
+  <!-- curtain -->
+  <path d="M46 96 H104 V600 C88 590 70 594 46 604Z" fill="#0F6B5C"/>
+  <path d="M60 96 V600" stroke="#0B5A4D" stroke-width="4"/>
+  <rect x="30" y="86" width="430" height="10" rx="5" fill="#14201C"/>
+  <!-- art frame -->
+  <rect x="590" y="160" width="220" height="164" fill="#FAF7EF"/>
+  <rect x="604" y="174" width="192" height="136" fill="#E9C98D"/>
+  <circle cx="742" cy="214" r="22" fill="#F2A93B"/>
+  <path d="M604 310 L664 236 L716 290 L748 258 L796 310Z" fill="#0F6B5C"/>
+  <!-- floor -->
+  <rect y="640" width="1200" height="260" fill="url(#floor)"/>
+  <g stroke="#A47E58" stroke-width="3" opacity=".5"><path d="M0 700 H1200"/><path d="M0 780 H1200"/><path d="M0 870 H1200"/><path d="M180 640 L130 700 M520 640 L500 700 M860 640 L880 700 M330 700 L290 780 M720 700 L730 780 M1080 700 L1110 780 M150 780 L100 870 M560 780 L560 870 M960 780 L990 870"/></g>
+  <rect y="628" width="1200" height="16" fill="#FAF7EF"/>
+  <!-- rug -->
+  <ellipse cx="760" cy="738" rx="380" ry="66" fill="#EFE6D2"/>
+  <ellipse cx="760" cy="738" rx="330" ry="50" fill="none" stroke="#E0D2B5" stroke-width="6"/>
+  <!-- sofa -->
+  <ellipse cx="770" cy="660" rx="300" ry="22" fill="#14201C" opacity=".18" filter="url(#soft)"/>
+  <rect x="500" y="452" width="540" height="150" rx="34" fill="#2C7D6D"/>
+  <rect x="490" y="540" width="560" height="96" rx="22" fill="#0F6B5C"/>
+  <rect x="470" y="500" width="70" height="140" rx="26" fill="#13786A"/>
+  <rect x="1000" y="500" width="70" height="140" rx="26" fill="#13786A"/>
+  <rect x="540" y="474" width="220" height="80" rx="20" fill="#3A8B7A"/>
+  <rect x="780" y="474" width="220" height="80" rx="20" fill="#3A8B7A"/>
+  <rect x="580" y="430" width="120" height="90" rx="22" fill="#F2A93B" transform="rotate(-8 640 475)"/>
+  <rect x="890" y="438" width="96" height="80" rx="20" fill="#F6F1E4" transform="rotate(7 938 478)"/>
+  <rect x="520" y="636" width="14" height="26" rx="3" fill="#14201C"/>
+  <rect x="1006" y="636" width="14" height="26" rx="3" fill="#14201C"/>
+  <!-- floor lamp -->
+  <rect x="1112" y="250" width="6" height="400" fill="#14201C"/>
+  <path d="M1070 250 H1160 L1140 180 H1090Z" fill="#F6F1E4"/>
+  <ellipse cx="1115" cy="650" rx="40" ry="8" fill="#14201C"/>
+  <!-- plant -->
+  <path d="M380 560 h90 l-12 90 h-66z" fill="#D8CDB8"/>
+  <g fill="#2E8A78"><path d="M425 560 C380 500 360 450 372 400 C400 440 420 500 425 560Z"/><path d="M425 560 C440 490 470 450 508 430 C500 480 470 530 425 560Z"/><path d="M425 560 C420 480 425 420 448 370 C462 430 450 500 425 560Z"/></g>
+  <g fill="#0F6B5C"><path d="M425 560 C395 520 360 505 330 505 C350 535 385 555 425 560Z"/><path d="M425 560 C460 530 500 520 530 525 C505 550 465 562 425 560Z"/></g>
+  <!-- skirting scuff (the thing being inspected) -->
+  <path d="M286 634 q10 -4 22 0 q8 3 18 -1" stroke="#7C6A55" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="306" cy="632" r="30" fill="none" stroke="#F2A93B" stroke-width="6"/>
+  <!-- foreground: hands + tablet -->
+  <g transform="rotate(-5 860 760)">
+    <rect x="566" y="520" width="560" height="420" rx="34" fill="#14201C"/>
+    <rect x="588" y="542" width="516" height="376" rx="16" fill="#FBFAF6"/>
+    <rect x="588" y="542" width="516" height="64" rx="16" fill="#0F6B5C"/>
+    <rect x="588" y="590" width="516" height="16" fill="#0F6B5C"/>
+    <text x="614" y="584" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#FBFAF6">Living room</text>
+    <rect x="956" y="562" width="124" height="30" rx="15" fill="#F2A93B"/>
+    <text x="972" y="583" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#14201C">Score 4.3</text>
+    <g font-family="Inter, Arial, sans-serif" font-size="19" fill="#14201C">
+      <circle cx="628" cy="644" r="13" fill="#0F6B5C"/><path d="M621 644 l5 5 l9 -10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><text x="654" y="651">Natural light</text><text x="1010" y="651" fill="#0F6B5C" font-weight="600">5 / 5</text>
+      <rect x="610" y="668" width="472" height="1.5" fill="#E7E2D6"/>
+      <circle cx="628" cy="700" r="13" fill="#0F6B5C"/><path d="M621 700 l5 5 l9 -10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><text x="654" y="707">Walls &amp; windows</text><text x="1010" y="707" fill="#0F6B5C" font-weight="600">5 / 5</text>
+      <rect x="610" y="724" width="472" height="1.5" fill="#E7E2D6"/>
+      <circle cx="628" cy="756" r="13" fill="#F2A93B"/><text x="622" y="763" font-weight="700" font-size="18" fill="#14201C">!</text><text x="654" y="763">Skirting boards</text><text x="1010" y="763" fill="#B86E00" font-weight="600">3 / 5</text>
+      <rect x="610" y="780" width="472" height="1.5" fill="#E7E2D6"/>
+      <circle cx="628" cy="812" r="13" fill="none" stroke="#C9C2B2" stroke-width="3"/><text x="654" y="819" fill="#6B746F">Floors</text>
+    </g>
+    <rect x="652" y="840" width="120" height="58" rx="8" fill="#D9CDB4"/><rect x="652" y="840" width="120" height="58" rx="8" fill="none" stroke="#F2A93B" stroke-width="3"/>
+    <path d="M664 886 q14 -8 30 0 q12 6 24 -2" stroke="#7C6A55" stroke-width="3" fill="none"/>
+    <rect x="784" y="840" width="120" height="58" rx="8" fill="#BFD7CE"/>
+    <rect x="916" y="840" width="120" height="58" rx="8" fill="#E9DFC9"/>
+  </g>
+  <!-- left hand -->
+  <path d="M520 940 C522 860 540 790 580 760 C600 746 616 760 612 784 L604 860 L600 940Z" fill="#C98E68"/>
+  <rect x="556" y="742" width="44" height="104" rx="22" fill="#D9A07A" transform="rotate(18 578 794)"/>
+  <path d="M440 960 L520 840 L620 900 L600 960Z" fill="#0F6B5C"/>
+  <!-- right hand -->
+  <path d="M1200 700 C1150 700 1120 720 1110 760 L1104 900 H1200Z" fill="#C98E68"/>
+  <rect x="1086" y="706" width="40" height="96" rx="20" fill="#D9A07A" transform="rotate(-14 1106 754)"/>
+  <path d="M1200 760 L1150 820 L1150 900 L1200 900Z" fill="#0F6B5C"/>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" role="img" aria-label="Flat lay of house keys beside a phone showing a signed report">
+  <rect width="900" height="700" fill="#E9DFC9"/>
+  <g stroke="#DDD1B6" stroke-width="3"><path d="M0 120 H900 M0 260 H900 M0 400 H900 M0 540 H900"/></g>
+  <!-- paper lease -->
+  <g transform="rotate(-8 230 330)">
+    <rect x="70" y="120" width="320" height="420" rx="6" fill="#FBFAF6"/>
+    <rect x="104" y="160" width="180" height="16" rx="8" fill="#14201C"/>
+    <g fill="#E2DACA"><rect x="104" y="200" width="250" height="10" rx="5"/><rect x="104" y="224" width="230" height="10" rx="5"/><rect x="104" y="248" width="250" height="10" rx="5"/><rect x="104" y="272" width="200" height="10" rx="5"/><rect x="104" y="320" width="250" height="10" rx="5"/><rect x="104" y="344" width="210" height="10" rx="5"/></g>
+    <path d="M110 470 c20 -30 40 10 60 -10 s30 -20 50 4 s30 10 50 -8" stroke="#0F6B5C" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <rect x="104" y="484" width="180" height="2" fill="#C9C2B2"/>
+  </g>
+  <!-- phone -->
+  <g transform="rotate(6 600 330)">
+    <rect x="480" y="90" width="250" height="480" rx="40" fill="#14201C"/>
+    <rect x="494" y="104" width="222" height="452" rx="30" fill="#FBFAF6"/>
+    <rect x="570" y="116" width="70" height="18" rx="9" fill="#14201C"/>
+    <rect x="494" y="150" width="222" height="120" fill="#0F6B5C"/>
+    <circle cx="605" cy="210" r="34" fill="#F2A93B"/>
+    <path d="M590 210 l11 11 l20 -22" stroke="#14201C" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <text x="605" y="306" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#14201C">Report confirmed</text>
+    <text x="605" y="334" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" fill="#6B746F">Payment released to Mate</text>
+    <g fill="#E7E2D6"><rect x="520" y="362" width="170" height="44" rx="10"/><rect x="520" y="414" width="170" height="44" rx="10"/></g>
+    <g font-family="Inter, Arial, sans-serif" font-size="15" fill="#14201C"><text x="536" y="390">6 rooms · 4.3 / 5</text><text x="536" y="442">34 photos</text></g>
+    <rect x="520" y="480" width="170" height="44" rx="22" fill="#14201C"/>
+    <text x="605" y="508" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#FBFAF6">Apply now</text>
+  </g>
+  <!-- keys -->
+  <circle cx="330" cy="560" r="44" fill="none" stroke="#9AA6A1" stroke-width="9"/>
+  <g transform="rotate(-30 330 560)">
+    <rect x="360" y="548" width="150" height="22" rx="6" fill="#C8A65A"/>
+    <circle cx="366" cy="559" r="30" fill="#D4B46A"/><circle cx="366" cy="559" r="10" fill="#E9DFC9"/>
+    <path d="M470 570 v14 h10 v-8 h10 v12 h10 v-18" fill="#C8A65A"/>
+  </g>
+  <g transform="rotate(40 330 560)">
+    <rect x="360" y="550" width="130" height="18" rx="6" fill="#AEB7B3"/>
+    <circle cx="364" cy="559" r="26" fill="#BFC7C3"/><circle cx="364" cy="559" r="8" fill="#E9DFC9"/>
+  </g>
+  <!-- key tag -->
+  <path d="M250 520 L300 545" stroke="#14201C" stroke-width="3"/>
+  <g transform="rotate(-18 200 500)">
+    <path d="M140 470 H250 L272 500 L250 530 H140Z" fill="#F2A93B"/>
+    <circle cx="254" cy="500" r="7" fill="#E9DFC9"/>
+    <text x="150" y="508" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#14201C">Unit 4</text>
+  </g>
+  <!-- coffee -->
+  <circle cx="790" cy="610" r="62" fill="#FBFAF6"/>
+  <circle cx="790" cy="610" r="46" fill="#7C5A3E"/>
+  <path d="M770 600 q20 -14 40 0" stroke="#C9A57D" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- leaf -->
+  <g fill="#2E8A78"><path d="M820 40 C760 80 740 150 770 200 C820 160 840 100 820 40Z"/><path d="M880 120 C820 140 790 190 800 240 C850 220 880 170 880 120Z"/></g>
+</svg>

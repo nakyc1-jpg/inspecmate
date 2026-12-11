@@ -1,0 +1,13 @@
+# 웹 앱(app.inspectorentals.com.au)용 Netlify 설정.
+# main 브랜치에 머지되면 Netlify가 자동으로 웹 버전을 만들어 올려요.
+# Supabase 주소/키(EXPO_PUBLIC_...)는 Netlify 사이트의 Environment variables 에 넣어요 (.env 는 GitHub에 없음).
+[build]
+  command = "npx expo export --platform web"
+  publish = "dist"
+  # 홈페이지(website 폴더)만 바뀐 커밋이면 웹 앱은 다시 만들지 않아요.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)website'"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # EXPO_PUBLIC_ 값은 원래 웹 화면 코드에 들어가는 공개용 값이라 비밀 검사에서 빼요.
+  SECRETS_SCAN_OMIT_KEYS = "EXPO_PUBLIC_SUPABASE_URL,EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"

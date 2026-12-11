@@ -122,9 +122,10 @@ function ReportForm({ job }: { job: Job }) {
     const opts: ImagePicker.ImagePickerOptions = {
       mediaTypes: ['videos'],
       videoMaxDuration: VIDEO.MAX_SEC,
-      // iOS는 720p 이하로 줄여서 저장 용량을 아낍니다 (안드로이드는 카메라 설정을 따름)
-      videoQuality: ImagePicker.UIImagePickerControllerQualityType.IFrame1280x720,
-      videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720,
+      // iOS는 640x480으로 줄여 2~3분 영상도 50MB 안에 들어가게 합니다 (안드로이드는 카메라 설정을 따름).
+      // 영상 한도를 올리면(Supabase Pro) H264_1280x720 / IFrame1280x720 으로 바꿔도 됩니다.
+      videoQuality: ImagePicker.UIImagePickerControllerQualityType.VGA640x480,
+      videoExportPreset: ImagePicker.VideoExportPreset.H264_640x480,
     };
     if (camera && Platform.OS !== 'web') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();

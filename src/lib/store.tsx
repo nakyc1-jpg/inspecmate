@@ -10,7 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { MATES, ME_MATE, addDays, nowTime, seedJobs, type Credit, type Job, type Mate, type Promos, type Report, type TierId } from './domain';
+import { MATES, ME_MATE, VIDEO, addDays, nowTime, seedJobs, type CallContact, type Credit, type Job, type Mate, type Promos, type Report, type TierId } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
@@ -62,7 +62,10 @@ interface Store {
   bookWithCredit: (jobId: string, mateId: string) => Promise<boolean>;
   /** GPS 체크인: 기기 위치를 받아 서버가 매물과의 거리를 확인. 데모는 위치 확인 없이 note로 체크인 */
   checkIn: (jobId: string, demoNote: string) => Promise<boolean>;
-  submitReport: (jobId: string, report: ReportInput) => Promise<boolean>;
+  /** 리포트 제출. onProgress: 영상 업로드 진행률 0~1 */
+  submitReport: (jobId: string, report: ReportInput, onProgress?: (p: number) => void) => Promise<boolean>;
+  /** Premium: 의뢰인이 영상통화 받을 앱과 번호/이메일 저장 */
+  setCallContact: (jobId: string, c: CallContact) => Promise<boolean>;
   /** 리포트 확인 → 의뢰 완료, Mate에게 지급 */
   confirm: (jobId: string) => Promise<boolean>;
   dispute: (jobId: string) => Promise<boolean>;
@@ -345,9 +348,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh, patch]);
 
-  const submitReport = useCallback(async (jobId: string, report: ReportInput) => {
-    if (LIVE) return run(() => live.submitReport(jobId, report));
+  const submitReport = useCallback(async (jobId: string, report: ReportInput, onProgress?: (p: number) => void) => {
+    if (LIVE) {
+      try {
+        await live.submitReport(jobId, report, onProgress);
+        await refresh();
+        return true;
+      } catch (e) {
+        const msg = (e as Error).message;
+        setToast(msg === 'VIDEO_TOO_LARGE' ? tRef.current('video.tooLarge', { mb: String(VIDEO.MAX_MB) })
+          : msg === 'VIDEO_NETWORK' ? tRef.current('video.network')
+          : tRef.current('error', { msg }));
+        return false;
+      }
+    }
+    // 데모: 영상 업로드를 흉내내 진행률을 보여줍니다.
+    if (report.video && onProgress) for (let i = 1; i <= 10; i++) { onProgress(i / 10); await sleep(120); }
     patch(jobId, { status: 'reported', report: { ...report, submittedAt: nowTime() } });
+    return true;
+  }, [refresh, patch]);
+
+  const setCallContact = useCallback(async (jobId: string, c: CallContact) => {
+    if (LIVE) return run(() => live.setCallContact(jobId, c));
+    patch(jobId, { callContact: c });
     return true;
   }, [run, patch]);
 
@@ -409,10 +432,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
-    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset,
+    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, review, setupPayouts, reset,
     hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast,
-    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, confirm, dispute, review, setupPayouts, reset, hasUnread, markChatRead]);
+    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, review, setupPayouts, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

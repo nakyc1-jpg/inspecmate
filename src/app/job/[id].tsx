@@ -8,7 +8,7 @@ import { Screen } from '@/components/screen';
 import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, ReportView, Row, Stars, T, checkinText, HouseBanner } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
-import { money, tierOf, welcomePrice } from '@/lib/domain';
+import { hasCall, money, tierOf, welcomePrice, type CallApp, type Job } from '@/lib/domain';
 import { formatFullDate, type Key } from '@/lib/i18n';
 import { useJob, useStore } from '@/lib/store';
 import { Text } from '@/components/text';
@@ -121,6 +121,7 @@ export default function RequesterJob() {
       {mate && job.status !== 'open' && (<><T v="sec">{t('job.yourMate')}</T><MateCard m={mate} /></>)}
       {mate && canChat(job) && <Button kind="ghost" label={t('chat.open', { name: mate.name }) + (hasUnread(job) ? ` · ${t('chat.new')}` : '')} onPress={() => router.push(`/chat/${job.id}`)} />}
       {job.status === 'assigned' && <Callout icon={ICONS.pin}>{t('job.assignedNote')}</Callout>}
+      {hasCall(job.tier) && job.paid && (job.status === 'assigned' || job.status === 'checked_in') && <CallSetup job={job} />}
       {job.status === 'checked_in' && job.checkIn && (
         <Callout tone="green" icon={ICONS.pin}>{t('job.onSite', { time: job.checkIn.time, note: checkinText(job.checkIn, t) })}</Callout>
       )}
@@ -155,5 +156,51 @@ export default function RequesterJob() {
         </Card>
       )}
     </Screen>
+  );
+}
+
+/** Premium: 영상통화 받을 앱과 번호/이메일. 채팅에서는 연락처가 가려지므로 여기서 따로 받아 담당 Mate에게만 보여줍니다. */
+function CallSetup({ job }: { job: Job }) {
+  const { t, fmtDate, setCallContact, showToast } = useStore();
+  const c = job.callContact;
+  const [editing, setEditing] = useState(!c);
+  const [app, setApp] = useState<CallApp>(c?.app ?? 'whatsapp');
+  const [handle, setHandle] = useState(c?.handle ?? '');
+  const [busy, setBusy] = useState(false);
+  const when = `${fmtDate(job.date)} ${job.time}`;
+  const appName = (a: CallApp) => t(a === 'whatsapp' ? 'call.whatsapp' : 'call.facetime');
+
+  if (c && !editing) {
+    return (
+      <Card>
+        <T v="sec">{t('call.title')}</T>
+        <T v="small">{t('call.clientSet', { when, app: appName(c.app), handle: c.handle })}</T>
+        <T v="xs">{t('call.privacy')}</T>
+        <Button small kind="ghost" label={t('call.edit')} onPress={() => setEditing(true)} />
+      </Card>
+    );
+  }
+  const chip = (a: CallApp) => (
+    <Pressable key={a} onPress={() => setApp(a)} accessibilityRole="radio" accessibilityState={{ checked: app === a }}
+      style={{ borderWidth: 1.5, borderColor: app === a ? C.primary : C.line, backgroundColor: app === a ? C.tint : C.surface, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 14 }}>
+      <T v="small" style={{ fontWeight: '600' }}>{appName(a)}</T>
+    </Pressable>
+  );
+  return (
+    <Card>
+      <T v="sec">{t('call.title')}</T>
+      <T v="small">{t('call.clientIntro', { when })}</T>
+      <T v="small" style={{ fontWeight: '600' }}>{t('call.app')}</T>
+      <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup">{(['whatsapp', 'facetime'] as CallApp[]).map(chip)}</View>
+      <Field label={t('call.handle')} placeholder={t('call.handlePh')} value={handle} onChangeText={setHandle}
+        autoCapitalize="none" keyboardType={app === 'whatsapp' ? 'phone-pad' : 'default'} />
+      <T v="xs">{t('call.privacy')}</T>
+      <Button label={busy ? t('loading') : t('call.save')} disabled={busy || handle.trim().length < 3} onPress={async () => {
+        setBusy(true);
+        const ok = await setCallContact(job.id, { app, handle: handle.trim() });
+        setBusy(false);
+        if (ok) { setEditing(false); showToast(t('call.saved')); }
+      }} />
+    </Card>
   );
 }

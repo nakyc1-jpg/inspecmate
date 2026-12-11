@@ -8,6 +8,7 @@ import { MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, money, payout, roomKi
 import type { Key, TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { Text } from './text';
+import { VideoBox } from './video';
 
 /* ---------- 아이콘 ---------- */
 type SymbolName = { ios: string; android: string };
@@ -350,6 +351,12 @@ export function ReportView({ job }: { job: Job }) {
       </Row>
       <T v="xs">{t('report.scale')}</T>
       <T v="small">{r.summary}</T>
+      {r.video && (
+        <View style={{ gap: 6 }}>
+          <T v="sec">{t('video.title')}</T>
+          <VideoBox video={r.video} />
+        </View>
+      )}
       {!!r.appLink && (
         <Callout tone="green" icon={ICONS.shield}>
           <T v="small" style={{ fontWeight: '700' }}>{t('report.link')}</T>

@@ -2,8 +2,10 @@
 // 화면은 이 파일을 직접 쓰지 않고 store.tsx를 통해서만 씁니다.
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { BadgeId, Credit, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
-import { callFunction, supabase } from './supabase';
+import { Platform } from 'react-native';
+
+import type { BadgeId, CallApp, CallContact, Credit, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
+import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
 export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; payouts_enabled: boolean }
 
@@ -69,6 +71,18 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
     const res = ok(await db().storage.from('report-photos').createSignedUrls(paths, 3600)) as { path: string | null; signedUrl: string }[];
     res.forEach(s => { if (s.path) signed[s.path] = s.signedUrl; });
   }
+  // 리포트 워크스루 영상 (영상 SQL 실행 전이면 video_path 열이 없어서 건너뜀)
+  const videoPaths = rows.map(r => (one(r.reports) as any)?.video_path).filter((x): x is string => !!x);
+  const videoSigned: Record<string, string> = {};
+  if (videoPaths.length) {
+    const res = await db().storage.from(VIDEO_BUCKET).createSignedUrls(videoPaths, 3 * 3600);
+    if (!res.error) (res.data as { path: string | null; signedUrl: string }[]).forEach(s => { if (s.path) videoSigned[s.path] = s.signedUrl; });
+  }
+  // Premium 영상통화 연락처 (RLS: 의뢰인 본인, 점검 전·중인 담당 Mate만). 표가 없으면 건너뜀
+  const calls: Record<string, CallContact> = {};
+  const cc = await db().from('call_contacts').select('job_id, app, handle');
+  if (!cc.error) (cc.data as { job_id: string; app: CallApp; handle: string }[]).forEach(c => { calls[c.job_id] = { app: c.app, handle: c.handle }; });
+
   // 의뢰인이 올린 집 사진 (photo_path 열은 supabase_property_photos.sql 실행 뒤에 생겨요)
   const housePaths = rows.map(r => r.photo_path).filter((x): x is string => !!x);
   const houseSigned: Record<string, string> = {};
@@ -88,6 +102,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       appLink: rep.app_link,
       submittedAt: hhmm(rep.submitted_at),
       autoConfirm: autoConfirmOf(rep.submitted_at),
+      video: rep.video_path ? { uri: videoSigned[rep.video_path], seconds: rep.video_seconds ?? undefined } : undefined,
     };
     return {
       id: r.id,
@@ -113,6 +128,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       completedAt: r.completed_at ?? undefined,
       lat: r.lat ?? undefined,
       lng: r.lng ?? undefined,
+      callContact: calls[r.id],
     };
   });
 
@@ -172,8 +188,10 @@ export async function apply(jobId: string, userId: string) {
 
 export const rpc = async (fn: string, args: Record<string, unknown>) => { ok(await db().rpc(fn, args)); };
 
-/** 사진을 Storage에 올리고 리포트 제출 */
-export async function submitReport(jobId: string, r: Omit<Report, 'submittedAt'>) {
+const VIDEO_BUCKET = 'report-videos';
+
+/** 사진·영상을 Storage에 올리고 리포트 제출. onProgress: 영상 업로드 진행률 0~1 */
+export async function submitReport(jobId: string, r: Omit<Report, 'submittedAt'>, onProgress?: (p: number) => void) {
   // area: 사진이 속한 공간 (예: 'bedroom-2'). DB의 photos jsonb에 그대로 저장됩니다.
   const photos: { path?: string; label: string; area?: string }[] = [];
   for (const [i, p] of r.photos.entries()) {
@@ -183,8 +201,56 @@ export async function submitReport(jobId: string, r: Omit<Report, 'submittedAt'>
     ok(await db().storage.from('report-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
     photos.push({ path, label: p.label, area: p.area });
   }
-  await rpc('submit_report', { p_job: jobId, p_scores: r.scores, p_notes: r.notes, p_photos: photos, p_summary: r.summary, p_app_link: r.appLink });
+  let video: { path: string; seconds: number } | undefined;
+  if (r.video?.uri) {
+    const type = r.video.mimeType?.startsWith('video/') ? r.video.mimeType : 'video/mp4';
+    const ext = type === 'video/quicktime' ? 'mov' : (type.split('/')[1] || 'mp4').replace('x-m4v', 'm4v');
+    const path = `${jobId}/walkthrough-${Date.now()}.${ext}`;
+    await uploadWithProgress(VIDEO_BUCKET, path, r.video.uri, type, onProgress);
+    video = { path, seconds: Math.round(r.video.seconds ?? 0) };
+  }
+  // 영상이 없으면 예전 함수 형태 그대로 호출 (영상 SQL 실행 전에도 동작)
+  await rpc('submit_report', {
+    p_job: jobId, p_scores: r.scores, p_notes: r.notes, p_photos: photos, p_summary: r.summary, p_app_link: r.appLink,
+    ...(video ? { p_video: video } : {}),
+  });
 }
+
+/*
+ * 큰 파일(영상)을 진행률과 함께 Storage에 올립니다. supabase-js의 upload는 진행률을 주지 않아
+ * Storage REST API에 XMLHttpRequest로 직접 보냅니다. 휴대폰은 파일을 메모리에 다 읽지 않고 그대로 보냅니다.
+ */
+async function uploadWithProgress(bucket: string, path: string, uri: string, type: string, onProgress?: (p: number) => void) {
+  const { data } = await db().auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Not signed in');
+  const form = new FormData();
+  form.append('cacheControl', '3600');
+  const name = path.split('/').pop()!;
+  if (Platform.OS === 'web') form.append('', await (await fetch(uri)).blob(), name);
+  else form.append('', { uri, name, type } as unknown as Blob);
+
+  await new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${SUPABASE_URL}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`);
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.setRequestHeader('apikey', SUPABASE_KEY);
+    xhr.setRequestHeader('x-upsert', 'false');
+    xhr.upload.onprogress = e => { if (e.lengthComputable && e.total) onProgress?.(e.loaded / e.total); };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) { onProgress?.(1); resolve(); return; }
+      let msg = `HTTP ${xhr.status}`;
+      try { const j = JSON.parse(xhr.responseText); msg = j.message || j.error || msg; } catch {}
+      reject(new Error(/maximum allowed size|too large|413/i.test(msg + xhr.status) ? 'VIDEO_TOO_LARGE' : msg));
+    };
+    xhr.onerror = () => reject(new Error('VIDEO_NETWORK'));
+    xhr.send(form);
+  });
+}
+
+/** Premium: 의뢰인이 영상통화 받을 앱과 번호/이메일 저장 */
+export const setCallContact = (jobId: string, c: CallContact) =>
+  rpc('set_call_contact', { p_job: jobId, p_app: c.app, p_handle: c.handle });
 
 export const createCheckout = (jobId: string, mateId: string, returnUrl: string) =>
   callFunction<{ url: string }>('create-checkout', { job_id: jobId, mate_id: mateId, return_url: returnUrl });
@@ -227,7 +293,11 @@ export function subscribe(onChange: () => void) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, onChange)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, onChange)
     .subscribe();
-  return () => { db().removeChannel(ch); };
+  // Premium 영상통화 연락처: 영상 SQL 실행 전이면 표가 없으므로 따로 구독해서 위 채널에 영향이 없게 합니다.
+  const calls = db().channel('inspecmate-calls')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'call_contacts' }, onChange)
+    .subscribe();
+  return () => { db().removeChannel(ch); db().removeChannel(calls); };
 }
 
 /** 알림 언어 저장. 채팅·푸시 SQL 실행 전이면 열이 없어 실패하지만 무시합니다. */

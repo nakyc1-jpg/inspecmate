@@ -8,6 +8,10 @@ import { authStorage } from './auth-storage';
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '';
 
+/** Supabase 프로젝트 주소 (영상 업로드처럼 직접 호출할 때 사용) */
+export const SUPABASE_URL = url.replace(/\/+$/, '');
+export const SUPABASE_KEY = key;
+
 /** 실서비스 모드 여부: Supabase 주소와 키가 모두 있으면 true */
 export const LIVE = !!(url && key);
 

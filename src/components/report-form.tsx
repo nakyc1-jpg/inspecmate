@@ -1,5 +1,6 @@
 // Mate 리포트 작성 (방별 체크리스트, 리포트 v2)
 // * 공간을 하나씩 펼쳐서 항목마다 버튼 하나. 처음엔 아무것도 선택돼 있지 않아요.
+// * 공간 점수(1~5)는 항목을 다 본 뒤 맨 아래에서 매겨요.
 // * 문제 답은 자동으로 "주요 문제점"이 되고, 중요도와 사진(사진으로 안 보이는 항목은 제외)이 필요해요.
 // * 작성 내용은 휴대폰에 자동 임시 저장되어, 앱을 껐다 켜거나 인터넷이 끊겨도 이어서 쓸 수 있어요.
 import * as ImagePicker from 'expo-image-picker';
@@ -10,7 +11,7 @@ import { C } from '@/constants/theme';
 import { authStorage } from '@/lib/auth-storage';
 import {
   ADDABLE, CHECKLIST_VERSION, FIXED_SECTIONS, MIN_PHOTOS, NA, NOT_CHECKED, NUMBERED, PHOTO_REASONS, SEVS, SHOTS, TEMPLATES, WHY,
-  allSections, answered, autoNA, defaultRooms, isBad, isPriority, isRequired, issuesOf, keyOf, kindOf, needsPhoto, nextSectionId,
+  allSections, answered, autoNA, defaultRooms, isBad, isPriority, isRequired, isVisible, issuesOf, keyOf, kindOf, needsPhoto, nextSectionId,
   okAnswer, optionsOf, priorityItemSet, sectionStatus, sortSections,
   type Answer, type Checklist, type ItemDef, type ReqStatus, type SectionKind,
 } from '@/lib/checklist';
@@ -245,7 +246,7 @@ export function ReportForm({ job }: { job: Job }) {
         const isOpen = open === id;
         const done = st.missing.length === 0 && (fixed || !!d.scores[id]);
         const left = st.missing.length + (fixed || d.scores[id] ? 0 : 1);
-        const defs = TEMPLATES[kind].filter(def => !autoNA(id, def, d.items));
+        const defs = TEMPLATES[kind].filter(def => isVisible(def, tier) && !autoNA(id, def, d.items));
         const required = defs.filter(def => isRequired(kind, def, tier, prio));
         const optional = defs.filter(def => !isRequired(kind, def, tier, prio));
         const showMore = more[id] || optional.some(def => d.items[keyOf(id, def.id)]);
@@ -266,18 +267,6 @@ export function ReportForm({ job }: { job: Job }) {
             </Pressable>
             {isOpen && (
               <View style={{ padding: 12, gap: 10 }}>
-                {!fixed && (
-                  <View style={{ gap: 6 }}>
-                    <Row between>
-                      <T v="small" style={{ fontWeight: '700' }}>{t('ck.score')}</T>
-                      <Pressable onPress={() => setGuide(g => !g)} hitSlop={8} accessibilityRole="button">
-                        <T v="xs" style={{ color: C.primary, fontWeight: '600' }}>ⓘ {t('ck.scoreHelp')}</T>
-                      </Pressable>
-                    </Row>
-                    {guide && <View style={{ backgroundColor: C.bg, borderRadius: 8, padding: 10 }}><T v="xs" style={{ color: C.fg, lineHeight: 18 }}>{t('ck.scoreGuide')}</T></View>}
-                    <ScorePicker value={d.scores[id]} onChange={n => up(x => ({ ...x, scores: { ...x.scores, [id]: n } }))} />
-                  </View>
-                )}
                 {required.map(def => (
                   <ItemRow key={def.id} room={id} def={def} x={d.items[keyOf(id, def.id)]} star={prio.has(`${kind}.${def.id}`)}
                     photos={d.photos.filter(p => p.item === keyOf(id, def.id))} onSet={x => setAnswer(keyOf(id, def.id), def, x)}
@@ -318,6 +307,18 @@ export function ReportForm({ job }: { job: Job }) {
                 )}
                 {id !== 'agent' && (
                   <Field placeholder={t('ck.roomNote')} value={d.notes[id] ?? ''} onChangeText={v => up(x => ({ ...x, notes: { ...x.notes, [id]: v } }))} style={{ paddingVertical: 8 }} />
+                )}
+                {!fixed && (
+                  <View style={{ gap: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line }}>
+                    <Row between>
+                      <T v="small" style={{ fontWeight: '700' }}>{t('ck.score')}</T>
+                      <Pressable onPress={() => setGuide(g => !g)} hitSlop={8} accessibilityRole="button">
+                        <T v="xs" style={{ color: C.primary, fontWeight: '600' }}>ⓘ {t('ck.scoreHelp')}</T>
+                      </Pressable>
+                    </Row>
+                    {guide && <View style={{ backgroundColor: C.bg, borderRadius: 8, padding: 10 }}><T v="xs" style={{ color: C.fg, lineHeight: 18 }}>{t('ck.scoreGuide')}</T></View>}
+                    <ScorePicker value={d.scores[id]} onChange={n => up(x => ({ ...x, scores: { ...x.scores, [id]: n } }))} />
+                  </View>
                 )}
                 <Row between style={{ flexWrap: 'wrap' }}>
                   {prev ? <Button small kind="ghost" label={`‹ ${t('ck.prev')}`} onPress={() => go(prev)} /> : <View />}

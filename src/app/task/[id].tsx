@@ -9,7 +9,7 @@ import { ReportForm } from '@/components/report-form';
 import { Screen } from '@/components/screen';
 import { ReportView, factsLine, prioLine } from '@/components/report-view';
 import { VideoBox, fmtLen } from '@/components/video';
-import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, Row, T, areaLabel, checkinText, FeeLine, HouseBanner } from '@/components/ui';
+import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, Row, T, areaLabel, checkinText, HouseBanner } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
 import { DEFAULT_ROOMS, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, VIDEO, hasCall, hasVideo, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type CallContact, type Job, type Photo, type ReportVideo, type RoomKind } from '@/lib/domain';
@@ -45,11 +45,11 @@ export default function MateTask() {
       <Card>
         <Row between>
           <T v="muted">{t('task.payout')}</T>
-          <View style={{ alignItems: 'flex-end' }}><T v="title">{money(payout(job))}</T><FeeLine job={job} /></View>
+          <T v="title">{money(payout(job))}</T>
         </Row>
         <KV rows={[
           [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
-          [t('task.distance'), `${job.km} km`],
+          ...(job.km != null ? [[t('task.distance'), `${job.km} km`] as [string, string]] : []),
           [t('job.service'), `${t(`tier.${tier.id}` as Key)} · ${t(`tier.${tier.id}.desc` as Key)}`],
           [t('job.agent'), job.agent],
           [t('task.client'), job.requester],

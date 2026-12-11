@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { MateSetup } from '@/components/mate-setup';
 import { Screen } from '@/components/screen';
-import { Callout, Card, FeeLine, ICONS, MateCard, Row, T } from '@/components/ui';
+import { Callout, Card, ICONS, MateCard, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { ACTIVE_MATE_STATUSES, money, payout, type Job } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
@@ -32,10 +32,7 @@ export default function MateEarnings() {
               <T v="small" style={{ fontWeight: '600' }} numberOfLines={1}>{j.address}, {j.suburb}</T>
               <T v="xs">{fmtDate(j.date)} · {t(`status.${j.status}` as Key)}</T>
             </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <T v="small" style={{ fontWeight: '600', color: j.status === 'completed' ? C.green : C.muted }}>+{money(payout(j))}</T>
-              <FeeLine job={j} />
-            </View>
+            <T v="small" style={{ fontWeight: '600', color: j.status === 'completed' ? C.green : C.muted }}>+{money(payout(j))}</T>
           </Row>
         ))}
       </Card>

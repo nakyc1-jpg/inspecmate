@@ -179,3 +179,5 @@ exception when others then
   raise warning 'dispute notify failed: %', sqlerrm;
 end $$;
 revoke execute on function public.dispute_notify from anon, authenticated, public;
+
+select 'languages ready' as result;

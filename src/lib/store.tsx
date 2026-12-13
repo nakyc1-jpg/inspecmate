@@ -17,6 +17,7 @@ import { authStorage } from './auth-storage';
 import { getPushToken } from './push';
 import { LIVE, supabase } from './supabase';
 import { webStartLang } from './web-intent';
+import { isLang } from './i18n';
 
 export type Mode = 'requester' | 'mate';
 export type NewJob = live.NewJobInput;
@@ -187,7 +188,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!profile || langSynced.current === profile.id) return;
     langSynced.current = profile.id;
-    if (profile.lang === 'ko' || profile.lang === 'en') {
+    if (isLang(profile.lang)) {
       if (profile.lang !== 'en' || langRef.current === 'en') setLangState(profile.lang);
       else live.saveLang(profile.id, langRef.current).catch(() => {});
     }

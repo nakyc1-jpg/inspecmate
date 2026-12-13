@@ -52,7 +52,7 @@ export default function Me() {
           const on = lang === l.id;
           return (
             <Pressable key={l.id} onPress={() => setLang(l.id)} style={[styles.lang, on && styles.langOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-              <Text style={{ fontSize: 15, fontWeight: '600', color: on ? '#fff' : C.fg }}>{l.id === 'en' ? 'English' : l.label}</Text>
+              <Text style={{ fontSize: 15, fontWeight: '600', color: on ? '#fff' : C.fg }}>{l.name}</Text>
             </Pressable>
           );
         })}
@@ -105,8 +105,8 @@ export default function Me() {
 const styles = StyleSheet.create({
   avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
   initials: { color: '#fff', fontFamily: F.display, fontSize: 20 },
-  langs: { flexDirection: 'row', gap: 8 },
-  lang: { flex: 1, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
+  langs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  lang: { flexGrow: 1, flexBasis: '30%', borderWidth: 1.5, borderColor: C.line, backgroundColor: C.surface, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
   langOn: { backgroundColor: C.primary, borderColor: C.primary },
   link: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
 });

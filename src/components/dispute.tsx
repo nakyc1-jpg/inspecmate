@@ -182,7 +182,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 /** ISO 시각 → "12/15 14:30" (기기 시간대) */
 export function whenLocal(iso: string, lang: string) {
   const d = new Date(iso);
-  return lang === 'ko'
+  return lang === 'ko' || lang === 'ja' || lang === 'zh'
     ? `${d.getMonth() + 1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`
     : `${d.getDate()}/${d.getMonth() + 1} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }

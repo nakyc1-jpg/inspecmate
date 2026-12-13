@@ -1,5 +1,5 @@
 // 이용약관 · 환불 정책 · 개인정보 처리방침 (초안)
-// ⚠️ 출시 전 호주 변호사 검토가 필요한 초안입니다. 영어본이 기준이고 한국어는 참고용 번역입니다.
+// ⚠️ 출시 전 호주 변호사 검토가 필요한 초안입니다. 영어본이 기준이고 한국어·일본어·중국어·스페인어는 참고용 번역입니다.
 // 사업자 정보가 정해지면 아래 BUSINESS 값만 바꾸면 세 문서에 모두 반영됩니다.
 
 import type { Lang } from './i18n';
@@ -307,8 +307,440 @@ const ko: Record<LegalId, LegalDoc> = {
   },
 };
 
-const DOCS: Record<Lang, Record<LegalId, LegalDoc>> = { en, ko };
+const lateJa = late >= 100 ? '全額返金します。' : late <= 0 ? '返金はありません。Mateがすでに時間を空けているためです。'
+  : `${late}%を返金します。残りの${100 - late}%は、時間を空けていたMateへの補償として支払われます(サービス手数料を除く)。`;
+
+// 일본어 (참고용 번역. 영어본이 기준)
+const ja: Record<LegalId, LegalDoc> = {
+  terms: {
+    title: '利用規約',
+    sections: [
+      { h: '1. この規約について', p: [
+        `この規約は、Inspectoアプリを運営する${B.name}(ABN ${B.abn})(以下「Inspecto」「当社」)とあなたとの間の合意です。アカウントを作成するか、アプリを利用することで、この規約、返金ポリシー、プライバシーポリシーに同意したものとみなされます。`,
+        'Inspectoを利用できるのは18歳以上の方に限ります。',
+      ] },
+      { h: '2. Inspectoのサービス', p: [
+        'Inspectoはマーケットプレイスです。賃貸物件を見てほしい人(「依頼者」)と、代わりにオープンインスペクションに参加して写真レポートを送る独立した個人(「Mate」)をつなぎます。',
+        '現在はクイーンズランド州ブリスベンの居住用賃貸物件のみを対象としています。',
+        'Inspectoは不動産会社、物件管理会社、建物検査士、害虫検査士ではありません。レポートはMateが内見中に見たものの目視記録です。建物・害虫・安全・法令適合の検査ではなく、物件を借りるべきかどうかの助言でもありません。賃貸の申込が通ることは保証できません。',
+      ] },
+      { h: '3. アカウント', p: [
+        '正確な情報を登録し、パスワードを安全に管理し、他人にアカウントを使われたと思ったら当社にお知らせください。アカウント上の行為はあなたの責任となります。1つのアカウントで依頼者としてもMateとしても利用できます。',
+      ] },
+      { h: '4. 料金と支払い', p: [
+        '料金はBasic A$49、Standard A$69、Premium A$89(GST込み)です。',
+        '依頼の投稿は無料です。Mateを選んだときに全額をお支払いいただきます。支払いはStripeが処理し、当社はカード情報を保存しません。',
+        'お支払いはレポートを確定するまで当社が預かります。レポートを受け取ってから48時間以内に確定も問題の報告もしない場合、レポートは自動で確定されます。その後、当社のサービス手数料を差し引いた金額がMateに支払われます。',
+        '初回クーポン: 初めての有料予約は10%オフです。カードで支払うときに自動で適用され、1人1回限りで、3回券とは併用できません。',
+        '3回券: 同じサービスレベルの内見3回分を10%オフで前払いできます。各回数券は購入から1年以内に、カード払いの代わりにそのサービスレベルの予約1回に使えます。返金ポリシーに定める場合を除き、現金への交換や他のアカウントへの譲渡はできません。',
+      ] },
+      { h: '5. キャンセルと返金', p: [
+        'キャンセルと返金は、この規約の一部である返金ポリシーに従います。',
+      ] },
+      { h: '6. 依頼者', p: [
+        '正しい住所、内見日時、不動産会社の情報を入力し、内見に変更があればすぐにお知らせください。事前登録が必要な不動産会社もあります。必要な場合の手配は依頼者の責任です。',
+        'Mateに頼めるのは物件を見てレポートすることだけです。書類への署名、支払い、あなたに代わって個人情報を伝えること、不動産会社の許可なく物件に入ることをMateに頼まないでください。',
+      ] },
+      { h: '7. Mate', p: [
+        'MateはInspectoの従業員や代理人ではなく、独立した請負人です。依頼を受けるには、ABNを持ち、本人確認を完了し、Stripeで受取設定をする必要があります。',
+        'Mateは時間どおりに到着し、物件でチェックインし、不動産会社の指示と法律に従い、正直で正確なレポートを提出しなければなりません。写真に居住者やその個人的な書類を写してはいけません。',
+        '完了した依頼ごとに、Mateはそのサービスの表示価格の80%を受け取り、残りはInspectoのサービス手数料となります。依頼者向けの割引(初回クーポン、3回券)はInspectoの手数料から差し引かれるため、Mateの受取額が減ることはありません。支払いはStripe Connectを通じて行われ、StripeのConnected Account Agreementが適用されます。税金、スーパーアニュエーション、GSTの義務はMate自身の責任です。',
+        '無断欠席、直前キャンセル、虚偽のレポート、その他この規約への違反があった場合、当社はMateの利用を停止することがあります。',
+      ] },
+      { h: '8. すべての利用者へのルール', p: [
+        '他人への嫌がらせや脅迫、虚偽の情報の提供、他人の個人情報の悪用、違法行為をしないでください。アプリで知り合った後に、Inspectoの外で依頼の支払いをしたり受け取ったりする約束をしないでください(同じ相手との後日の依頼も含みます)。',
+        '双方を守るため、アプリ内チャットは依頼の支払い後に開き、依頼完了から7日後に閉じ、電話番号・メールアドレス・リンクを自動で非表示にします。当社は検出されたメッセージを確認し、依頼や支払いをInspectoの外に移そうと繰り返し試みるアカウントを停止することがあります。',
+      ] },
+      { h: '9. レポートとコンテンツ', p: [
+        'Mateはアップロードした写真とメモの所有権を保持し、サービスの提供・改善と、依頼者が物件について判断するために、それらを利用する権利をInspectoと依頼者に許諾します。',
+      ] },
+      { h: '10. 問題と紛争', p: [
+        'レポートに問題がある場合は、受け取ってから48時間以内に「問題を報告」を使ってください。当社がチェックイン記録、写真、メッセージを確認する間、支払いは保留され、結果をお知らせします。',
+        '再訪問なしで直せる問題(写真やメモの不足など)は、まずMateに不足分の追加を依頼します(通常48時間以内)。補完で問題が解決すれば、支払いは通常どおり行われます。',
+        '補完されない場合は、不足の程度に応じて一部返金を決めます。依頼した項目の一部が不足していれば25%、重要な項目が多く不足していれば50%です。Mateには残額の80%が支払われます。',
+        '全額返金は、Mateが物件に行かなかった(チェックイン記録がない)場合や、レポートが合理的に使えない場合など、重大な不履行に限ります。',
+        'Mateは当社が定める期限内に補完依頼に対応することに同意します。アプリ内では当社の判断が最終となりますが、オーストラリア消費者法に基づくあなたの権利は制限されません。',
+      ] },
+      { h: '11. オーストラリア消費者法', p: [
+        '当社のサービスには、オーストラリア消費者法により除外できない保証が付いています。この規約のいかなる内容も、同法に基づくあなたの権利や救済を除外・制限・変更するものではありません。',
+      ] },
+      { h: '12. 当社の責任', p: [
+        '法律が認める範囲で、予約に関する当社の責任は、サービスの再提供またはお支払い額の返金に限られます。物件を借りる・借りないという判断から生じる損失を含め、間接的・派生的な損失について当社は責任を負いません。',
+      ] },
+      { h: '13. アカウントの停止・閉鎖', p: [
+        'Inspectoの利用はいつでもやめることができ、アカウントの閉鎖を依頼できます。この規約に違反したアカウントは、進行中の予約を完了または返金した後に、停止または閉鎖することがあります。',
+      ] },
+      { h: '14. 変更', p: [
+        '当社はこの規約を更新することがあります。重要な変更は、効力が生じる前にアプリでお知らせします。その後もInspectoを使い続けた場合、新しい規約が適用されます。',
+      ] },
+      { h: '15. 準拠法とお問い合わせ', p: [
+        'この規約はオーストラリア・クイーンズランド州の法律に準拠します。',
+        `お問い合わせ: ${B.email}`,
+      ] },
+    ],
+  },
+  refunds: {
+    title: '返金ポリシー',
+    sections: [
+      { h: '支払いの仕組み', p: [
+        '依頼の投稿は無料です。Mateを選んだときにお支払いいただき、レポートを確定するまで(何もしなければ受け取りから48時間後まで)当社が預かります。',
+      ] },
+      { h: '返金される場合', p: [
+        '• Mateを選ぶ前にキャンセル: 請求はありません。',
+        '• 内見時刻の24時間以上前にキャンセル: 全額返金。',
+        `• 内見時刻の24時間前を切ってからキャンセル: ${lateJa}`,
+        '• Mateがキャンセルした、または来なかった: 全額返金。',
+        '• 不動産会社が内見を中止した、または物件の募集が終了した: 全額返金。',
+        '• レポートに問題がある: 受け取ってから48時間以内に「問題を報告」を使ってください。確認中は支払いが保留され、48時間以内にご連絡します。下の「レポートの問題」をご覧ください。',
+        '返金額は実際にお支払いいただいた金額です。初回クーポンを使った予約が全額返金された場合、クーポンはもう一度使えます。',
+      ] },
+      { h: '3回券', p: [
+        '• 回数券は購入日から1年間有効です。有効期限までに回数券で予約してください。1年以内に使わなかった回数券は失効し、返金されません。',
+        '• 未使用の回数券は、有効期限前ならいつでも返金できます。1回あたりの支払額(3回券の価格÷3)が戻ります。ご希望の場合はメールでご連絡ください。',
+        '• 回数券での予約にも上記のルールが適用され、カードへの返金の代わりに回数券が戻ります。24時間以上前にキャンセルした場合、またはMateや不動産会社がキャンセルした場合は回数券が戻ります。有効期限まで30日以内なら、30日延長します。',
+        `• 回数券での予約を内見の24時間前を切ってからキャンセルした場合、回数券は使用済みとなり、1回あたりの支払額の${late}%をカードに返金します。`,
+      ] },
+      { h: 'キャンセルの方法', p: [
+        'Mateを選ぶ前は、依頼画面で「依頼をキャンセル」をタップしてください。',
+        `Mateを予約した後は、物件の住所と内見日時を書いて ${B.email} にメールしてください。24時間ルールには、当社がメールを受信した時刻を使います。`,
+      ] },
+      { h: 'レポートの問題', p: [
+        '1. まず補完: 再訪問なしで直せる問題(Mateが見た内容の写真・メモ・必ず確認してほしい項目の不足)は、通常48時間以内にMateに追加を依頼します。補完されれば返金はありません。',
+        '2. 一部返金: 補完されない場合、依頼した項目の一部が不足していれば25%、重要な項目が多く不足していれば50%を返金します。',
+        '3. 全額返金: Mateが行かなかった(チェックイン記録がない)場合や、レポートが合理的に使えない場合など、重大な不履行に限ります。',
+        '回数券で予約した場合、一部返金は1回あたりの支払額に対するその割合をカードに返金し、回数券は使用済みとなります。全額返金では回数券が戻ります。',
+      ] },
+      { h: '返金の方法', p: [
+        '返金はStripeを通じて、お支払いに使ったカードに戻ります。銀行によりますが、通常5〜10営業日で反映されます。',
+      ] },
+      { h: 'オーストラリア法上の権利', p: [
+        'このポリシーは、オーストラリア消費者法に基づくあなたの権利を制限しません。当社のサービスに重大な不備があった場合、同法に基づき返金その他の救済を受ける権利があります。',
+        `お問い合わせ: ${B.email}`,
+      ] },
+    ],
+  },
+  privacy: {
+    title: 'プライバシーポリシー',
+    sections: [
+      { h: 'このポリシーについて', p: [
+        `${B.name}(ABN ${B.abn})は、1988年プライバシー法(連邦)およびオーストラリア・プライバシー原則に従って個人情報を取り扱います。このポリシーでは、当社が何をなぜ収集するかを説明します。`,
+      ] },
+      { h: '収集する情報', p: [
+        '• アカウント情報: 氏名、メールアドレス、パスワード(暗号化した形でのみ保存)。',
+        '• 依頼: 物件の住所、内見日時、不動産会社の情報、あなたのメモ。',
+        '• レポート: Mateがアップロードした写真、点数、メモ。',
+        '• Mate: 物件でのチェックイン時刻と位置、評価、報酬。',
+        '• 依頼者とMateの間のチャットメッセージ。連絡先を隠し、アプリ外での取引の試みを検出するため自動でチェックされ、問題解決のために確認されることがあります。',
+        '• 支払い: Stripeが処理します。当社が受け取るのは支払い状況と、カードブランドや下4桁などの基本情報だけで、カード番号全体は受け取りません。Mateの本人確認と銀行口座情報はStripeが収集します。',
+      ] },
+      { h: '利用目的', p: [
+        'サービスの運営、支払いの受領と送金、利用者の安全確保、問題と返金の処理、お問い合わせへの対応、法的義務の履行のために使います。個人情報を販売することはありません。',
+      ] },
+      { h: '情報を見られる人', p: [
+        'あなたの依頼に応募した、または担当するMateは、物件の住所、内見日時、不動産会社の情報、あなたのメモを見ます。あなたはMateの名前、評価、レポートを見ます。',
+        'Inspectoの運営には、Supabase(データベース、ログイン、ファイル保存)、Stripe(支払い、本人確認)、メール送信業者(アカウント関連メール)などのサービス提供者を利用しています。一部は米国を含むオーストラリア国外で情報を保存・処理します。',
+        '法律で求められる場合、情報を開示することがあります。',
+      ] },
+      { h: '安全な管理', p: [
+        '情報は暗号化された通信で送られ、アカウントごとにアクセスが制限されます。サービス、紛争対応、法定(税務を含む)の記録保存に必要な期間だけ保管します。',
+      ] },
+      { h: '開示・訂正・苦情', p: [
+        `個人情報の確認・訂正やアカウントの削除は、${B.email} にメールでご依頼いただけます。プライバシーに関する苦情は、まず当社にご連絡ください。当社の回答に納得できない場合は、オーストラリア情報コミッショナー事務局(OAIC、oaic.gov.au)に申し立てることができます。`,
+      ] },
+    ],
+  },
+};
+
+const lateZh = late >= 100 ? '全额退款。' : late <= 0 ? '不予退款,因为 Mate 已经为您空出了时间。'
+  : `退款${late}%。其余${100 - late}%作为补偿支付给为您空出时间的 Mate(扣除服务费)。`;
+
+// 중국어 간체 (참고용 번역. 영어본이 기준)
+const zh: Record<LegalId, LegalDoc> = {
+  terms: {
+    title: '服务条款',
+    sections: [
+      { h: '1. 关于本条款', p: [
+        `本条款是您与运营 Inspecto 应用的 ${B.name}(ABN ${B.abn})(“Inspecto”或“我们”)之间的协议。创建账户或使用本应用,即表示您同意本条款、我们的退款政策和隐私政策。`,
+        '您必须年满18岁才能使用 Inspecto。',
+      ] },
+      { h: '2. Inspecto 提供什么', p: [
+        'Inspecto 是一个交易平台。它把想让人代看出租房的人(“委托人”)与替他们参加开放看房并发送照片报告的独立个人(“Mate”)联系起来。',
+        '我们目前只在昆士兰州布里斯班运营,且仅限住宅出租房。',
+        'Inspecto 不是房地产中介、物业管理公司、房屋检验师或虫害检验师。报告是 Mate 在看房时所见情况的目视记录,不是房屋结构、虫害、安全或合规检查,也不构成是否租房的建议。我们无法保证租房申请一定成功。',
+      ] },
+      { h: '3. 您的账户', p: [
+        '请提供准确信息,妥善保管密码,如认为他人使用了您的账户请告知我们。您需对账户上的活动负责。一个账户既可作为委托人,也可作为 Mate 使用。',
+      ] },
+      { h: '4. 价格与付款', p: [
+        '价格为 Basic A$49、Standard A$69、Premium A$89,均含 GST。',
+        '发布委托免费。选择 Mate 时支付全款。付款由 Stripe 处理,我们不保存您的银行卡信息。',
+        '在您确认报告前,我们会暂扣您的付款。如果您在收到报告后48小时内既未确认也未报告问题,报告将自动确认,款项扣除我们的服务费后支付给 Mate。',
+        '新用户优惠:首次付费预约享9折。用银行卡付款时自动使用,每人限用一次,不可与3次套餐同时使用。',
+        '3次套餐:您可以以9折预购3次同一服务等级的看房。每次可在购买后1年内用于该服务等级的一次预约,代替银行卡付款。除退款政策另有规定外,不能兑换现金或转让给其他账户。',
+      ] },
+      { h: '5. 取消与退款', p: [
+        '取消和退款依照我们的退款政策处理,该政策是本条款的一部分。',
+      ] },
+      { h: '6. 委托人', p: [
+        '请提供正确的地址、看房时间和中介信息,如看房有变动请及时告知。有些中介要求看房人提前登记,如有需要请自行安排。',
+        '只能请 Mate 看房并报告。请勿要求 Mate 代您签署文件、付款、提供个人信息,或在未经中介许可的情况下进入房屋。',
+      ] },
+      { h: '7. Mate', p: [
+        'Mate 是独立承包人,不是 Inspecto 的员工或代理人。要接受委托,Mate 必须持有 ABN、完成身份验证,并通过 Stripe 设置收款。',
+        'Mate 必须准时到达、在房源现场签到、遵守中介的指示和法律,并提交诚实、准确的报告。照片中不得出现住户或其个人文件。',
+        '每完成一单,Mate 获得该服务标价的80%,其余部分为 Inspecto 的服务费。委托人优惠(新用户优惠、3次套餐)从 Inspecto 的服务费中扣除,因此不会减少 Mate 的收入。款项通过 Stripe Connect 支付,并受 Stripe 的 Connected Account Agreement 约束。Mate 需自行承担税务、养老金(superannuation)和 GST 义务。',
+        '如 Mate 未到场、临时取消、提交虚假报告或有其他违反本条款的行为,我们可能停用其账户。',
+      ] },
+      { h: '8. 所有人都须遵守的规则', p: [
+        '不得骚扰或威胁他人、提供虚假信息、滥用他人个人信息或违反法律。通过本应用认识后,不得约定在 Inspecto 之外为委托付款或收款,包括之后与同一人的委托。',
+        '为保护双方,应用内聊天在委托付款后开启,在委托完成7天后关闭,并会自动隐藏电话号码、邮箱和链接。我们可能会查看被标记的消息,并停用多次试图把委托或付款转到 Inspecto 之外的账户。',
+      ] },
+      { h: '9. 报告与内容', p: [
+        'Mate 保留其上传的照片和备注的所有权,并授予 Inspecto 和委托人使用这些内容的许可,用于提供和改进服务,以及帮助委托人对房源作出决定。',
+      ] },
+      { h: '10. 问题与争议', p: [
+        '如果报告有问题,请在收到报告后48小时内使用“报告问题”。我们核查签到记录、照片和消息期间,款项保持暂扣,并会告知您结果。',
+        '如果问题无需再次到场即可解决(例如缺少照片或备注),我们会先要求 Mate 补充缺少的内容,通常在48小时内。如补充后问题解决,款项照常支付。',
+        '如未补充,我们会根据缺少的程度决定部分退款:缺少部分要求的项目退25%,缺少很多重要项目退50%。Mate 获得剩余金额的80%。',
+        '全额退款仅适用于严重失职,例如 Mate 未到房源(无签到记录)或报告无法合理使用。',
+        'Mate 同意在我们规定的时间内回应补充要求。在应用内我们的决定为最终决定,但这并不限制您在澳大利亚消费者法下的权利。',
+      ] },
+      { h: '11. 澳大利亚消费者法', p: [
+        '我们的服务附带澳大利亚消费者法下不可排除的保证。本条款的任何内容均不排除、限制或修改您在该法下的任何权利或救济。',
+      ] },
+      { h: '12. 我们的责任', p: [
+        '在法律允许的范围内,我们对一次预约的责任仅限于重新提供服务或退还您为此支付的金额,我们不对间接或后果性损失负责,包括因决定租或不租某处房源而产生的损失。',
+      ] },
+      { h: '13. 停用或关闭账户', p: [
+        '您可以随时停止使用 Inspecto 并要求关闭账户。对于违反本条款的账户,我们可能在完成或退款所有进行中的预约后停用或关闭该账户。',
+      ] },
+      { h: '14. 变更', p: [
+        '我们可能会更新本条款。重要变更生效前,我们会在应用内通知您。之后继续使用 Inspecto 即适用新条款。',
+      ] },
+      { h: '15. 适用法律与联系方式', p: [
+        '本条款受澳大利亚昆士兰州法律管辖。',
+        `咨询:${B.email}`,
+      ] },
+    ],
+  },
+  refunds: {
+    title: '退款政策',
+    sections: [
+      { h: '付款方式', p: [
+        '发布委托免费。选择 Mate 时付款,我们会暂扣款项,直到您确认报告(如不操作,则在收到报告48小时后)。',
+      ] },
+      { h: '可以退款的情况', p: [
+        '• 选择 Mate 前取消:不收费。',
+        '• 在看房时间24小时以上前取消:全额退款。',
+        `• 在看房时间前不足24小时取消:${lateZh}`,
+        '• Mate 取消或未到场:全额退款。',
+        '• 中介取消看房,或房源已不再出租:全额退款。',
+        '• 报告有问题:请在收到报告后48小时内使用“报告问题”。审核期间款项保持暂扣,我们会在48小时内联系您。详见下方“报告的问题”。',
+        '退款金额为您实际支付的金额。如果使用了新用户优惠的预约被全额退款,该优惠可以再次使用。',
+      ] },
+      { h: '3次套餐', p: [
+        '• 套餐自购买之日起1年内有效。必须在到期前用套餐完成预约。1年内未使用的次数将过期,不予退款。',
+        '• 未使用的次数在到期前可随时退款,退还每次的支付价格(3次套餐价格除以3)。如需退款请发邮件给我们。',
+        '• 用套餐预约同样适用上述规则,只是退还套餐次数而不是退款到银行卡:如果您在24小时以上前取消,或 Mate 或中介取消,次数会退还。如果离到期不足30天,我们会延长30天。',
+        `• 如果在看房前不足24小时取消套餐预约,该次数视为已使用。我们会把每次支付价格的${late}%退到您的银行卡。`,
+      ] },
+      { h: '如何取消', p: [
+        '选择 Mate 前,在委托页面点击“取消委托”。',
+        `预约 Mate 后,请写明房源地址和看房时间发邮件至 ${B.email}。24小时规则以我们收到邮件的时间为准。`,
+      ] },
+      { h: '报告的问题', p: [
+        '1. 先补充:如果问题无需再次到场即可解决(缺少 Mate 看到内容的照片、备注或必查项目),我们会要求 Mate 补充,通常在48小时内。补充完成则不退款。',
+        '2. 部分退款:如未补充,缺少部分要求的项目退25%,缺少很多重要项目退50%。',
+        '3. 全额退款:仅适用于严重失职,例如 Mate 未到场(无签到记录)或报告无法合理使用。',
+        '用3次套餐预约的,部分退款按每次支付价格的相应比例退到您的银行卡,该次数视为已使用。全额退款则退还次数。',
+      ] },
+      { h: '退款如何到账', p: [
+        '退款通过 Stripe 退回您付款时使用的银行卡。视银行而定,通常5到10个工作日到账。',
+      ] },
+      { h: '您在澳大利亚法律下的权利', p: [
+        '本政策不限制您在澳大利亚消费者法下的权利。如果我们的服务出现重大问题,您有权依法获得退款或其他救济。',
+        `咨询:${B.email}`,
+      ] },
+    ],
+  },
+  privacy: {
+    title: '隐私政策',
+    sections: [
+      { h: '关于本政策', p: [
+        `${B.name}(ABN ${B.abn})依照《1988年隐私法》(联邦)和澳大利亚隐私原则处理个人信息。本政策说明我们收集哪些信息以及原因。`,
+      ] },
+      { h: '我们收集的信息', p: [
+        '• 账户信息:姓名、邮箱和密码(仅以加密形式保存)。',
+        '• 委托:房源地址、看房时间、中介信息和您的备注。',
+        '• 报告:Mate 上传的照片、评分和备注。',
+        '• Mate:在房源的签到时间和位置、评分和收入。',
+        '• 委托人与 Mate 之间的聊天消息。消息会被自动检查,以隐藏联系方式并标记在应用外交易的企图,并可能为解决问题而被查看。',
+        '• 付款:由 Stripe 处理。我们只收到付款状态和卡品牌、卡号后四位等基本信息,绝不会收到完整卡号。Mate 的身份验证和银行信息由 Stripe 收集。',
+      ] },
+      { h: '使用目的', p: [
+        '用于运营服务、收款和放款、保障用户安全、处理问题和退款、回答您的咨询以及履行法律义务。我们不会出售个人信息。',
+      ] },
+      { h: '谁能看到', p: [
+        '申请或承接您委托的 Mate 能看到房源地址、看房时间、中介信息和您的备注。您能看到 Mate 的姓名、评分和报告。',
+        '我们使用服务提供商来运营 Inspecto,包括 Supabase(数据库、登录和文件存储)、Stripe(付款和身份验证)以及邮件服务商(账户邮件)。其中一些会在澳大利亚境外(包括美国)存储或处理信息。',
+        '在法律要求时,我们也可能披露信息。',
+      ] },
+      { h: '安全保管', p: [
+        '信息通过加密连接传输,并按账户限制访问。我们只在提供服务、处理争议和法定(包括税务)记录保存所需的期间内保留信息。',
+      ] },
+      { h: '查阅、更正与投诉', p: [
+        `您可以发邮件至 ${B.email},要求查看或更正您的个人信息,或删除账户。如有隐私投诉,请先联系我们。如对我们的答复不满意,可以向澳大利亚信息专员办公室(OAIC,oaic.gov.au)投诉。`,
+      ] },
+    ],
+  },
+};
+
+const lateEs = late >= 100 ? 'Reembolso total.' : late <= 0 ? 'Sin reembolso. El Mate ya reservó ese tiempo.'
+  : `Reembolso del ${late}%. El otro ${100 - late}% compensa a tu Mate por el tiempo que reservó (menos nuestra comisión de servicio).`;
+
+// 스페인어 (참고용 번역. 영어본이 기준)
+const es: Record<LegalId, LegalDoc> = {
+  terms: {
+    title: 'Términos del servicio',
+    sections: [
+      { h: '1. Sobre estos términos', p: [
+        `Estos términos son un acuerdo entre tú y ${B.name} (ABN ${B.abn}) ("Inspecto", "nosotros"), que opera la app Inspecto. Al crear una cuenta o usar la app, aceptas estos términos, nuestra Política de reembolsos y nuestra Política de privacidad.`,
+        'Debes tener al menos 18 años para usar Inspecto.',
+      ] },
+      { h: '2. Qué hace Inspecto', p: [
+        'Inspecto es un marketplace. Conecta a personas que quieren que alguien vea una propiedad en alquiler ("Clientes") con personas independientes que asisten a la inspección abierta por ellas y envían un informe con fotos ("Mates").',
+        'Actualmente operamos en Brisbane, Queensland, solo para propiedades residenciales en alquiler.',
+        'Inspecto no es una inmobiliaria, administrador de propiedades, inspector de edificios ni inspector de plagas. Un informe es un registro visual de lo que el Mate vio durante la inspección. No es una inspección de construcción, plagas, seguridad ni cumplimiento normativo, ni un consejo sobre si alquilar una propiedad. No podemos garantizar que una solicitud de alquiler sea aceptada.',
+      ] },
+      { h: '3. Tu cuenta', p: [
+        'Da información correcta, protege tu contraseña y avísanos si crees que otra persona usó tu cuenta. Eres responsable de la actividad de tu cuenta. Una misma cuenta puede usarse como Cliente y como Mate.',
+      ] },
+      { h: '4. Precios y pago', p: [
+        'Los precios son Basic A$49, Standard A$69 y Premium A$89, GST incluido.',
+        'Publicar una solicitud es gratis. Pagas el precio completo cuando eliges un Mate. Los pagos los procesa Stripe; no guardamos los datos de tu tarjeta.',
+        'Retenemos tu pago hasta que confirmes el informe. Si en las 48 horas siguientes a recibirlo no lo confirmas ni reportas un problema, el informe se confirma automáticamente. Entonces el pago se libera al Mate, menos nuestra comisión de servicio.',
+        'Cupón de bienvenida: tu primera reserva pagada tiene 10% de descuento. Se aplica automáticamente al pagar con tarjeta, se puede usar una vez por persona y no se combina con un crédito del pack de 3.',
+        'Pack de 3: puedes comprar por adelantado 3 inspecciones del mismo nivel de servicio con 10% de descuento. Cada crédito se puede usar para una reserva de ese nivel de servicio, en lugar de pagar con tarjeta, dentro de 1 año desde la compra. Los créditos no se pueden cambiar por dinero ni transferir a otra cuenta, salvo lo indicado en nuestra Política de reembolsos.',
+      ] },
+      { h: '5. Cancelaciones y reembolsos', p: [
+        'Las cancelaciones y reembolsos se rigen por nuestra Política de reembolsos, que forma parte de estos términos.',
+      ] },
+      { h: '6. Clientes', p: [
+        'Indica la dirección, la hora de inspección y los datos del agente correctos, y avísanos enseguida si la inspección cambia. Algunos agentes exigen que los asistentes se registren con antelación; te corresponde a ti organizarlo cuando haga falta.',
+        'Pide a un Mate solo que vea la propiedad e informe sobre ella. No le pidas que firme documentos, pague dinero, dé datos personales en tu nombre ni entre a una propiedad sin permiso del agente.',
+      ] },
+      { h: '7. Mates', p: [
+        'Los Mates son contratistas independientes, no empleados ni agentes de Inspecto. Para aceptar trabajos, un Mate debe tener ABN, completar la verificación de identidad y configurar los cobros con Stripe.',
+        'Los Mates deben llegar puntuales, hacer check-in en la propiedad, seguir las instrucciones del agente y la ley, y entregar un informe honesto y preciso. Las fotos no deben mostrar a los ocupantes ni sus documentos personales.',
+        'Por cada trabajo completado, el Mate recibe el 80% del precio publicado del servicio e Inspecto se queda el resto como comisión de servicio. Los descuentos para clientes (cupón de bienvenida, pack de 3) salen de la comisión de Inspecto, así que nunca reducen lo que recibe el Mate. Los pagos se hacen a través de Stripe Connect y están sujetos al Connected Account Agreement de Stripe. Los Mates son responsables de sus propias obligaciones de impuestos, superannuation y GST.',
+        'Podemos suspender a un Mate por no presentarse, cancelar a último momento, informes falsos u otros incumplimientos de estos términos.',
+      ] },
+      { h: '8. Reglas para todos', p: [
+        'No acoses ni amenaces a nadie, no des información falsa, no hagas mal uso de los datos personales de otros ni infrinjas la ley. Una vez que se conocen por la app, no acuerden pagar ni cobrar un trabajo fuera de Inspecto, incluidos trabajos posteriores con la misma persona.',
+        'Para proteger a ambas partes, el chat de la app se abre cuando se paga un trabajo, se cierra 7 días después de completarlo y oculta automáticamente teléfonos, correos y enlaces. Podemos revisar los mensajes marcados y suspender cuentas que intenten repetidamente llevar trabajos o pagos fuera de Inspecto.',
+      ] },
+      { h: '9. Informes y contenido', p: [
+        'Los Mates conservan la propiedad de las fotos y notas que suben, y otorgan a Inspecto y al Cliente una licencia para usarlas para prestar y mejorar el servicio y para ayudar al Cliente a decidir sobre la propiedad.',
+      ] },
+      { h: '10. Problemas y disputas', p: [
+        'Si algo está mal en un informe, usa “Reportar un problema” dentro de las 48 horas siguientes a recibirlo. El pago queda retenido mientras revisamos el registro de check-in, las fotos y los mensajes, y te comunicamos el resultado.',
+        'Si el problema se puede corregir sin otra visita (por ejemplo, faltan fotos o notas), primero pedimos al Mate que añada lo que falta, normalmente en 48 horas. Si la corrección resuelve el problema, el pago se libera como siempre.',
+        'Si no se corrige, decidimos un reembolso parcial según cuánto falte: 25% cuando faltan algunos puntos pedidos, o 50% cuando faltan muchos puntos importantes. El Mate recibe el 80% del importe restante.',
+        'El reembolso total es solo para fallos graves, por ejemplo si el Mate no fue a la propiedad (sin registro de check-in) o si el informe no se puede usar razonablemente.',
+        'Los Mates aceptan responder a los pedidos de corrección en el plazo que indiquemos. Nuestra decisión es definitiva dentro de la app, pero esto no limita tus derechos según la Ley Australiana del Consumidor (Australian Consumer Law).',
+      ] },
+      { h: '11. Ley Australiana del Consumidor', p: [
+        'Nuestros servicios incluyen garantías que no pueden excluirse según la Ley Australiana del Consumidor. Nada en estos términos excluye, restringe ni modifica ningún derecho o recurso que tengas según esa ley.',
+      ] },
+      { h: '12. Nuestra responsabilidad', p: [
+        'En la medida en que la ley lo permita, nuestra responsabilidad por una reserva se limita a volver a prestar el servicio o a reembolsar lo que pagaste por él, y no respondemos por pérdidas indirectas o consecuentes, incluidas las derivadas de la decisión de alquilar o no una propiedad.',
+      ] },
+      { h: '13. Suspensión o cierre de cuentas', p: [
+        'Puedes dejar de usar Inspecto y pedirnos que cerremos tu cuenta en cualquier momento. Podemos suspender o cerrar una cuenta que incumpla estos términos, después de completar o reembolsar las reservas abiertas.',
+      ] },
+      { h: '14. Cambios', p: [
+        'Podemos actualizar estos términos. Te avisaremos en la app antes de que entren en vigor los cambios importantes. Si sigues usando Inspecto después, se aplican los nuevos términos.',
+      ] },
+      { h: '15. Ley aplicable y contacto', p: [
+        'Estos términos se rigen por las leyes de Queensland, Australia.',
+        `Consultas: ${B.email}`,
+      ] },
+    ],
+  },
+  refunds: {
+    title: 'Política de reembolsos',
+    sections: [
+      { h: 'Cómo funciona el pago', p: [
+        'Publicar una solicitud es gratis. Pagas cuando eliges un Mate, y retenemos el pago hasta que confirmes el informe (o 48 horas después de recibirlo, si no haces nada).',
+      ] },
+      { h: 'Cuándo recibes un reembolso', p: [
+        '• Cancelas antes de elegir un Mate: no se cobra nada.',
+        '• Cancelas 24 horas o más antes de la hora de inspección: reembolso total.',
+        `• Cancelas con menos de 24 horas de antelación: ${lateEs}`,
+        '• El Mate cancela o no se presenta: reembolso total.',
+        '• El agente cancela la inspección o la propiedad ya no está disponible: reembolso total.',
+        '• Algo está mal en el informe: usa “Reportar un problema” dentro de las 48 horas siguientes a recibirlo. El pago queda retenido mientras lo revisamos y te contactamos en 48 horas. Ver “Problemas con un informe” más abajo.',
+        'Se reembolsa el importe que realmente pagaste. Si usaste el cupón de bienvenida y la reserva se reembolsa por completo, puedes volver a usar el cupón.',
+      ] },
+      { h: 'Packs de 3', p: [
+        '• Los créditos valen 1 año desde la fecha de compra. La reserva con el crédito debe hacerse antes de que venza. Los créditos no usados en 1 año vencen y no se reembolsan.',
+        '• Los créditos no usados se pueden reembolsar en cualquier momento antes de que venzan. Recuperas el precio que pagaste por crédito (el precio del pack dividido entre 3). Escríbenos para pedirlo.',
+        '• Una reserva hecha con un crédito sigue las reglas anteriores, devolviendo el crédito en lugar de reembolsar a la tarjeta: si cancelas con 24 horas o más de antelación, o si cancela el Mate o el agente, se devuelve el crédito. Si vence en menos de 30 días, lo extendemos 30 días.',
+        `• Si cancelas una reserva con crédito con menos de 24 horas de antelación, el crédito se da por usado. Reembolsamos a tu tarjeta el ${late}% del precio que pagaste por crédito.`,
+      ] },
+      { h: 'Cómo cancelar', p: [
+        'Antes de elegir un Mate, toca “Cancelar solicitud” en la solicitud.',
+        `Después de reservar un Mate, escribe a ${B.email} con la dirección de la propiedad y la hora de la inspección. Para la regla de las 24 horas se usa la hora en que recibimos tu correo.`,
+      ] },
+      { h: 'Problemas con un informe', p: [
+        '1. Primero, corrección: si el problema se puede corregir sin otra visita (faltan fotos, notas o puntos imprescindibles que el Mate vio), pedimos al Mate que lo añada, normalmente en 48 horas. Si se corrige, no hay reembolso.',
+        '2. Reembolso parcial: si no se corrige, 25% cuando faltan algunos puntos pedidos, o 50% cuando faltan muchos puntos importantes.',
+        '3. Reembolso total: solo para fallos graves, por ejemplo si el Mate no fue (sin registro de check-in) o si el informe no se puede usar razonablemente.',
+        'En una reserva hecha con un crédito del pack de 3, el reembolso parcial se paga a tu tarjeta como ese porcentaje del precio que pagaste por crédito, y el crédito se da por usado. Un reembolso total devuelve el crédito.',
+      ] },
+      { h: 'Cómo se pagan los reembolsos', p: [
+        'Los reembolsos vuelven a la tarjeta con la que pagaste, a través de Stripe. Normalmente aparecen en 5 a 10 días hábiles, según tu banco.',
+      ] },
+      { h: 'Tus derechos según la ley australiana', p: [
+        'Esta política no limita tus derechos según la Ley Australiana del Consumidor. Si hay una falla grave en nuestro servicio, tienes derecho a un reembolso u otro recurso según esa ley.',
+        `Consultas: ${B.email}`,
+      ] },
+    ],
+  },
+  privacy: {
+    title: 'Política de privacidad',
+    sections: [
+      { h: 'Sobre esta política', p: [
+        `${B.name} (ABN ${B.abn}) trata la información personal conforme a la Privacy Act 1988 (Cth) y los Australian Privacy Principles. Esta política explica qué recopilamos y por qué.`,
+      ] },
+      { h: 'Qué recopilamos', p: [
+        '• Datos de la cuenta: nombre, correo y contraseña (guardada solo en forma cifrada).',
+        '• Solicitudes: dirección de la propiedad, hora de inspección, datos del agente y tus notas.',
+        '• Informes: fotos, puntuaciones y notas que suben los Mates.',
+        '• Mates: hora y ubicación del check-in en la propiedad, valoraciones y ganancias.',
+        '• Mensajes de chat entre un Cliente y su Mate. Los mensajes se revisan automáticamente para ocultar datos de contacto y marcar intentos de negociar fuera de la app, y pueden revisarse para resolver problemas.',
+        '• Pagos: los gestiona Stripe. Recibimos el estado del pago y datos básicos como la marca de la tarjeta y los últimos cuatro dígitos, nunca el número completo. Stripe recopila la verificación de identidad y los datos bancarios de los Mates.',
+      ] },
+      { h: 'Para qué la usamos', p: [
+        'Para operar el servicio, cobrar y liberar pagos, mantener seguros a los usuarios, gestionar problemas y reembolsos, responder tus consultas y cumplir nuestras obligaciones legales. No vendemos información personal.',
+      ] },
+      { h: 'Quién puede verla', p: [
+        'Un Mate que se postula o acepta tu trabajo ve la dirección de la propiedad, la hora de inspección, los datos del agente y tus notas. Tú ves el nombre, la valoración y el informe del Mate.',
+        'Usamos proveedores para operar Inspecto, entre ellos Supabase (base de datos, inicio de sesión y almacenamiento de archivos), Stripe (pagos y verificación de identidad) y un proveedor de correo (correos de la cuenta). Algunos guardan o procesan información fuera de Australia, incluido Estados Unidos.',
+        'También podemos divulgar información cuando la ley lo exija.',
+      ] },
+      { h: 'Cómo la protegemos', p: [
+        'La información se envía por conexiones cifradas y el acceso está limitado por cuenta. La guardamos solo el tiempo necesario para el servicio, las disputas y los registros legales (incluidos los fiscales).',
+      ] },
+      { h: 'Acceso, corrección y quejas', p: [
+        `Puedes pedir ver o corregir tu información personal, o eliminar tu cuenta, escribiendo a ${B.email}. Si tienes una queja de privacidad, contáctanos primero. Si no quedas satisfecho con nuestra respuesta, puedes presentar una queja ante la Office of the Australian Information Commissioner (oaic.gov.au).`,
+      ] },
+    ],
+  },
+};
+
+const DOCS: Record<Lang, Record<LegalId, LegalDoc>> = { en, ko, ja, zh, es };
 
 export function legalDoc(id: LegalId, lang: Lang): LegalDoc {
-  return DOCS[lang][id];
+  return (DOCS[lang] ?? DOCS.en)[id];
 }

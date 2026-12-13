@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inspecto — ¿No puedes ir a la inspección del alquiler? Envía a un Mate.</title>
+  <meta name="description" content="Inspecto envía a un Mate verificado de la zona a inspecciones abiertas en Brisbane por ti, con un informe por habitación con puntuaciones y fotos. Desde A$49, GST incluido.">
+  <meta name="theme-color" content="#0C1311">
+  <meta property="og:title" content="Inspecto — ¿No puedes ir a la inspección del alquiler? Envía a un Mate.">
+  <meta property="og:description" content="Inspecto envía a un Mate verificado de la zona a inspecciones abiertas en Brisbane por ti, con un informe por habitación con puntuaciones y fotos. Desde A$49, GST incluido.">
+  <meta property="og:image" content="https://inspectorentals.com.au/assets/inspecto-app-icon-1024.png">
+  <link rel="canonical" href="https://inspectorentals.com.au/es/">
+  <link rel="alternate" hreflang="en-AU" href="https://inspectorentals.com.au/">
+  <link rel="alternate" hreflang="ko" href="https://inspectorentals.com.au/ko/">
+  <link rel="alternate" hreflang="ja" href="https://inspectorentals.com.au/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://inspectorentals.com.au/zh/">
+  <link rel="alternate" hreflang="es" href="https://inspectorentals.com.au/es/">
+  <link rel="alternate" hreflang="x-default" href="https://inspectorentals.com.au/">
+  <link rel="icon" type="image/png" href="../assets/inspecto-app-icon-1024.png">
+  <link rel="apple-touch-icon" href="../assets/inspecto-app-icon-1024.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".14"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m7.5 12.5 3 3 6-7"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.7 3 2.4 3.5 5.2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3.5 10h17M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m3.5 6.5 8.5 7 8.5-7"/></symbol>
+</svg>
+
+
+<!-- 1. HEADER -->
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <a class="logo" href="index.html" aria-label="Inspecto"><img src="../assets/inspecto-logo-horizontal-dark.svg" alt="Inspecto" width="108" height="28"></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#how">Cómo funciona</a>
+      <a href="#pricing">Precios</a>
+      <a href="#mate">Hazte Mate</a>
+      <a href="#trust">Seguridad</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
+    <div class="header-actions">
+      <details class="lang-menu">
+        <summary aria-label="Idioma"><svg aria-hidden="true"><use href="#i-globe"/></svg><span>ES</span></summary>
+        <div class="lang-pop"><a class="" href="../index.html" hreflang="en-AU" lang="en-AU">English</a><a class="" href="../ko/index.html" hreflang="ko" lang="ko">한국어</a><a class="" href="../ja/index.html" hreflang="ja" lang="ja">日本語</a><a class="" href="../zh/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a class="" href="../es/index.html" hreflang="es" lang="es" aria-current="true">Español</a></div>
+      </details>
+      <a class="btn btn-sm btn-dark hide-xs" href="#mate">Hazte Mate</a>
+      <a class="btn btn-sm btn-light" href="#request">Reserva un Mate</a>
+      <button class="menu-btn" type="button" aria-label="Abrir menú" data-open-label="Abrir menú" data-close-label="Cerrar menú" aria-expanded="false" aria-controls="menu">
+        <svg class="i-menu"><use href="#i-menu"/></svg>
+        <svg class="i-close"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu-overlay" id="menu">
+  <div class="container">
+    <ul class="menu-list">
+      <li><a href="#how">Cómo funciona</a></li>
+      <li><a href="#pricing">Precios</a></li>
+      <li><a href="#mate">Hazte Mate</a></li>
+      <li><a href="#trust">Seguridad</a></li>
+      <li><a href="#faq">Preguntas</a></li>
+      <li><a href="#contact">Contacto</a></li>
+    </ul>
+    <p class="menu-label">Idioma</p>
+    <div class="menu-langs"><a class="btn btn-ghost btn-sm" href="../index.html" hreflang="en-AU" lang="en-AU">English</a><a class="btn btn-ghost btn-sm" href="../ko/index.html" hreflang="ko" lang="ko">한국어</a><a class="btn btn-ghost btn-sm" href="../ja/index.html" hreflang="ja" lang="ja">日本語</a><a class="btn btn-ghost btn-sm" href="../zh/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a class="btn btn-ghost btn-sm" href="../es/index.html" hreflang="es" lang="es" aria-current="true">Español</a></div>
+  </div>
+</div>
+
+<main>
+
+  <!-- 2. HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="where"><svg aria-hidden="true"><use href="#i-pin"/></svg> Brisbane, QLD · Alquileres residenciales</p>
+        <h1 class="h1">¿No puedes<br>ir a verla?<br>Envía un Mate.</h1>
+        <p class="lead">Un Mate verificado de la zona va a la inspección abierta por ti y te envía un informe por habitación con puntuaciones, fotos y el enlace del agente para postular.</p>
+
+        <form class="quick" id="request" novalidate data-msg-empty="Primero pega el enlace del anuncio del alquiler." data-msg-done="¡Gracias! Las solicitudes se publican en la app de Inspecto, que llegará pronto a App Store y Google Play.">
+          <label class="field">
+            <span class="sr-only">Enlace del anuncio</span>
+            <svg aria-hidden="true"><use href="#i-link"/></svg>
+            <input type="url" name="listing" placeholder="Pega el enlace del anuncio" inputmode="url" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="sr-only">Servicio</span>
+            <svg aria-hidden="true"><use href="#i-list"/></svg>
+            <select name="service">
+              <option value="basic">Basic · A$49</option><option value="standard" selected>Standard · A$69</option><option value="premium">Premium · A$89</option>
+            </select>
+            <svg class="chev"><use href="#i-chev"/></svg>
+          </label>
+          <div class="btn-row">
+            <button class="btn btn-amber" type="submit">Publicar una solicitud</button>
+            <a class="link" href="#mate">o hazte Mate</a>
+          </div>
+          <p class="form-hint">Publicar es gratis. Solo pagas cuando eliges a tu Mate.</p>
+          <p class="form-note" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="hero-art">
+        <img src="../assets/img/hero-living-room.svg" alt="Un Mate sostiene una tableta con el informe de la sala que muestra las puntuaciones, durante una inspección abierta" width="1200" height="900" fetchpriority="high">
+        <div class="stat-chip"><b><svg aria-hidden="true"><use href="#i-pin"/></svg></b> Check-in por GPS · a 80 m de la propiedad</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="accent-line" aria-hidden="true"></div>
+
+  <!-- 3. WHAT YOU GET -->
+  <section class="section section-tight" id="features">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2 class="h2">Qué incluye cada inspección</h2>
+        <p class="body">Elijas el servicio que elijas, esto viene incluido.</p>
+      </div>
+      <div class="services">
+        <article class="service reveal">
+          <div><h3>Informe por habitación</h3><p>Cada habitación se puntúa del 1 (mal) al 5 (excelente), con fotos, notas y una puntuación general.</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#0F6B5C"/><rect x="26" y="18" width="52" height="68" rx="5" fill="#F6F5F2"/><rect x="34" y="28" width="22" height="5" rx="2" fill="#14201C"/><g fill="#F2A93B"><rect x="34" y="42" width="7" height="7" rx="2"/><rect x="43" y="42" width="7" height="7" rx="2"/><rect x="52" y="42" width="7" height="7" rx="2"/><rect x="61" y="42" width="7" height="7" rx="2"/></g><rect x="70" y="42" width="7" height="7" rx="2" fill="#D3CDBF"/><rect x="34" y="56" width="36" height="20" rx="3" fill="#BFD7CE"/><path d="M38 72l8-8 6 5 5-4 9 7z" fill="#2E8A78"/></svg>
+        </article>
+        <article class="service reveal">
+          <div><h3>Check-in por GPS</h3><p>Los Mates solo pueden hacer check-in cerca de la propiedad, así sabes que de verdad estuvieron allí.</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#1E2A26"/><ellipse cx="52" cy="78" rx="26" ry="8" fill="none" stroke="#2E8A78" stroke-width="3"/><ellipse cx="52" cy="78" rx="12" ry="4" fill="#2E8A78"/><path d="M52 76S32 54 32 40a20 20 0 0 1 40 0c0 14-20 36-20 36z" fill="#F2A93B"/><circle cx="52" cy="40" r="8" fill="#14201C"/></svg>
+        </article>
+        <article class="service reveal">
+          <div><h3>Enlace para postular</h3><p>El enlace del agente para postular te llega con el informe, listo para usar.</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#0F6B5C"/><rect x="22" y="30" width="60" height="44" rx="6" fill="#F6F5F2"/><rect x="22" y="30" width="60" height="12" rx="6" fill="#14201C"/><rect x="22" y="38" width="60" height="4" fill="#14201C"/><rect x="30" y="50" width="30" height="5" rx="2" fill="#D3CDBF"/><rect x="30" y="60" width="22" height="5" rx="2" fill="#D3CDBF"/><g fill="none" stroke="#F2A93B" stroke-width="5" stroke-linecap="round"><path d="M66 70a7 7 0 0 1 0-10l5-5a7 7 0 0 1 10 10l-3 3"/><path d="M76 66a7 7 0 0 1 0 10l-5 5a7 7 0 0 1-10-10l3-3"/></g></svg>
+        </article>
+        <article class="service reveal">
+          <div><h3>Chat en la app</h3><p>Escribe a tu Mate e intercambien fotos después de pagar. El chat se cierra 7 días después del trabajo.</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#1E2A26"/><path d="M20 30a8 8 0 0 1 8-8h34a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H36l-12 10V58a8 8 0 0 1-4-7z" fill="#F6F5F2"/><rect x="30" y="34" width="28" height="5" rx="2" fill="#D3CDBF"/><rect x="30" y="44" width="18" height="5" rx="2" fill="#D3CDBF"/><path d="M84 52a8 8 0 0 0-8-8H52a8 8 0 0 0-8 8v16a8 8 0 0 0 8 8h18l10 8v-9a8 8 0 0 0 4-7z" fill="#F2A93B"/><rect x="52" y="54" width="22" height="14" rx="3" fill="#14201C" opacity=".75"/></svg>
+        </article>
+        <article class="service reveal">
+          <div><h3>Autocompletar el anuncio</h3><p>Pega el enlace de un anuncio y la dirección, el alquiler, la hora de inspección y las fotos se completan solos.</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#0F6B5C"/><rect x="20" y="22" width="64" height="60" rx="6" fill="#F6F5F2"/><path d="M28 50l14-12 14 12v16H28z" fill="#BFD7CE"/><rect x="38" y="56" width="8" height="10" fill="#2E8A78"/><rect x="60" y="34" width="16" height="5" rx="2" fill="#14201C"/><rect x="60" y="44" width="16" height="5" rx="2" fill="#D3CDBF"/><rect x="60" y="54" width="12" height="5" rx="2" fill="#D3CDBF"/><path d="M74 66l4 10 3-4 5 5 3-3-5-5 4-3z" fill="#F2A93B" stroke="#14201C" stroke-width="2" stroke-linejoin="round"/></svg>
+        </article>
+        <article class="service reveal">
+          <div><h3>Pago protegido</h3><p>Tu pago queda retenido hasta que revises el informe.</p></div>
+          <svg class="ill" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50" fill="#1E2A26"/><path d="M52 16l28 10v20c0 20-12 32-28 40-16-8-28-20-28-40V26z" fill="#F6F5F2"/><path d="M52 24l20 7v15c0 14-8 23-20 29z" fill="#E7E2D6"/><circle cx="52" cy="50" r="14" fill="#0F6B5C"/><path d="M45 50l5 5 9-10" stroke="#F6F5F2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. HOW IT WORKS -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container" data-carousel>
+      <div class="section-head reveal">
+        <h2 class="h2" id="how-title">Cómo funciona</h2>
+        <p class="body">Cinco pasos, de la solicitud al informe. La app muestra el mismo progreso: solicitada, asignada, check-in, informe, lista.</p>
+      </div>
+      <div class="carousel-track" tabindex="0" aria-label="Cómo funciona">
+        <article class="step">
+          <div class="step-top"><span class="num">01</span><span class="ico"><svg aria-hidden="true"><use href="#i-link"/></svg></span></div>
+          <h3 class="h3">Pega el enlace del anuncio</h3>
+          <p class="body">Regístrate y pega el anuncio del alquiler. La dirección, el alquiler y la hora de inspección se completan automáticamente.</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="num">02</span><span class="ico"><svg aria-hidden="true"><use href="#i-list"/></svg></span></div>
+          <h3 class="h3">Publica tu solicitud — gratis</h3>
+          <p class="body">Elige Basic, Standard o Premium y añade lo que quieras que se revise. Publicar no cuesta nada.</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="num">03</span><span class="ico"><svg aria-hidden="true"><use href="#i-users"/></svg></span></div>
+          <h3 class="h3">Elige a tu Mate</h3>
+          <p class="body">Los Mates cercanos se postulan. Compara sus valoraciones y trabajos completados, elige uno y paga.</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="num">04</span><span class="ico"><svg aria-hidden="true"><use href="#i-pin"/></svg></span></div>
+          <h3 class="h3">Tu Mate hace check-in</h3>
+          <p class="body">Tu Mate hace check-in por GPS en la propiedad. Haz preguntas por el chat mientras recorre el lugar.</p>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="num">05</span><span class="ico"><svg aria-hidden="true"><use href="#i-file"/></svg></span></div>
+          <h3 class="h3">Recibe el informe</h3>
+          <p class="body">Recibe puntuaciones, fotos y el enlace para postular. Confirma el informe y tu Mate cobra.</p>
+        </article>
+      </div>
+      <div class="carousel-ctrl">
+        <span class="count" aria-live="polite"></span>
+        <button class="round" type="button" data-prev aria-label="Anterior"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="round" type="button" data-next aria-label="Siguiente"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. WHY INSPECTO -->
+  <section class="section" id="why" aria-labelledby="why-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">Por qué Inspecto</p><h2 class="h2" id="why-title">Ve la propiedad sin estar allí.</h2></div>
+      </div>
+      <ol class="why-list">
+        <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-tag"/></svg></span><div><h3 class="h3">Desde A$49</h3><p class="body">¿Solo necesitas un informe con fotos? Empieza con Basic. Todos los precios incluyen GST.</p></div></li>
+        <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-users"/></svg></span><div><h3 class="h3">Tú eliges a tu Mate</h3><p class="body">Mira la valoración y los trabajos completados de cada Mate antes de decidir.</p></div></li>
+        <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-shield"/></svg></span><div><h3 class="h3">Pago protegido</h3><p class="body">Tu Mate cobra solo después de que confirmes, y tienes 48 horas para reportar un problema.</p></div></li>
+        <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-pin"/></svg></span><div><h3 class="h3">Prueba de la visita</h3><p class="body">La hora del check-in por GPS y la distancia a la propiedad quedan registradas en tu informe.</p></div></li>
+        <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><div><h3 class="h3">Mates que hablan tu idioma</h3><p class="body">El perfil de cada Mate muestra los idiomas que habla: inglés, coreano, japonés, chino o español. Al publicar una solicitud, elige el idioma que prefieras y los Mates que lo hablan aparecen primero. La app funciona en los cinco idiomas.</p></div></li>
+      </ol>
+      <div class="wide-art reveal">
+        <img src="../assets/img/house-for-lease.svg" alt="Una casa elevada de Brisbane con un cartel de For Lease y una insignia de “Mate con check-in”" width="1600" height="760" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. BANNER -->
+  <section class="section" aria-labelledby="move-title">
+    <div class="container">
+      <div class="banner-copy reveal">
+        <h2 class="h2" id="move-title">¿Te mudas a Brisbane desde lejos?</h2>
+        <p class="lead">Las inspecciones abiertas son cortas y suelen caer en horario laboral. Si estás en el extranjero, en otro estado o trabajando, un Mate puede ir en tu lugar.</p>
+        <div class="btn-row">
+          <label class="select-pill">
+            <span class="dot"><svg aria-hidden="true"><use href="#i-route"/></svg></span>
+            <span class="sr-only">¿Desde dónde te mudas?</span>
+            <select data-jump>
+              <option>Me mudo desde el extranjero</option><option>Me mudo desde otro estado</option><option>Estoy en Brisbane pero ocupado</option>
+            </select>
+            <svg class="chev"><use href="#i-chev"/></svg>
+          </label>
+          <a class="btn btn-ghost" href="#pricing">Ver precios</a>
+        </div>
+      </div>
+      <div class="wide-art pos-left reveal">
+        <img src="../assets/img/kitchen-cooktop.svg" alt="Un Mate comprueba que los cuatro fuegos de la placa funcionan y lo registra en una tableta" width="1600" height="800" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. WHO IT'S FOR -->
+  <section class="section" aria-labelledby="who-title">
+    <div class="container" data-carousel>
+      <div class="section-head reveal"><h2 class="h2" id="who-title">Quién usa Inspecto</h2></div>
+      <div class="carousel-track" tabindex="0" aria-label="Quién usa Inspecto">
+        <article class="way">
+          <span class="ico"><svg aria-hidden="true"><use href="#i-globe"/></svg></span>
+          <h3 class="h3">Desde el extranjero</h3>
+          <p class="body">Estudiantes internacionales, viajeros con working holiday y nuevos migrantes que aseguran su casa antes de llegar.</p>
+          <a class="link" href="#request">Publicar una solicitud</a>
+        </article>
+        <article class="way">
+          <span class="ico"><svg aria-hidden="true"><use href="#i-route"/></svg></span>
+          <h3 class="h3">Desde otra ciudad</h3>
+          <p class="body">Te mudas a Brisbane desde otro estado o ciudad y no puedes volar para cada visita.</p>
+          <a class="link" href="#request">Publicar una solicitud</a>
+        </article>
+        <article class="way">
+          <span class="ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+          <h3 class="h3">Trabajas de día</h3>
+          <p class="body">Las inspecciones caen en horario de oficina. Sigue con tu día: tu Mate va en tu lugar.</p>
+          <a class="link" href="#request">Publicar una solicitud</a>
+        </article>
+        <article class="way">
+          <span class="ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span>
+          <h3 class="h3">Demasiadas inspecciones a la vez</h3>
+          <p class="body">¿Dos buenas opciones a la misma hora? Ve a una y envía a un Mate a la otra.</p>
+          <a class="link" href="#request">Publicar una solicitud</a>
+        </article>
+      </div>
+      <div class="carousel-ctrl">
+        <span class="count" aria-live="polite"></span>
+        <button class="round" type="button" data-prev aria-label="Anterior"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="round" type="button" data-next aria-label="Siguiente"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. LIGHT BLOCK: pricing, report, payment protection -->
+  <section class="light" id="pricing" aria-labelledby="price-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">Precios</p><h2 class="h2" id="price-title">Precios simples.<br>GST incluido.</h2></div>
+        <p class="lead">Publicar una solicitud es gratis. Pagas cuando eliges a tu Mate, y el pago queda retenido hasta que revises el informe.</p>
+      </div>
+
+      <div class="tiers">
+        <article class="tier reveal">
+          
+          <h3 class="tier-name">Basic</h3>
+          <p class="tier-desc">Para un registro claro en fotos de la propiedad.</p>
+          <p class="tier-price"><span>A$49</span> <small>por inspección</small></p>
+          <ul class="tier-list"><li><svg aria-hidden="true"><use href="#i-check"/></svg>Checklist básico por habitación</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>20+ fotos</li></ul>
+          <dl class="tier-deals">
+            <div><dt>Primera reserva, 10% menos</dt><dd>A$44.10</dd></div>
+            <div><dt>Pack de 3 (total)</dt><dd>A$132.30</dd></div>
+          </dl>
+          <a class="btn btn-ghost" href="#request" data-tier="basic">Elegir este</a>
+        </article>
+        <article class="tier reveal is-popular">
+          <span class="badge">Más popular</span>
+          <h3 class="tier-name">Standard</h3>
+          <p class="tier-desc">Para sentir de verdad el espacio y cómo se recorre.</p>
+          <p class="tier-price"><span>A$69</span> <small>por inspección</small></p>
+          <ul class="tier-list"><li><svg aria-hidden="true"><use href="#i-check"/></svg>Checklist completo por habitación</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Elige lo que debemos revisar</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Video recorrido</li></ul>
+          <dl class="tier-deals">
+            <div><dt>Primera reserva, 10% menos</dt><dd>A$62.10</dd></div>
+            <div><dt>Pack de 3 (total)</dt><dd>A$186.30</dd></div>
+          </dl>
+          <a class="btn btn-dark" href="#request" data-tier="standard">Elegir este</a>
+        </article>
+        <article class="tier reveal">
+          
+          <h3 class="tier-name">Premium</h3>
+          <p class="tier-desc">Para cuando quieres recorrerla tú mismo.</p>
+          <p class="tier-price"><span>A$89</span> <small>por inspección</small></p>
+          <ul class="tier-list"><li><svg aria-hidden="true"><use href="#i-check"/></svg>Checklist completo por habitación</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Videollamada en vivo</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Tus pedidos extra</li></ul>
+          <dl class="tier-deals">
+            <div><dt>Primera reserva, 10% menos</dt><dd>A$80.10</dd></div>
+            <div><dt>Pack de 3 (total)</dt><dd>A$240.30</dd></div>
+          </dl>
+          <a class="btn btn-ghost" href="#request" data-tier="premium">Elegir este</a>
+        </article>
+      </div>
+
+      <div class="all-in reveal">
+        <h3 class="h3">Todos los servicios incluyen</h3>
+        <ul><li><svg aria-hidden="true"><use href="#i-check"/></svg>Puntuación de 1 a 5 por habitación</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Registro de check-in por GPS</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Enlace del agente para postular</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Chat en la app</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Notificaciones push</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Pago protegido</li></ul>
+      </div>
+
+      <div class="notes">
+        <div class="note reveal"><h3 class="h3">Descuento de bienvenida</h3><p class="body">10% menos en tu primer pago con tarjeta, aplicado automáticamente. Uno por persona; no se combina con un pack de 3.</p></div>
+        <div class="note reveal"><h3 class="h3">Pack de 3</h3><p class="body">Compra tres del mismo servicio con 10% de descuento y úsalos en un año. Los cupones no usados se pueden reembolsar dentro de ese año.</p></div>
+        <div class="note reveal"><h3 class="h3">Cancelaciones</h3><p class="body">Cancela con 24 h o más de antelación: reembolso total. Con menos de 24 h: te devolvemos el 75% — el resto compensa a tu Mate por reservar ese tiempo. Si tu Mate no se presenta o el agente cancela, recibes un reembolso total.</p></div>
+      </div>
+
+      <div class="photo-cards">
+        <article class="photo-card reveal">
+          <div class="frame"><img src="../assets/img/bathroom-detail.svg" alt="Una lupa sobre una pequeña grieta en la junta del baño, con puntuación 3 de 5" width="900" height="640" loading="lazy"></div>
+          <h3 class="h3">Cada habitación, puntuada</h3>
+          <p class="body">Cada habitación recibe una puntuación de 1 a 5, fotos y notas, para que compares propiedades lado a lado.</p>
+        </article>
+        <article class="photo-card reveal">
+          <div class="frame"><img src="../assets/img/bedroom-clipboard.svg" alt="Una checklist en un portapapeles sobre una cama hecha" width="900" height="640" loading="lazy"></div>
+          <h3 class="h3">Listo para postular</h3>
+          <p class="body">El enlace del agente para postular llega con tu informe, así puedes postular en cuanto lo decidas.</p>
+        </article>
+      </div>
+
+      <div class="plus" id="protection">
+        <div class="reveal">
+          <p class="eyebrow">Pago protegido</p>
+          <h2 class="h2">Tú confirmas.<br>Luego tu Mate cobra.</h2>
+          <ul class="perks"><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>Se cobra a tu tarjeta cuando eliges un Mate, y el dinero queda retenido, no se paga.</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>Revisa el informe y confírmalo para liberar el pago a tu Mate.</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>¿Algo está mal? Toca “Reportar un problema” en 48 horas y el pago queda retenido mientras nuestro equipo lo revisa.</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>Si no haces nada en las 48 horas siguientes a recibir el informe, se confirma automáticamente.</span></li></ul>
+          <div class="btn-row"><a class="btn btn-dark" href="#request">Publicar una solicitud</a><a class="link" href="#faq">Reembolsos y cancelaciones</a></div>
+        </div>
+        <div class="gold-frame reveal">
+          <img src="../assets/img/keys-handover.svg" alt="Llaves junto a un teléfono que muestra un informe de Inspecto confirmado" width="900" height="700" loading="lazy">
+        </div>
+      </div>
+
+      <div class="quote reveal">
+        <blockquote>“¿No puedes estar allí? Mírala con ojos de confianza.”</blockquote>
+        <cite>La promesa de Inspecto</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. BECOME A MATE -->
+  <section class="section" id="mate" aria-labelledby="mate-title">
+    <div class="container" data-carousel>
+      <div class="earn-art reveal">
+        <img src="../assets/img/inspector-at-door.svg" alt="Un Mate con chaleco reflectante llega a la puerta para una inspección abierta" width="1600" height="760" loading="lazy">
+      </div>
+      <div class="section-head reveal">
+        <div><p class="eyebrow">Para Mates</p><h2 class="h2" id="mate-title">Gana dinero como Mate de Inspecto</h2></div>
+        <p class="lead">¿Vives en Brisbane? Ve a inspecciones abiertas cerca de ti en tu tiempo libre y cobra por cada informe.</p>
+      </div>
+      <div class="carousel-track" tabindex="0" aria-label="Gana dinero como Mate de Inspecto">
+        <article class="earn-card">
+          <p class="big">A$39–71<span> / trabajo</span></p>
+          <h3 class="h3">80% de cada reserva</h3>
+          <p class="body">Basic A$39.20, Standard A$55.20, Premium A$71.20. Los descuentos a clientes salen de nuestra comisión, nunca de tu pago.</p>
+          <div class="btn-row"><a class="btn btn-light" href="#apps">Descarga la app</a></div>
+        </article>
+        <article class="earn-card">
+          <p class="big">5 km<span> de radio</span></p>
+          <h3 class="h3">Trabajos cerca de ti</h3>
+          <p class="body">Fija tu zona de avisos y entérate de solicitudes nuevas a menos de 5 km. Si nadie se postula en 30 minutos, se amplía a 10 km.</p>
+          
+        </article>
+        <article class="earn-card">
+          <p class="big">2–4<span> días</span></p>
+          <h3 class="h3">Pago a tu banco</h3>
+          <p class="body">Cuando el cliente confirma (o pasan 48 horas), Stripe paga a tu cuenta bancaria australiana, normalmente en 2–4 días hábiles.</p>
+          
+        </article>
+        <article class="earn-card">
+          <p class="big">18+<span> · ABN</span></p>
+          <h3 class="h3">Qué necesitas</h3>
+          <p class="body">Tener 18 años o más, un ABN y una cuenta bancaria australiana. Verificas tu identidad con Stripe dentro de la app al registrarte.</p>
+          
+        </article>
+      </div>
+      <div class="carousel-ctrl">
+        <span class="count" aria-live="polite"></span>
+        <button class="round" type="button" data-prev aria-label="Anterior"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="round" type="button" data-next aria-label="Siguiente"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. TRUST & SAFETY -->
+  <section class="section" id="trust" aria-labelledby="trust-title">
+    <div class="container biz">
+      <div class="biz-tiles reveal">
+        <div class="biz-tile"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88S22 58 22 38a28 28 0 0 1 56 0c0 20-28 50-28 50z" fill="#F2A93B"/><circle cx="50" cy="38" r="11" fill="#14201C"/></svg><span>Check-in por GPS</span></div>
+        <div class="biz-tile"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 24a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H38L22 80V66h-2a8 8 0 0 1-8-8z" fill="#F6F5F2"/><rect x="22" y="30" width="22" height="8" rx="3" fill="#D3CDBF"/><rect x="48" y="30" width="22" height="8" rx="3" fill="#14201C"/><rect x="22" y="46" width="30" height="8" rx="3" fill="#14201C"/><circle cx="76" cy="72" r="16" fill="#0F6B5C"/><rect x="69" y="70" width="14" height="10" rx="2" fill="#F6F5F2"/><path d="M71 70v-3a5 5 0 0 1 10 0v3" stroke="#F6F5F2" stroke-width="3" fill="none"/></svg><span>Chat protegido</span></div>
+        <div class="biz-tile"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="24" width="80" height="54" rx="8" fill="#2E8A78"/><rect x="10" y="36" width="80" height="10" fill="#14201C"/><rect x="20" y="58" width="26" height="8" rx="3" fill="#F6F5F2"/><circle cx="74" cy="62" r="7" fill="#F2A93B"/><circle cx="64" cy="62" r="7" fill="#F2A93B" opacity=".6"/></svg><span>Pagos seguros</span></div>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Seguridad</p>
+        <h2 class="h2" id="trust-title">Pensado para la confianza de ambas partes.</h2>
+        <ul class="perks perks-dark"><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>Los Mates solo pueden hacer check-in cerca de la propiedad, y se registran la hora y la distancia.</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>Los teléfonos, correos y enlaces se ocultan automáticamente en el chat, así cada acuerdo queda protegido en la app.</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>Los pagos con tarjeta los gestiona Stripe. Inspecto nunca guarda los datos de tu tarjeta.</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg> <span>Los Mates solo ven la propiedad e informan. Nunca firman documentos, pagan dinero ni entregan tus datos personales.</span></li></ul>
+        <p class="fine">Los informes registran lo que vio el Mate. No son inspecciones profesionales de construcción, plagas ni seguridad.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head reveal"><h2 class="h2" id="faq-title">Preguntas y respuestas</h2></div>
+      <div class="faq-grid">
+        <div class="faq-col">
+          <h3 class="faq-h">Para clientes</h3>
+          <details class="faq"><summary>¿Se me cobra al publicar una solicitud?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>No. Publicar es gratis. Pagas cuando eliges a uno de los Mates que se postularon.</p></details>
+          <details class="faq"><summary>¿Cuándo cobra mi Mate?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Cuando confirmas el informe. Si no haces nada en las 48 horas siguientes a recibirlo, se confirma automáticamente.</p></details>
+          <details class="faq"><summary>¿Y si no estoy conforme con el informe?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Toca “Reportar un problema” en 48 horas. El pago queda retenido mientras nuestro equipo revisa el registro GPS, las fotos y el chat, y te contactamos en 48 horas. Según el resultado, recibirás un reembolso total o parcial.</p></details>
+          <details class="faq"><summary>¿Puedo cancelar?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Cancela con 24 h o más antes de la inspección para un reembolso total, o con menos de 24 h para recuperar el 75%. Si tu Mate no se presenta o el agente cancela la inspección, recibes un reembolso total. Después de elegir un Mate, escribe a hello@inspectorentals.com.au con la dirección y la hora para cancelar.</p></details>
+          <details class="faq"><summary>¿Cuánto tardan los reembolsos?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Los reembolsos vuelven a la tarjeta con la que pagaste, normalmente en 5–10 días hábiles según tu banco.</p></details>
+          <details class="faq"><summary>¿Cómo sé que mi Mate de verdad fue?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Los Mates solo pueden hacer check-in por GPS cerca de la propiedad. La hora del check-in y la distancia a la propiedad aparecen en tu informe.</p></details>
+          <details class="faq"><summary>¿Mi Mate postulará ante el agente por mí?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>No. Los Mates solo ven la propiedad y envían un informe. No firman documentos, no pagan dinero ni entregan datos personales por ti. Te reenviamos el enlace del agente para postular junto con el informe.</p></details>
+          <details class="faq"><summary>¿Quién se registra para la inspección?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Si el agente pide registrarse con antelación, regístrate tú mismo.</p></details>
+          <details class="faq"><summary>¿Es una inspección de construcción y plagas?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>No. El informe registra lo que vio tu Mate. No es una inspección profesional de construcción, plagas ni seguridad.</p></details>
+          <details class="faq"><summary>¿Cómo funciona el pack de 3?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Compra tres del mismo servicio con 10% de descuento. Después de elegir a tu Mate, toca “Usar un cupón del pack de 3” al pagar. Los cupones duran un año y los no usados se pueden reembolsar en ese plazo.</p></details>
+          <details class="faq"><summary>¿Dónde está disponible Inspecto?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Alquileres residenciales en Brisbane, Queensland. Las propiedades en venta y las comerciales aún no están incluidas.</p></details>
+          <details class="faq"><summary>¿En qué idiomas está la app?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Inglés, coreano, japonés, chino (simplificado) y español. Cámbialo cuando quieras en Mi cuenta › Idioma. Nuestras políticas son vinculantes en inglés; los demás idiomas son traducciones de referencia.</p></details>
+          <details class="faq"><summary>¿Puedo darle mi número de teléfono a mi Mate?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Por tu seguridad, los teléfonos, correos y enlaces se ocultan en el chat. Mantén las conversaciones y los pagos en la app para seguir protegido.</p></details>
+        </div>
+        <div class="faq-col">
+          <h3 class="faq-h">Para Mates</h3>
+          <details class="faq"><summary>¿Qué necesito para ser Mate?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Solo tener 18 años o más, un ABN y una cuenta bancaria australiana. La verificación de identidad se hace en la app con Stripe al registrarte, así que no hay que preparar nada antes.</p></details>
+          <details class="faq"><summary>¿Cuánto gano por trabajo?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>El 80% del precio: Basic A$39.20, Standard A$55.20, Premium A$71.20 — lo mismo aunque el cliente tenga un descuento.</p></details>
+          <details class="faq"><summary>¿Cuándo cobro?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Cuando el cliente confirma el informe (o pasan 48 horas), Stripe envía el dinero a tu banco, normalmente en 2–4 días hábiles.</p></details>
+          <details class="faq"><summary>¿Cómo encuentro trabajos?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Fija tu zona de avisos y te avisaremos de solicitudes nuevas a menos de 5 km. Si nadie se postula en 30 minutos, el aviso se amplía a 10 km.</p></details>
+          <details class="faq"><summary>¿Y los impuestos?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Los Mates son contratistas independientes, así que gestionas tus propios impuestos, GST y super.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. APPS + CONTACT -->
+  <section class="section" id="apps" aria-labelledby="apps-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2 class="h2" id="apps-title">Es más fácil en la app</h2>
+        <p class="body">Clientes y Mates usan la misma app: solo cambia al modo Mate.</p>
+      </div>
+      <div class="apps">
+        <div class="app-row reveal">
+          <img src="../assets/inspecto-app-icon-1024.png" alt="" width="64" height="64" loading="lazy">
+          <span><strong>Inspecto para iPhone</strong><small>English · 한국어 · 日本語 · 中文 · Español</small></span>
+          <span class="soon">Próximamente</span>
+        </div>
+        <div class="app-row reveal">
+          <img src="../assets/inspecto-app-icon-1024.png" alt="" width="64" height="64" loading="lazy">
+          <span><strong>Inspecto para Android</strong><small>English · 한국어 · 日本語 · 中文 · Español</small></span>
+          <span class="soon">Próximamente</span>
+        </div>
+      </div>
+      <div class="contact reveal" id="contact">
+        <div>
+          <h3 class="h3">¿Preguntas antes del lanzamiento?</h3>
+          <p class="body">Escríbenos y te responderemos.</p>
+        </div>
+        <a class="btn btn-light" href="mailto:hello@inspectorentals.com.au"><svg aria-hidden="true"><use href="#i-mail"/></svg> hello@inspectorentals.com.au</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 13. FOOTER -->
+<footer class="site-footer" id="footer">
+  <div class="container">
+    <div class="foot-top">
+      <img src="../assets/inspecto-logo-horizontal-dark.svg" alt="Inspecto" width="108" height="28">
+      <p class="foot-mission">¿No puedes estar allí? Mírala con ojos de confianza.</p>
+    </div>
+    <div class="foot-grid">
+      <div><h4>Servicio</h4><ul><li><a href="#how">Cómo funciona</a></li><li><a href="#pricing">Precios</a></li><li><a href="#why">Por qué Inspecto</a></li><li><a href="#faq">Preguntas</a></li></ul></div>
+      <div><h4>Mates</h4><ul><li><a href="#mate">Hazte Mate</a></li><li><a href="legal/mate-terms/index.html">Términos para Mates</a></li><li><a href="legal/community-guidelines/index.html">Normas de la comunidad</a></li><li><a href="#trust">Seguridad</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="legal/terms/index.html">Términos de uso</a></li><li><a href="legal/refunds/index.html">Política de reembolsos y cancelaciones</a></li><li><a href="legal/privacy/index.html">Política de privacidad</a></li><li><a href="legal/delete-account/index.html">Eliminar tu cuenta</a></li><li><a href="legal/index.html">Todas las páginas legales</a></li></ul></div>
+      <div><h4>Contacto</h4><ul><li><a href="mailto:hello@inspectorentals.com.au">hello@inspectorentals.com.au</a></li><li><span>Brisbane, Queensland</span></li></ul></div>
+    </div>
+    <div class="foot-langs"><a class="" href="../index.html" hreflang="en-AU" lang="en-AU">English</a><a class="" href="../ko/index.html" hreflang="ko" lang="ko">한국어</a><a class="" href="../ja/index.html" hreflang="ja" lang="ja">日本語</a><a class="" href="../zh/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a class="" href="../es/index.html" hreflang="es" lang="es" aria-current="true">Español</a></div>
+    <div class="foot-bottom">
+      <span>Inspecto es operado por BENEFLOW · ABN 32 511 470 764 · Brisbane, Queensland</span>
+      <span>© 2026 BENEFLOW</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../script.js"></script>
+</body>
+</html>

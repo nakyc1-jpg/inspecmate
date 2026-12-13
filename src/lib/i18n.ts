@@ -1,11 +1,26 @@
-// 화면 문구. 영어가 기본이고 한국어로 전환할 수 있습니다.
-// 새 문구는 en에 먼저 추가하면 ko에 빠진 키를 타입 검사가 알려줍니다.
+// 화면 문구. 영어가 기본이고 한국어·일본어·중국어(간체)·스페인어로 바꿀 수 있습니다.
+// 새 문구는 en에 먼저 추가하면 ko·ja·zh·es에 빠진 키를 타입 검사가 알려줍니다.
+// ja/zh/es 는 i18n-ja.ts, i18n-zh.ts, i18n-es.ts 에 있습니다.
+import { es } from './i18n-es';
+import { ja } from './i18n-ja';
+import { zh } from './i18n-zh';
 
-export type Lang = 'en' | 'ko';
-export const LANGS: { id: Lang; label: string }[] = [
-  { id: 'en', label: 'EN' },
-  { id: 'ko', label: '한국어' },
+export type Lang = 'en' | 'ko' | 'ja' | 'zh' | 'es';
+/** label: 짧은 표시(로그인 화면), name: 그 언어로 쓴 이름(내 정보 화면) */
+export const LANGS: { id: Lang; label: string; name: string }[] = [
+  { id: 'en', label: 'EN', name: 'English' },
+  { id: 'ko', label: '한국어', name: '한국어' },
+  { id: 'ja', label: '日本語', name: '日本語' },
+  { id: 'zh', label: '中文', name: '简体中文' },
+  { id: 'es', label: 'ES', name: 'Español' },
 ];
+export const LANG_IDS = LANGS.map(l => l.id);
+export const isLang = (v: unknown): v is Lang => typeof v === 'string' && (LANG_IDS as string[]).includes(v);
+/** 브라우저·기기 언어 코드(ko-KR, zh-Hans-CN, es-AR ...) → 지원 언어. 없으면 null */
+export function langFromLocale(code: string | null | undefined): Lang | null {
+  const c = (code || '').toLowerCase().split(/[-_]/)[0];
+  return isLang(c) ? c : null;
+}
 
 const en = {
   // 공통
@@ -1675,7 +1690,7 @@ const ko: Record<Key, string> = {
   "rv.noAnswer": "답 없음",
 };
 
-const DICTS: Record<Lang, Record<Key, string>> = { en, ko };
+const DICTS: Record<Lang, Record<Key, string>> = { en, ko, ja, zh, es };
 
 export type TFn = (key: Key, params?: Record<string, string | number>) => string;
 
@@ -1691,24 +1706,45 @@ export function makeT(lang: Lang): TFn {
 const WD: Record<Lang, string[]> = {
   en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   ko: ['일', '월', '화', '수', '목', '금', '토'],
+  ja: ['日', '月', '火', '水', '木', '金', '土'],
+  zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+  es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
 };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MON_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+const TODAY: Record<Lang, [string, string]> = {
+  en: ['Today', 'Tomorrow'], ko: ['오늘', '내일'], ja: ['今日', '明日'], zh: ['今天', '明天'], es: ['Hoy', 'Mañana'],
+};
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /** 연도까지 표시 (쿠폰 유효기간 등). ISO 날짜·시각 모두 받음 */
 export function formatFullDate(s: string, lang: Lang) {
   const d = new Date(s.length <= 10 ? s + 'T00:00' : s);
-  return lang === 'ko' ? `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일` : `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+  const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+  switch (lang) {
+    case 'ko': return `${y}년 ${m + 1}월 ${day}일`;
+    case 'ja':
+    case 'zh': return `${y}年${m + 1}月${day}日`;
+    case 'es': return `${day} ${MON_ES[m]} ${y}`;
+    default: return `${day} ${MON[m]} ${y}`;
+  }
 }
 
 export function formatDate(s: string, lang: Lang) {
   const d = new Date(s + 'T00:00');
   const diff = Math.round((d.getTime() - new Date(isoOf(new Date()) + 'T00:00').getTime()) / 864e5);
-  const base = lang === 'ko'
-    ? `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD.ko[d.getDay()]})`
-    : `${WD.en[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
-  if (diff === 0) return `${lang === 'ko' ? '오늘' : 'Today'} · ${base}`;
-  if (diff === 1) return `${lang === 'ko' ? '내일' : 'Tomorrow'} · ${base}`;
+  const m = d.getMonth(), day = d.getDate(), wd = (WD[lang] ?? WD.en)[d.getDay()];
+  let base: string;
+  switch (lang) {
+    case 'ko': base = `${m + 1}월 ${day}일 (${wd})`; break;
+    case 'ja': base = `${m + 1}月${day}日(${wd})`; break;
+    case 'zh': base = `${m + 1}月${day}日 ${wd}`; break;
+    case 'es': base = `${wd} ${day} ${MON_ES[m]}`; break;
+    default: base = `${wd} ${day} ${MON[m]}`;
+  }
+  const [today, tomorrow] = TODAY[lang] ?? TODAY.en;
+  if (diff === 0) return `${today} · ${base}`;
+  if (diff === 1) return `${tomorrow} · ${base}`;
   return base;
 }

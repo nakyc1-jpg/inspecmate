@@ -11,12 +11,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Platform } from 'react-native';
 
 import { MATES, ME_MATE, VIDEO, addDays, nowTime, seedJobs, type CallContact, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type TierId } from './domain';
-import { formatDate, isLang, makeT, type Lang, type TFn } from './i18n';
+import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
 import { getPushToken } from './push';
 import { LIVE, supabase } from './supabase';
 import { webStartLang } from './web-intent';
+import { isLang } from './i18n';
 
 export type Mode = 'requester' | 'mate';
 export type NewJob = live.NewJobInput;

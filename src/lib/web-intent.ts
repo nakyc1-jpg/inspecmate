@@ -4,7 +4,7 @@
 import { Platform } from 'react-native';
 
 import type { TierId } from './domain';
-import type { Lang } from './i18n';
+import { isLang, langFromLocale, type Lang } from './i18n';
 
 export type WebIntent = { listing?: string; tier?: TierId };
 
@@ -55,11 +55,12 @@ export function takeWebIntent(): WebIntent | null {
   } catch { return null; }
 }
 
-/** 웹에서 처음 보여줄 언어: 주소의 ?lang=ko, 아니면 브라우저 언어 */
+/** 웹에서 처음 보여줄 언어: 주소의 ?lang=ko (en/ko/ja/zh/es), 아니면 브라우저 언어 */
 export function webStartLang(): Lang | null {
   if (!web) return null;
   const q = (params()?.get('lang') || '').toLowerCase();
-  if (q === 'ko' || q === 'en') return q;
+  if (isLang(q)) return q;
   const nav = typeof navigator !== 'undefined' ? navigator.language || '' : '';
-  return nav.toLowerCase().startsWith('ko') ? 'ko' : null;
+  const l = langFromLocale(nav);
+  return l && l !== 'en' ? l : null;
 }

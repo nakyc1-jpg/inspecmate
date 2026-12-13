@@ -216,7 +216,7 @@ export function MateCard({ m, action }: { m: Mate; action?: ReactNode }) {
           <View key={b} style={styles.badge}><Text style={{ color: C.green, fontSize: 11, fontWeight: '600' }}>✓ {t(`badge.${b}` as Key)}</Text></View>
         ))}
       </View>
-      <T v="muted">{m.bio[lang]}</T>
+      <T v="muted">{(m.bio as Partial<Record<string, string>>)[lang] ?? m.bio.en}</T>
       {action}
     </Card>
   );

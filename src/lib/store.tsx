@@ -11,7 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Platform } from 'react-native';
 
 import { MATES, ME_MATE, VIDEO, addDays, nowTime, seedJobs, type CallContact, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type TierId } from './domain';
-import { formatDate, makeT, type Lang, type TFn } from './i18n';
+import { formatDate, isLang, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
 import { getPushToken } from './push';
@@ -185,7 +185,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!profile || langSynced.current === profile.id) return;
     langSynced.current = profile.id;
-    if (profile.lang === 'ko' || profile.lang === 'en') {
+    if (isLang(profile.lang)) {
       if (profile.lang !== 'en' || langRef.current === 'en') setLangState(profile.lang);
       else live.saveLang(profile.id, langRef.current).catch(() => {});
     }

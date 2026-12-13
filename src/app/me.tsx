@@ -38,7 +38,7 @@ export default function Me() {
           const on = lang === l.id;
           return (
             <Pressable key={l.id} onPress={() => setLang(l.id)} style={[styles.lang, on && styles.langOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-              <Text style={{ fontSize: 15, fontWeight: '600', color: on ? '#fff' : C.fg }}>{l.id === 'en' ? 'English' : l.label}</Text>
+              <Text style={{ fontSize: 15, fontWeight: '600', color: on ? '#fff' : C.fg }}>{l.name}</Text>
             </Pressable>
           );
         })}

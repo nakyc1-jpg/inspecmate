@@ -11,26 +11,42 @@ type Action = 'release' | 'partial' | 'refund';
 const PCTS = [25, 50];
 const aud = (c: number) => `A$${(c / 100).toFixed(2).replace(/\.00$/, '')}`;
 
-const MSG: Record<string, Record<'ko' | 'en', { title: string; body: (a: string, x?: string) => string }>> = {
+type L = 'ko' | 'en' | 'ja' | 'zh' | 'es';
+const MSG: Record<string, Record<L, { title: string; body: (a: string, x?: string) => string }>> = {
   partial_client: {
     ko: { title: '일부 환불이 진행됐어요', body: (a, x) => `${a} 건은 검토 결과 ${x}을 환불해 드려요. 카드 환불은 영업일 기준 5~10일 걸릴 수 있어요.` },
     en: { title: 'You have been partly refunded', body: (a, x) => `After review, ${x} was refunded for ${a}. Card refunds can take 5–10 business days.` },
+    ja: { title: '一部返金されました', body: (a, x) => `確認の結果、${a} について ${x} を返金しました。カードへの返金には5〜10営業日かかる場合があります。` },
+    zh: { title: '已部分退款', body: (a, x) => `经审核,${a} 已退款 ${x}。退回银行卡可能需要5–10个工作日。` },
+    es: { title: 'Se te reembolsó una parte', body: (a, x) => `Tras la revisión, se reembolsaron ${x} por ${a}. Los reembolsos a tarjeta pueden tardar 5–10 días hábiles.` },
   },
   partial_mate: {
     ko: { title: '문제 제기 결과: 일부 환불', body: (a, x) => `${a} 건은 검토 결과 일부가 의뢰인에게 환불되고 ${x}이 지급돼요.` },
     en: { title: 'Dispute outcome: partial refund', body: (a, x) => `After review, part of ${a} was refunded to the client. Your payout is ${x}.` },
+    ja: { title: '問題報告の結果: 一部返金', body: (a, x) => `確認の結果、${a} の一部が依頼者に返金されました。あなたへの支払いは ${x} です。` },
+    zh: { title: '问题处理结果:部分退款', body: (a, x) => `经审核,${a} 的部分款项已退给委托人。您的收入为 ${x}。` },
+    es: { title: 'Resultado de la disputa: reembolso parcial', body: (a, x) => `Tras la revisión, parte de ${a} se reembolsó al cliente. Tu pago es de ${x}.` },
   },
   release_client: {
     ko: { title: '문제 제기 검토가 끝났어요', body: a => `${a} 건은 검토 결과 Mate에게 지급됐어요.` },
     en: { title: 'Your dispute was reviewed', body: a => `After review, payment for ${a} was released to the Mate.` },
+    ja: { title: '問題報告の確認が終わりました', body: a => `確認の結果、${a} の支払いはMateに送られました。` },
+    zh: { title: '您的问题已审核', body: a => `经审核,${a} 的款项已支付给 Mate。` },
+    es: { title: 'Revisamos tu disputa', body: a => `Tras la revisión, el pago de ${a} se liberó al Mate.` },
   },
   refund_client: {
     ko: { title: '환불이 진행됐어요', body: a => `${a} 건은 검토 결과 전액 환불돼요. 카드 환불은 영업일 기준 5~10일 걸릴 수 있어요.` },
     en: { title: 'You have been refunded', body: a => `After review, ${a} was fully refunded. Card refunds can take 5–10 business days.` },
+    ja: { title: '返金されました', body: a => `確認の結果、${a} は全額返金されます。カードへの返金には5〜10営業日かかる場合があります。` },
+    zh: { title: '已退款', body: a => `经审核,${a} 已全额退款。退回银行卡可能需要5–10个工作日。` },
+    es: { title: 'Se te reembolsó', body: a => `Tras la revisión, ${a} se reembolsó por completo. Los reembolsos a tarjeta pueden tardar 5–10 días hábiles.` },
   },
   refund_mate: {
     ko: { title: '문제 제기 결과: 환불', body: a => `${a} 건은 검토 결과 의뢰인에게 환불돼 정산되지 않아요.` },
     en: { title: 'Dispute outcome: refunded', body: a => `After review, ${a} was refunded to the client, so there is no payout.` },
+    ja: { title: '問題報告の結果: 返金', body: a => `確認の結果、${a} は依頼者に返金されたため、報酬はありません。` },
+    zh: { title: '问题处理结果:已退款', body: a => `经审核,${a} 已退款给委托人,因此没有收入。` },
+    es: { title: 'Resultado de la disputa: reembolsado', body: a => `Tras la revisión, ${a} se reembolsó al cliente, así que no hay pago.` },
   },
 };
 
@@ -38,7 +54,8 @@ async function notify(userId: string | null, key: keyof typeof MSG, jobId: strin
   if (!userId) return;
   try {
     const { data: p } = await admin.from('profiles').select('lang').eq('id', userId).maybeSingle();
-    const m = MSG[key][p?.lang === 'ko' ? 'ko' : 'en'];
+    const l = (['ko', 'ja', 'zh', 'es'] as const).find(x => x === p?.lang) ?? 'en';
+    const m = MSG[key][l];
     await admin.from('notifications').insert({ user_id: userId, kind: key, job_id: jobId, title: m.title, body: m.body(address, extra), url });
   } catch (e) {
     console.warn('notify failed', e);

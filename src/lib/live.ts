@@ -84,11 +84,26 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
   if (!cc.error) (cc.data as { job_id: string; app: CallApp; handle: string }[]).forEach(c => { calls[c.job_id] = { app: c.app, handle: c.handle }; });
 
   // 문제 제기 (RLS: 의뢰인 본인·담당 Mate). 표가 없으면 건너뜀
+  // 보완 단계 열(fix_*)은 supabase_disputes_v2.sql 실행 뒤에 생겨서 '*'로 읽어요.
   const disputes: Record<string, Dispute> = {};
-  const dq = await db().from('disputes').select('job_id, category, details, status, created_at, admin_note');
-  if (!dq.error) (dq.data as any[]).forEach(d => {
-    disputes[d.job_id] = { category: d.category as DisputeCategory, details: d.details, status: d.status, at: d.created_at, adminNote: d.admin_note || undefined };
-  });
+  const dq = await db().from('disputes').select('*');
+  if (!dq.error) {
+    const rowsD = dq.data as any[];
+    const fixPaths = rowsD.flatMap(d => ((d.fix_photos ?? []) as { path?: string }[]).map(p => p.path).filter((x): x is string => !!x));
+    const fixSigned: Record<string, string> = {};
+    if (fixPaths.length) {
+      const res = await db().storage.from('report-photos').createSignedUrls(fixPaths, 3600);
+      if (!res.error) (res.data as { path: string | null; signedUrl: string }[]).forEach(x => { if (x.path) fixSigned[x.path] = x.signedUrl; });
+    }
+    rowsD.forEach(d => {
+      disputes[d.job_id] = {
+        category: d.category as DisputeCategory, details: d.details, status: d.status, at: d.created_at, adminNote: d.admin_note || undefined,
+        fixRequest: d.fix_request || undefined, fixDueAt: d.fix_due_at ?? undefined, fixNote: d.fix_note || undefined,
+        fixPhotos: ((d.fix_photos ?? []) as { path?: string }[]).map(p => (p.path ? fixSigned[p.path] : undefined)).filter((x): x is string => !!x),
+        fixAt: d.fix_submitted_at ?? undefined, refundPct: d.refund_pct ?? undefined, refundCents: d.refund_cents ?? undefined,
+      };
+    });
+  }
 
   // 의뢰인이 올린 집 사진 (photo_path 열은 supabase_property_photos.sql 실행 뒤에 생겨요)
   const housePaths = rows.map(r => r.photo_path).filter((x): x is string => !!x);
@@ -419,20 +434,49 @@ export interface AdminDispute {
   requesterName: string; requesterEmail: string; mateName: string; mateEmail: string;
   paymentStatus: string | null; coupon: string | null; paidCents: number | null;
   checkinAt: string | null; checkinDistanceM: number | null; reportAt: string | null; reportSummary: string; photoCount: number; hasVideo: boolean;
+  fixRequest: string; fixDueAt: string | null; fixNote: string; fixPhotos: string[]; fixAt: string | null;
+  refundPct: number | null; refundCents: number | null; payoutCents: number | null;
 }
 export async function adminDisputes(): Promise<AdminDispute[]> {
-  const rows = ok(await db().rpc('admin_disputes', { p_limit: 500 })) as any[];
-  return (rows ?? []).map(r => ({
+  const rows = (ok(await db().rpc('admin_disputes', { p_limit: 500 })) as any[]) ?? [];
+  const out: AdminDispute[] = rows.map(r => ({
     id: r.id, jobId: r.job_id, at: r.created_at, resolvedAt: r.resolved_at, status: r.status, category: r.category, details: r.details, adminNote: r.admin_note ?? '',
     address: r.job_address, tier: r.tier, priceCents: r.price_cents, date: r.inspect_date, time: r.inspect_time,
     requesterName: r.requester_name, requesterEmail: r.requester_email, mateName: r.mate_name, mateEmail: r.mate_email,
     paymentStatus: r.payment_status, coupon: r.coupon, paidCents: r.paid_cents,
     checkinAt: r.checkin_at, checkinDistanceM: r.checkin_distance_m, reportAt: r.report_at, reportSummary: r.report_summary ?? '',
     photoCount: r.photo_count ?? 0, hasVideo: !!r.has_video,
+    fixRequest: r.fix_request ?? '', fixDueAt: r.fix_due_at ?? null, fixNote: r.fix_note ?? '', fixPhotos: [], fixAt: r.fix_submitted_at ?? null,
+    refundPct: r.refund_pct ?? null, refundCents: r.refund_cents ?? null, payoutCents: r.payout_cents ?? null,
   }));
+  // 보완 사진 서명 URL (관리자 읽기 권한은 supabase_disputes_v2.sql에 있어요)
+  const paths = rows.flatMap(r => ((r.fix_photos ?? []) as { path?: string }[]).map(p => p.path).filter((x): x is string => !!x));
+  if (paths.length) {
+    const res = await db().storage.from('report-photos').createSignedUrls(paths, 3600);
+    if (!res.error) {
+      const m: Record<string, string> = {};
+      (res.data as { path: string | null; signedUrl: string }[]).forEach(x => { if (x.path && x.signedUrl) m[x.path] = x.signedUrl; });
+      out.forEach((d, i) => { d.fixPhotos = ((rows[i].fix_photos ?? []) as { path?: string }[]).map(p => (p.path ? m[p.path] : '')).filter(Boolean); });
+    }
+  }
+  return out;
 }
-export const resolveDispute = (jobId: string, action: 'release' | 'refund', note: string) =>
-  callFunction<{ status: string }>('resolve-dispute', { job_id: jobId, action, note });
+export const resolveDispute = (jobId: string, action: 'release' | 'partial' | 'refund', note: string, pct?: number) =>
+  callFunction<{ status: string }>('resolve-dispute', { job_id: jobId, action, note, ...(pct ? { pct } : {}) });
+export const requestDisputeFix = (jobId: string, message: string, hours = 48) =>
+  rpc('admin_request_fix', { p_job: jobId, p_message: message, p_hours: hours });
+
+/** Mate: 보완 메모와 사진 제출. 사진은 report-photos/<job>/fix-... 에 올려요 */
+export async function submitDisputeFix(jobId: string, note: string, photoUris: string[]) {
+  const photos: { path: string }[] = [];
+  for (const [i, uri] of photoUris.entries()) {
+    const blob = await (await fetch(uri)).arrayBuffer();
+    const path = `${jobId}/fix-${Date.now()}-${i}.jpg`;
+    ok(await db().storage.from('report-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
+    photos.push({ path });
+  }
+  await rpc('submit_dispute_fix', { p_job: jobId, p_note: note, p_photos: photos });
+}
 export const adminSetSuspended = (userId: string, on: boolean) => rpc('admin_set_suspended', { p_user: userId, p_suspended: on });
 
 /** Mate의 새 의뢰 알림 위치 (본인만 볼 수 있음). supabase_job_alerts.sql 실행 전이면 null */

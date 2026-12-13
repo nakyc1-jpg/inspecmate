@@ -83,11 +83,23 @@ export type DisputeCategory = typeof DISPUTE_CATEGORIES[number];
 export interface Dispute {
   category: DisputeCategory;
   details: string;
-  /** open: 검토 중, released: Mate에게 지급, refunded: 의뢰인 환불 */
-  status: 'open' | 'released' | 'refunded';
+  /** open: 검토 중, fix_requested: Mate에게 보완 요청, fix_submitted: 보완 제출됨(재검토),
+   *  released: Mate에게 지급, partial: 일부 환불 후 지급, refunded: 전액 환불 */
+  status: DisputeStatus;
   at: string; // ISO
   adminNote?: string;
+  /** 관리자가 Mate에게 보낸 보완 요청과 기한(ISO) */
+  fixRequest?: string;
+  fixDueAt?: string;
+  /** Mate가 보낸 보완 메모·사진 */
+  fixNote?: string;
+  fixPhotos?: string[];
+  fixAt?: string;
+  refundPct?: number;
+  refundCents?: number;
 }
+export type DisputeStatus = 'open' | 'fix_requested' | 'fix_submitted' | 'released' | 'partial' | 'refunded';
+export const DISPUTE_OPEN: DisputeStatus[] = ['open', 'fix_requested', 'fix_submitted'];
 
 // 확정값: 가격(AUD, GST 포함), 플랫폼 수수료, 출시 도시
 export const TIERS: Tier[] = [

@@ -7,7 +7,8 @@ import { Field } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Button, Card, KV, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
-import { money } from '@/lib/domain';
+import { Thumbs, whenLocal } from '@/components/dispute';
+import { DISPUTE_OPEN, money } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import * as live from '@/lib/live';
 import { useStore } from '@/lib/store';
@@ -43,7 +44,7 @@ export default function AdminDisputes() {
     );
   }
 
-  const openCount = rows?.filter(r => r.status === 'open').length ?? 0;
+  const openCount = rows?.filter(r => DISPUTE_OPEN.includes(r.status)).length ?? 0;
   return (
     <Screen back={t('me.title')}>
       <Row between>
@@ -59,26 +60,41 @@ export default function AdminDisputes() {
   );
 }
 
-function DisputeCard({ d, onDone }: { d: live.AdminDispute; onDone: () => void }) {
-  const { t, fmtDate, showToast } = useStore();
-  const [note, setNote] = useState('');
-  const [armed, setArmed] = useState<'release' | 'refund' | null>(null); // 실수 방지: 두 번 눌러야 실행
-  const [busy, setBusy] = useState(false);
-  const open = d.status === 'open';
+type Act = 'fix' | 'release' | 'p25' | 'p50' | 'refund';
 
-  async function act(action: 'release' | 'refund') {
-    if (armed !== action) { setArmed(action); return; }
+function DisputeCard({ d, onDone }: { d: live.AdminDispute; onDone: () => void }) {
+  const { t, fmtDate, lang, showToast } = useStore();
+  const [note, setNote] = useState('');
+  const [armed, setArmed] = useState<Act | null>(null); // 실수 방지: 두 번 눌러야 실행
+  const [busy, setBusy] = useState(false);
+  const open = DISPUTE_OPEN.includes(d.status);
+
+  async function act(a: Act) {
+    if (armed !== a) { setArmed(a); return; }
     setBusy(true);
     try {
-      await live.resolveDispute(d.jobId, action, note.trim());
-      showToast(t(action === 'release' ? 'adminD.releasedToast' : 'adminD.refundedToast'));
+      if (a === 'fix') {
+        await live.requestDisputeFix(d.jobId, note.trim() || t('adminD.fixDefault'));
+        showToast(t('adminD.fixReqToast'));
+      } else if (a === 'p25' || a === 'p50') {
+        const pct = a === 'p25' ? 25 : 50;
+        await live.resolveDispute(d.jobId, 'partial', note.trim(), pct);
+        showToast(t('adminD.partialToast', { pct }));
+      } else {
+        await live.resolveDispute(d.jobId, a, note.trim());
+        showToast(t(a === 'release' ? 'adminD.releasedToast' : 'adminD.refundedToast'));
+      }
+      setNote('');
       onDone();
     } catch (e) {
       showToast(t('error', { msg: (e as Error).message }));
     } finally { setBusy(false); setArmed(null); }
   }
+  const btn = (a: Act, label: string, kind: 'primary' | 'ghost' | 'danger') => (
+    <Button small kind={kind} label={armed === a ? t('adminD.again') : label} disabled={busy} onPress={() => act(a)} />
+  );
 
-  const tone = open ? 'red' : d.status === 'released' ? 'green' : 'grey';
+  const tone = d.status === 'fix_submitted' ? 'amber' : open ? 'red' : d.status === 'released' ? 'green' : 'grey';
   const paid = d.coupon === 'credit' ? t('adminD.credit') : d.paidCents != null ? money(d.paidCents / 100) : '—';
   return (
     <Card style={{ gap: 10 }}>
@@ -105,12 +121,26 @@ function DisputeCard({ d, onDone }: { d: live.AdminDispute; onDone: () => void }
       ]} />
       {!!d.reportSummary && <T v="small"><T v="small" style={{ fontWeight: '600' }}>{t('adminD.summary')}: </T>{d.reportSummary}</T>}
 
+      {!!d.fixRequest && <T v="small" style={{ color: C.muted }}>{t('adminD.fixAsked', { msg: d.fixRequest, due: d.fixDueAt ? whenLocal(d.fixDueAt, lang) : '—' })}</T>}
+      {(d.fixNote || d.fixPhotos.length > 0) ? (
+        <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12, gap: 6 }}>
+          <T v="small" style={{ fontWeight: '700' }}>{t('dispute.fixAdded')}{d.fixAt ? ` · ${when(d.fixAt)}` : ''}</T>
+          {!!d.fixNote && <T v="body">{d.fixNote}</T>}
+          {d.fixPhotos.length > 0 && <Thumbs uris={d.fixPhotos} />}
+        </View>
+      ) : d.status === 'fix_requested' ? <T v="xs">{t('adminD.fixNone')}</T> : null}
+      {d.refundPct != null && d.refundPct > 0 && <T v="small">{t('adminD.outcome', { pct: d.refundPct, amount: money((d.refundCents ?? 0) / 100) })}</T>}
+
       {open ? (
         <>
+          <T v="xs">{t('adminD.guide')}</T>
           <Field label={t('adminD.note')} placeholder={t('adminD.notePh')} value={note} onChangeText={setNote} multiline />
-          <Button small label={armed === 'release' ? t('adminD.again') : t('adminD.release')} disabled={busy} onPress={() => act('release')} />
-          <Button small kind="danger" label={armed === 'refund' ? t('adminD.again') : t('adminD.refund')} disabled={busy} onPress={() => act('refund')} />
-          <T v="xs">{t('adminD.partial')}</T>
+          {d.status !== 'fix_requested' && btn('fix', t('adminD.fixReq'), 'ghost')}
+          {d.status !== 'fix_requested' && <T v="xs">{t('adminD.fixReqHint')}</T>}
+          {btn('release', t('adminD.release'), 'primary')}
+          {btn('p25', t('adminD.partial25'), 'ghost')}
+          {btn('p50', t('adminD.partial50'), 'ghost')}
+          {btn('refund', t('adminD.refundFull'), 'danger')}
         </>
       ) : (!!d.adminNote && <T v="small" style={{ color: C.muted }}>{t('dispute.adminNote', { note: d.adminNote })}</T>)}
     </Card>

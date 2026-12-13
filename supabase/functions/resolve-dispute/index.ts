@@ -1,13 +1,25 @@
 // 관리자: 의뢰인의 문제 제기를 검토한 뒤 처리합니다. (관리자 화면 → 문제 제기)
-// 요청: { job_id, action: 'release' | 'refund', note? }
-//  - release: 문제 없음 → 의뢰 완료 + Mate에게 80% 지급 (의뢰인의 "결제 확정"과 같음)
-//  - refund : 의뢰인에게 전액 환불 (카드 결제는 Stripe 환불, 묶음권 쿠폰은 쿠폰 복구) → 의뢰 취소
-// 부분 환불이 필요하면 Stripe 대시보드에서 직접 하세요.
+// 요청: { job_id, action: 'release' | 'partial' | 'refund', pct?: 25 | 50, note? }
+//  - release: 문제 없음(또는 보완됨) → 의뢰 완료 + Mate에게 80% 지급 (의뢰인의 "결제 확정"과 같음)
+//  - partial: 결제 금액의 pct%를 의뢰인에게 환불, Mate는 남은 금액의 80% → 의뢰 완료
+//             묶음권 쿠폰 예약은 쿠폰 1장 값의 pct%를 묶음권 결제 카드로 환불 (쿠폰은 사용 처리)
+//  - refund : 심각한 경우(노쇼 등)만. 전액 환불 (카드 결제는 Stripe 환불, 묶음권 쿠폰은 쿠폰 복구) → 의뢰 취소
+// 보완 요청은 앱이 DB 함수 admin_request_fix 로 직접 합니다.
 import { admin, completeAndRelease, handler, HttpError, json, requireUser, stripe } from '../_shared/common.ts';
 
-type Action = 'release' | 'refund';
+type Action = 'release' | 'partial' | 'refund';
+const PCTS = [25, 50];
+const aud = (c: number) => `A$${(c / 100).toFixed(2).replace(/\.00$/, '')}`;
 
-const MSG: Record<string, Record<'ko' | 'en', { title: string; body: (a: string) => string }>> = {
+const MSG: Record<string, Record<'ko' | 'en', { title: string; body: (a: string, x?: string) => string }>> = {
+  partial_client: {
+    ko: { title: '일부 환불이 진행됐어요', body: (a, x) => `${a} 건은 검토 결과 ${x}을 환불해 드려요. 카드 환불은 영업일 기준 5~10일 걸릴 수 있어요.` },
+    en: { title: 'You have been partly refunded', body: (a, x) => `After review, ${x} was refunded for ${a}. Card refunds can take 5–10 business days.` },
+  },
+  partial_mate: {
+    ko: { title: '문제 제기 결과: 일부 환불', body: (a, x) => `${a} 건은 검토 결과 일부가 의뢰인에게 환불되고 ${x}이 지급돼요.` },
+    en: { title: 'Dispute outcome: partial refund', body: (a, x) => `After review, part of ${a} was refunded to the client. Your payout is ${x}.` },
+  },
   release_client: {
     ko: { title: '문제 제기 검토가 끝났어요', body: a => `${a} 건은 검토 결과 Mate에게 지급됐어요.` },
     en: { title: 'Your dispute was reviewed', body: a => `After review, payment for ${a} was released to the Mate.` },
@@ -22,12 +34,12 @@ const MSG: Record<string, Record<'ko' | 'en', { title: string; body: (a: string)
   },
 };
 
-async function notify(userId: string | null, key: keyof typeof MSG, jobId: string, url: string, address: string) {
+async function notify(userId: string | null, key: keyof typeof MSG, jobId: string, url: string, address: string, extra?: string) {
   if (!userId) return;
   try {
     const { data: p } = await admin.from('profiles').select('lang').eq('id', userId).maybeSingle();
     const m = MSG[key][p?.lang === 'ko' ? 'ko' : 'en'];
-    await admin.from('notifications').insert({ user_id: userId, kind: key, job_id: jobId, title: m.title, body: m.body(address), url });
+    await admin.from('notifications').insert({ user_id: userId, kind: key, job_id: jobId, title: m.title, body: m.body(address, extra), url });
   } catch (e) {
     console.warn('notify failed', e);
   }
@@ -38,8 +50,9 @@ Deno.serve(handler(async req => {
   const { data: me } = await admin.from('profiles').select('is_admin').eq('id', user.id).maybeSingle();
   if (!me?.is_admin) throw new HttpError(403, 'Admin only');
 
-  const { job_id, action, note } = await req.json() as { job_id: string; action: Action; note?: string };
-  if (action !== 'release' && action !== 'refund') throw new HttpError(400, 'Unknown action');
+  const { job_id, action, note, pct } = await req.json() as { job_id: string; action: Action; note?: string; pct?: number };
+  if (action !== 'release' && action !== 'refund' && action !== 'partial') throw new HttpError(400, 'Unknown action');
+  if (action === 'partial' && !PCTS.includes(Number(pct))) throw new HttpError(400, 'pct must be 25 or 50');
 
   const { data: job } = await admin.from('jobs').select('id, status, requester_id, mate_id, address, suburb').eq('id', job_id).maybeSingle();
   if (!job) throw new HttpError(404, 'Job not found');
@@ -49,13 +62,50 @@ Deno.serve(handler(async req => {
 
   if (action === 'release') {
     const p = await completeAndRelease(job.id, 'disputed');
-    await admin.from('disputes').update({ status: 'released', admin_note: adminNote, resolved_at: new Date().toISOString() }).eq('job_id', job.id);
+    await admin.from('disputes').update({ status: 'released', refund_pct: 0, refund_cents: 0, admin_note: adminNote, resolved_at: new Date().toISOString() }).eq('job_id', job.id);
     // Mate에게는 상태 변경 트리거가 "정산이 확정됐어요"를 보내요.
     await notify(job.requester_id, 'release_client', job.id, `/job/${job.id}`, address);
     return json({ status: 'released', payment: p.status });
   }
 
-  // 환불: 보관 중인 결제 찾기
+  if (action === 'partial') {
+    const share = Number(pct) / 100;
+    const { data: pay } = await admin.from('payments').select('*')
+      .eq('job_id', job.id).in('status', ['held', 'release_pending']).maybeSingle();
+    if (!pay) throw new HttpError(409, 'No held payment for this job (already paid out?)');
+
+    // 묶음권 쿠폰 예약은 묶음권을 산 결제에서 환불
+    let intent: string | null = pay.payment_intent_id;
+    if (pay.coupon === 'credit' && pay.credit_id) {
+      const { data: c } = await admin.from('credits').select('bundle_id').eq('id', pay.credit_id).maybeSingle();
+      const { data: b } = c ? await admin.from('bundles').select('payment_intent_id').eq('id', c.bundle_id).maybeSingle() : { data: null };
+      intent = b?.payment_intent_id ?? intent;
+    }
+    if (!intent) throw new HttpError(409, 'No Stripe payment to refund');
+    const refundCents = Math.round(pay.amount_cents * share);
+    const payoutCents = Math.round(pay.payout_cents * (1 - share));
+
+    // 먼저 Mate 지급액을 줄이고(남은 금액의 80%), 환불한 뒤 지급
+    await admin.from('payments').update({ payout_cents: payoutCents, fee_cents: pay.amount_cents - refundCents - payoutCents, updated_at: new Date().toISOString() }).eq('id', pay.id);
+    try {
+      if (refundCents > 0) {
+        await stripe.refunds.create({ payment_intent: intent, amount: refundCents, metadata: { job_id: job.id, reason: `dispute ${pct}%` } },
+          { idempotencyKey: `dispute-partial-${pay.id}` });
+      }
+    } catch (e) {
+      await admin.from('payments').update({ payout_cents: pay.payout_cents, fee_cents: pay.fee_cents }).eq('id', pay.id);
+      throw e;
+    }
+    await admin.from('disputes').update({
+      status: 'partial', refund_pct: Number(pct), refund_cents: refundCents, admin_note: adminNote, resolved_at: new Date().toISOString(),
+    }).eq('job_id', job.id);
+    const p = await completeAndRelease(job.id, 'disputed');
+    await notify(job.requester_id, 'partial_client', job.id, `/job/${job.id}`, address, aud(refundCents));
+    await notify(job.mate_id, 'partial_mate', job.id, `/task/${job.id}`, address, aud(payoutCents));
+    return json({ status: 'partial', refund_cents: refundCents, payout_cents: payoutCents, payment: p.status });
+  }
+
+  // 전액 환불: 보관 중인 결제 찾기
   const { data: pay } = await admin.from('payments').select('*')
     .eq('job_id', job.id).in('status', ['held', 'release_pending']).maybeSingle();
   if (!pay) throw new HttpError(409, 'No held payment for this job (already paid out?)');
@@ -87,7 +137,7 @@ Deno.serve(handler(async req => {
   }
 
   await admin.from('payments').update({ status: 'refunded', updated_at: new Date().toISOString() }).eq('id', pay.id);
-  await admin.from('disputes').update({ status: 'refunded', admin_note: adminNote, resolved_at: new Date().toISOString() }).eq('job_id', job.id);
+  await admin.from('disputes').update({ status: 'refunded', refund_pct: 100, refund_cents: pay.coupon === 'credit' ? 0 : pay.amount_cents, admin_note: adminNote, resolved_at: new Date().toISOString() }).eq('job_id', job.id);
   await notify(job.requester_id, 'refund_client', job.id, `/job/${job.id}`, address);
   await notify(job.mate_id, 'refund_mate', job.id, `/task/${job.id}`, address);
   return json({ status: 'refunded' });

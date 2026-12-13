@@ -71,6 +71,8 @@ interface Store {
   /** 리포트 확인 → 의뢰 완료, Mate에게 지급 */
   confirm: (jobId: string) => Promise<boolean>;
   dispute: (jobId: string, category: DisputeCategory, details: string) => Promise<boolean>;
+  /** Mate: 보완 요청에 메모·사진으로 답하기 */
+  submitFix: (jobId: string, note: string, photoUris: string[]) => Promise<boolean>;
   review: (jobId: string, stars: number, text: string) => Promise<boolean>;
   /** Mate 등록 + 정산 계좌 연결 (Stripe). 준비 완료 true, 미완료 false, 오류 null(오류 안내는 이미 표시) */
   setupPayouts: (checkOnly?: boolean) => Promise<boolean | null>;
@@ -388,6 +390,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   }, [run, patch]);
 
+  const submitFix = useCallback(async (jobId: string, note: string, photoUris: string[]) => {
+    if (LIVE) return run(() => live.submitDisputeFix(jobId, note, photoUris));
+    setJobs(js => js.map(j => (j.id === jobId && j.dispute
+      ? { ...j, dispute: { ...j.dispute, status: 'fix_submitted', fixNote: note, fixPhotos: [...(j.dispute.fixPhotos ?? []), ...photoUris], fixAt: new Date().toISOString() } }
+      : j)));
+    return true;
+  }, [run]);
+
   const review = useCallback(async (jobId: string, stars: number, text: string) => {
     if (LIVE) return run(() => live.rpc('leave_review', { p_job: jobId, p_stars: stars, p_body: text }));
     patch(jobId, { review: { stars, text } });
@@ -434,10 +444,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
-    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, review, setupPayouts, reset,
+    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, reset,
     hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast,
-    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, review, setupPayouts, reset, hasUnread, markChatRead]);
+    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

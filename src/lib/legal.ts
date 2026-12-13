@@ -11,7 +11,7 @@ export const BUSINESS = {
 };
 
 /** 문서가 바뀌면 날짜를 올려 주세요. 가입 시 사용자 정보(user metadata)에 함께 저장됩니다. */
-export const LEGAL_VERSION = '2026-12-10';
+export const LEGAL_VERSION = '2026-12-13';
 
 /** 점검 24시간 이내 의뢰인 취소 시 환불 비율 (%) */
 export const LATE_CANCEL_REFUND_PCT = 75;
@@ -71,7 +71,11 @@ const en: Record<LegalId, LegalDoc> = {
         'Mates keep ownership of the photos and notes they upload, and give Inspecto and the Client a licence to use them to provide and improve the service and to help the Client decide about the property.',
       ] },
       { h: '10. Problems and disputes', p: [
-        'If something is wrong with a report, use “Report a problem” within 48 hours of receiving it. The payment stays on hold while we review the check-in record, photos and messages. We will tell you the outcome, which may be a full or partial refund.',
+        'If something is wrong with a report, use “Report a problem” within 48 hours of receiving it. The payment stays on hold while we review the check-in record, photos and messages, and we tell you the outcome.',
+        'Where the problem can be fixed without another visit (for example missing photos or notes), we first ask the Mate to add what is missing, usually within 48 hours. If the fix resolves the problem, the payment is released as normal.',
+        'If it is not fixed, we decide a partial refund based on how much is missing: 25% when some requested items are missing, or 50% when many important items are missing. The Mate is paid 80% of the remaining amount.',
+        'A full refund is for serious failures only, for example the Mate did not visit the property (no check-in record) or the report cannot reasonably be used.',
+        'Mates agree to respond to fix requests within the time we give. Our decision is final within the app, but this does not limit your rights under the Australian Consumer Law.',
       ] },
       { h: '11. Australian Consumer Law', p: [
         'Our services come with guarantees that cannot be excluded under the Australian Consumer Law. Nothing in these terms excludes, restricts or modifies any right or remedy you have under that law.',
@@ -103,7 +107,7 @@ const en: Record<LegalId, LegalDoc> = {
         `• You cancel less than 24 hours before the inspection time: ${lateEn}`,
         '• The Mate cancels or does not show up: full refund.',
         '• The agent cancels the inspection, or the property is no longer available: full refund.',
-        '• Something is wrong with the report: use “Report a problem” within 48 hours of receiving it. The payment stays on hold while we review, and we contact you within 48 hours. Depending on what happened, you may get a full or partial refund.',
+        '• Something is wrong with the report: use “Report a problem” within 48 hours of receiving it. The payment stays on hold while we review, and we contact you within 48 hours. See “Problems with a report” below.',
         'Refunds are of the amount you actually paid. If you used the welcome coupon and the booking is fully refunded, you can use the coupon again.',
       ] },
       { h: '3-packs', p: [
@@ -115,6 +119,12 @@ const en: Record<LegalId, LegalDoc> = {
       { h: 'How to cancel', p: [
         'Before you select a Mate, tap “Cancel request” on the request.',
         `After you have booked a Mate, email ${B.email} with the property address and inspection time. The time we receive your email is used for the 24-hour rule.`,
+      ] },
+      { h: 'Problems with a report', p: [
+        '1. Fix first: if the problem can be fixed without another visit (missing photos, notes or must-check items the Mate saw), we ask the Mate to add it, usually within 48 hours. If it is fixed, no refund is made.',
+        '2. Partial refund: if it is not fixed, 25% when some requested items are missing, or 50% when many important items are missing.',
+        '3. Full refund: only for serious failures, for example the Mate did not visit (no check-in record) or the report cannot reasonably be used.',
+        'For a booking made with a 3-pack credit, a partial refund is paid to your card as that share of the price you paid per credit, and the credit counts as used. A full refund returns the credit.',
       ] },
       { h: 'How refunds are paid', p: [
         'Refunds go back to the card you paid with, through Stripe. They usually appear within 5 to 10 business days, depending on your bank.',
@@ -176,7 +186,7 @@ const ko: Record<LegalId, LegalDoc> = {
       { h: '4. 가격과 결제', p: [
         '가격은 베이직 A$49, 스탠다드 A$69, 프리미엄 A$89이며 GST 포함입니다.',
         '의뢰 등록은 무료이고, Mate를 선택할 때 전액을 결제합니다. 결제는 Stripe가 처리하며 저희는 카드 정보를 저장하지 않아요.',
-        '결제 금액은 의뢰인이 리포트를 확인할 때까지 저희가 보관합니다. 리포트를 받은 뒤 48시간 안에 확인이나 문제 신고가 없으면 자동으로 확정되고, 수수료를 뺀 금액이 Mate에게 지급돼요.',
+        '결제 금액은 의뢰인이 리포트를 확인할 때까지 저희가 보관합니다. 리포트를 받은 뒤 48시간 안에 확인이나 문제 제기가 없으면 자동으로 확정되고, 수수료를 뺀 금액이 Mate에게 지급돼요.',
         '신규 가입 쿠폰: 첫 결제 예약은 10% 할인돼요. 카드로 결제할 때 자동으로 적용되고, 1인 1회만 쓸 수 있으며, 묶음권 쿠폰과 함께 쓸 수 없어요.',
         '3회 묶음권: 같은 서비스 등급 3회를 10% 할인된 값으로 미리 살 수 있어요. 쿠폰 1장으로 그 등급 예약 1건을 카드 결제 대신 할 수 있고, 구매일로부터 1년 안에 써야 해요. 쿠폰은 환불 정책에 적힌 경우를 빼고는 현금으로 바꾸거나 다른 계정에 넘길 수 없어요.',
       ] },
@@ -200,8 +210,12 @@ const ko: Record<LegalId, LegalDoc> = {
       { h: '9. 리포트와 콘텐츠', p: [
         'Mate가 올린 사진과 메모의 소유권은 Mate에게 있으며, Inspecto와 의뢰인이 서비스 제공·개선과 매물 판단을 위해 사용할 수 있도록 허락하는 것으로 봅니다.',
       ] },
-      { h: '10. 문제 신고와 분쟁', p: [
-        '리포트에 문제가 있으면 받은 뒤 48시간 안에 "문제 신고"를 눌러 주세요. 검토하는 동안 결제는 보류되고, 체크인 기록·사진·메시지를 확인한 뒤 결과(전액 또는 일부 환불 등)를 알려 드려요.',
+      { h: '10. 문제 제기와 분쟁', p: [
+        '리포트에 문제가 있으면 받은 뒤 48시간 안에 "문제 제기"를 눌러 주세요. 검토하는 동안 결제는 보류되고, 체크인 기록·사진·메시지를 확인한 뒤 결과를 알려 드려요.',
+        '다시 방문하지 않고 고칠 수 있는 문제(빠진 사진·메모 등)라면, 먼저 Mate에게 보통 48시간 안에 빠진 내용을 보완하도록 요청해요. 보완으로 문제가 해결되면 결제는 그대로 지급돼요.',
+        '보완되지 않으면 빠진 정도에 따라 일부를 환불해요. 요청한 항목이 일부 빠졌으면 25%, 중요한 항목이 많이 빠졌으면 50%를 환불하고, Mate는 남은 금액의 80%를 받아요.',
+        '전액 환불은 Mate가 방문하지 않았거나(체크인 기록 없음) 리포트를 쓸 수 없을 정도인 심각한 경우에만 해요.',
+        'Mate는 정해진 기한 안에 보완 요청에 응해야 해요. 앱 안에서는 저희 결정이 최종이지만, 호주 소비자법에 따른 권리는 제한되지 않아요.',
       ] },
       { h: '11. 호주 소비자법', p: [
         '저희 서비스에는 호주 소비자법(Australian Consumer Law)상 배제할 수 없는 보장이 있습니다. 이 약관의 어떤 내용도 그 법에 따른 권리나 구제를 배제·제한·변경하지 않아요.',
@@ -233,7 +247,7 @@ const ko: Record<LegalId, LegalDoc> = {
         `• 인스펙션 시작 24시간 이내 취소: ${lateKo}`,
         '• Mate가 취소하거나 오지 않음: 전액 환불해요.',
         '• 중개인이 인스펙션을 취소했거나 매물이 더 이상 없음: 전액 환불해요.',
-        '• 리포트에 문제가 있음: 받은 뒤 48시간 안에 "문제 신고"를 눌러 주세요. 검토 중에는 결제가 보류되고 48시간 안에 연락드려요. 상황에 따라 전액 또는 일부를 환불합니다.',
+        '• 리포트에 문제가 있음: 받은 뒤 48시간 안에 "문제 제기"를 눌러 주세요. 검토 중에는 결제가 보류되고 48시간 안에 연락드려요. 아래 "리포트에 문제가 있을 때"를 보세요.',
         '환불은 실제로 결제한 금액 기준이에요. 신규 쿠폰을 쓴 예약이 전액 환불되면 쿠폰을 다시 쓸 수 있어요.',
       ] },
       { h: '3회 묶음권', p: [
@@ -245,6 +259,12 @@ const ko: Record<LegalId, LegalDoc> = {
       { h: '취소하는 방법', p: [
         'Mate를 선택하기 전이라면 의뢰 화면에서 "의뢰 취소"를 누르세요.',
         `Mate를 예약한 뒤라면 매물 주소와 인스펙션 시간을 적어 ${B.email}(으)로 이메일을 보내 주세요. 24시간 기준은 이메일이 도착한 시각으로 판단해요.`,
+      ] },
+      { h: '리포트에 문제가 있을 때', p: [
+        '1. 먼저 보완: 다시 방문하지 않고 고칠 수 있으면(빠진 사진·메모, Mate가 현장에서 본 꼭 확인 항목) Mate에게 보통 48시간 안에 보완을 요청해요. 보완되면 환불은 없어요.',
+        '2. 부분 환불: 보완되지 않으면 요청한 항목이 일부 빠졌을 때 25%, 중요한 항목이 많이 빠졌을 때 50%를 환불해요.',
+        '3. 전액 환불: Mate가 방문하지 않았거나(체크인 기록 없음) 리포트를 쓸 수 없을 정도인 심각한 경우에만 해요.',
+        '묶음권 쿠폰으로 한 예약은 부분 환불 시 쿠폰 1장 값의 해당 비율을 카드로 돌려드리고 쿠폰은 사용 처리돼요. 전액 환불이면 쿠폰을 돌려드려요.',
       ] },
       { h: '환불 받는 방법', p: [
         '환불은 Stripe를 통해 결제한 카드로 돌아가요. 은행에 따라 보통 영업일 5~10일 안에 보입니다.',

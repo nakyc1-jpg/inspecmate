@@ -12,6 +12,7 @@ import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
 import { hasCall, money, tierOf, welcomePrice, type CallApp, type Job } from '@/lib/domain';
 import { formatFullDate, type Key } from '@/lib/i18n';
+import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useJob, useStore } from '@/lib/store';
 import { Text } from '@/components/text';
 
@@ -19,6 +20,7 @@ export default function RequesterJob() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
   const { live, mates, hasUnread, bookAndPay, bookWithCredit, promos, cancel, confirm, review, showToast, t, fmtDate, lang } = useStore();
+  const st = useSpokenT();
   const [busy, setBusy] = useState(false);
   const [payFor, setPayFor] = useState<string | null>(null); // 결제 확인 중인 Mate
   const [payByCard, setPayByCard] = useState(false); // 묶음권 쿠폰이 있어도 카드로 결제
@@ -29,6 +31,11 @@ export default function RequesterJob() {
   if (!job) return <Screen back={t('back.myRequests')}><T v="muted">{t('job.notFound')}</T></Screen>;
   const mate = job.mateId ? mates[job.mateId] : undefined;
   const tier = tierOf(job.tier);
+  // 원하는 언어를 하는 Mate를 먼저 보여줍니다 (나머지 순서는 그대로)
+  const pref = job.prefLang;
+  const applicants = job.applicants.filter(mid => mates[mid])
+    .map((mid, i) => ({ mid, k: (pref && mates[mid].langs.includes(pref) ? 0 : 1) * 1000 + i }))
+    .sort((a, b) => a.k - b.k).map(x => x.mid);
   const tierName = t(`tier.${tier.id}` as Key);
   const where = `${job.address}, ${job.suburb}`;
 
@@ -109,6 +116,7 @@ export default function RequesterJob() {
           [t('job.service'), `${tierName} · ${money(tier.price)} (${job.paid ? t('job.held') : t('job.unpaid')})`],
           ...(job.notes ? [[t('job.notes'), job.notes] as [string, string]] : []),
           ...(prioLine(job, t) ? [[t('job.priorities'), prioLine(job, t)] as [string, string]] : []),
+          ...(job.prefLang ? [[st('prefRow'), SPOKEN_NATIVE[job.prefLang]] as [string, string]] : []),
         ]} />
       </Card>
 
@@ -116,8 +124,11 @@ export default function RequesterJob() {
         <>
           <T v="sec">{t('job.applicants', { n: job.applicants.length })}</T>
           {job.applicants.length === 0 && <Callout>{t('job.noApplicants')}</Callout>}
-          {job.applicants.filter(mid => mates[mid]).map(mid => (
-            <MateCard key={mid} m={mates[mid]} action={<Button label={t('job.choose')} onPress={() => setPayFor(mid)} />} />
+          {!!job.prefLang && applicants.length > 0 && !applicants.some(mid => mates[mid].langs.includes(job.prefLang!)) && (
+            <Callout>{st('noneMatch', { lang: SPOKEN_NATIVE[job.prefLang] })}</Callout>
+          )}
+          {applicants.map(mid => (
+            <MateCard key={mid} m={mates[mid]} pref={job.prefLang} action={<Button label={t('job.choose')} onPress={() => setPayFor(mid)} />} />
           ))}
           <Button kind="danger" label={t('job.cancel')} onPress={async () => { if (await cancel(job.id)) showToast(t('job.cancelled')); }} />
         </>

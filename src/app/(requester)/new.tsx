@@ -8,9 +8,10 @@ import { Screen } from '@/components/screen';
 import { Button, Callout, HouseThumb, ICONS, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { PRIORITIES, PROPERTY_TYPES, allowsPriorities } from '@/lib/checklist';
-import { TIERS, addDays, money, type TierId } from '@/lib/domain';
+import { SPOKEN, TIERS, addDays, money, type SpokenId, type TierId } from '@/lib/domain';
 import { formatDate, type Key } from '@/lib/i18n';
 import { agentLine, listingFromText, listingSource, lookupListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
+import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 import { takeWebIntent } from '@/lib/web-intent';
 
@@ -31,17 +32,19 @@ const initial = () => ({
   bathrooms: 1,
   parking: 1,
   priorities: ['mould', 'aircon'] as string[],
+  prefLang: 'ko' as SpokenId | '',
 });
 
 // 실서비스 모드: 빈 폼 (날짜는 3일 뒤 기본값)
 const empty = () => ({
   url: '', address: '', suburb: '', rent: '', date: addDays(3), time: '11:00', agent: '', tier: 'standard' as TierId, notes: '', consent: false,
-  propertyType: '', bedrooms: 1, bathrooms: 1, parking: 1, priorities: [] as string[],
+  propertyType: '', bedrooms: 1, bathrooms: 1, parking: 1, priorities: [] as string[], prefLang: '' as SpokenId | '',
 });
 
 /** 의뢰 등록. 결제는 의뢰인이 Mate를 선택할 때 합니다. */
 export default function NewRequest() {
   const { live, create, showToast, t, lang } = useStore();
+  const st = useSpokenT();
   const [f, setF] = useState(live ? empty : initial);
   const [busy, setBusy] = useState(false);
   // 사용자가 직접 고친 칸은 자동 채우기가 덮어쓰지 않습니다.
@@ -140,7 +143,7 @@ export default function NewRequest() {
   async function submit() {
     setBusy(true);
     const id = await create({ address: f.address, suburb: f.suburb, rent: Number(f.rent) || 0, date: f.date, time: f.time, agent: f.agent, tier: f.tier, notes: f.notes, url: f.url, photo: listingPhoto, photoUri: picked,
-      propertyType: f.propertyType, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: f.parking, priorities: allowsPriorities(f.tier) ? f.priorities : [] });
+      propertyType: f.propertyType, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: f.parking, priorities: allowsPriorities(f.tier) ? f.priorities : [], prefLang: f.prefLang || undefined });
     setBusy(false);
     if (!id) return;
     showToast(t('new.posted'));
@@ -259,6 +262,14 @@ export default function NewRequest() {
             const on = allowsPriorities(f.tier) && f.priorities.includes(p);
             return <Chip key={p} small label={t(`prio.${p}` as Key)} on={on} onPress={() => set('priorities')(on ? f.priorities.filter(x => x !== p) : [...f.priorities, p])} />;
           })}
+        </View>
+      </View>
+      <View style={{ gap: 8 }}>
+        <T v="small" style={{ fontWeight: '600' }}>{st('prefTitle')}</T>
+        <T v="xs">{st('prefHint')}</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <Chip small label={st('prefAny')} on={!f.prefLang} onPress={() => set('prefLang')('')} />
+          {SPOKEN.map(l => <Chip key={l} small label={SPOKEN_NATIVE[l]} on={f.prefLang === l} onPress={() => set('prefLang')(l)} />)}
         </View>
       </View>
       <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />

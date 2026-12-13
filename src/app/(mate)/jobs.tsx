@@ -1,16 +1,19 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 
 import { AlertArea } from '@/components/alert-area';
 import { MateSetup } from '@/components/mate-setup';
 import { Screen } from '@/components/screen';
-import { JobSummary, Row, T } from '@/components/ui';
+import { Button, Callout, ICONS, JobSummary, Row, T } from '@/components/ui';
 import { LAUNCH_CITY, distanceKm } from '@/lib/domain';
 import * as live from '@/lib/live';
+import { useSpokenT } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 
 export default function MateJobs() {
-  const { jobs, live: isLive, isMate, meId, showToast, t } = useStore();
+  const { jobs, live: isLive, isMate, meId, showToast, t, profile } = useStore();
+  const st = useSpokenT();
   // 알림 위치: undefined = 불러오는 중. 데모 모드는 화면에서만 기억합니다.
   const [area, setArea] = useState<live.MateArea | null | undefined>(isLive ? undefined : null);
   useEffect(() => {
@@ -38,6 +41,12 @@ export default function MateJobs() {
     <Screen>
       <Row between><T v="h2">{t('jobs.title')}</T><T v="muted">{t('jobs.area', { city: LAUNCH_CITY })}</T></Row>
       <MateSetup />
+      {isLive && isMate && !!profile && profile.mateLangs.length === 0 && (
+        <Callout icon={ICONS.people}>
+          <T v="small">{st('nudge')}</T>
+          <View style={{ marginTop: 6 }}><Button small kind="light" label={st('nudgeCta')} onPress={() => router.push('/me')} /></View>
+        </Callout>
+      )}
       {(!isLive || isMate) && area !== undefined && <AlertArea area={area} onSave={saveArea} />}
       {!(isLive && !isMate) && open.length === 0 && <T v="muted" style={{ textAlign: 'center', padding: 20 }}>{t('jobs.empty')}</T>}
       {open.map(j => <JobSummary key={j.id} job={j} mateView onPress={() => router.push(`/task/${j.id}`)} />)}

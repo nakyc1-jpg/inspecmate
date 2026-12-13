@@ -10,7 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { MATES, ME_MATE, VIDEO, addDays, nowTime, seedJobs, type CallContact, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type TierId } from './domain';
+import { MATES, ME_MATE, VIDEO, addDays, nowTime, seedJobs, type CallContact, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
@@ -76,6 +76,8 @@ interface Store {
   review: (jobId: string, stars: number, text: string) => Promise<boolean>;
   /** Mate 등록 + 정산 계좌 연결 (Stripe). 준비 완료 true, 미완료 false, 오류 null(오류 안내는 이미 표시) */
   setupPayouts: (checkOnly?: boolean) => Promise<boolean | null>;
+  /** Mate: 할 수 있는 언어 저장 */
+  setMateLangs: (langs: SpokenId[]) => Promise<boolean>;
   reset: () => void;
 
   /** 이 의뢰에 아직 안 읽은 채팅 메시지가 있는지 */
@@ -404,6 +406,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   }, [run, patch]);
 
+  const setMateLangs = useCallback(async (langs: SpokenId[]) => {
+    if (LIVE) return run(() => live.saveMateLangs(userId!, langs));
+    setMates(ms => (ms[meId] ? { ...ms, [meId]: { ...ms[meId], langs } } : ms));
+    return true;
+  }, [run, userId, meId]);
+
   const setupPayouts = useCallback(async (checkOnly = false) => {
     if (!LIVE) return true;
     try {
@@ -444,10 +452,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
-    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, reset,
+    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast,
-    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, reset, hasUnread, markChatRead]);
+    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -84,7 +84,8 @@
       e.preventDefault();
       var link = form.listing.value.trim();
       var tier = form.service ? form.service.value : '';
-      var lang = (document.documentElement.lang || '').toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en';
+      var lang = (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
+      if (['en', 'ko', 'ja', 'zh', 'es'].indexOf(lang) < 0) lang = 'en';
       var q = [];
       if (/^https?:\/\//i.test(link)) q.push('listing=' + encodeURIComponent(link));
       if (tier) q.push('tier=' + encodeURIComponent(tier));

@@ -1,18 +1,32 @@
 // 내 정보: 이름·이메일, 언어, 약관, 로그아웃 (상단 오른쪽 사람 아이콘으로 열기)
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Chip } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/text';
 import { Button, Card, ICONS, Icon, Row, T } from '@/components/ui';
 import { C, F } from '@/constants/theme';
+import { SPOKEN, type SpokenId } from '@/lib/domain';
 import { LANGS, type Key } from '@/lib/i18n';
 import { LEGAL_IDS } from '@/lib/legal';
+import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 
 export default function Me() {
-  const { t, lang, setLang, live, session, profile, mates, meId, isMate, signOut, mode } = useStore();
+  const { t, lang, setLang, live, session, profile, mates, meId, isMate, signOut, mode, setMateLangs, showToast } = useStore();
+  const st = useSpokenT();
+  const myLangs: SpokenId[] = (live ? profile?.mateLangs : mates[meId]?.langs) ?? [];
+  const [saving, setSaving] = useState(false);
+  async function toggleSpoken(l: SpokenId) {
+    const next = myLangs.includes(l) ? myLangs.filter(x => x !== l) : [...myLangs, l];
+    if (!next.length) { showToast(st('needOne')); return; }
+    setSaving(true);
+    if (await setMateLangs(SPOKEN.filter(x => next.includes(x)))) showToast(st('saved'));
+    setSaving(false);
+  }
   const name = live ? profile?.full_name || session?.user.email?.split('@')[0] || '' : 'Minji';
   const email = live ? session?.user.email ?? '' : t('me.demoEmail');
   const initials = name.split(/\s+/).filter(Boolean).map(w => w[0]?.toUpperCase()).slice(0, 2).join('') || '?';
@@ -43,6 +57,16 @@ export default function Me() {
           );
         })}
       </View>
+
+      {isMate && (
+        <View nativeID="spoken" style={{ gap: 8 }}>
+          <T v="sec">{st('myTitle')}</T>
+          <T v="xs">{st('myHint')}</T>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, opacity: saving ? 0.6 : 1 }} pointerEvents={saving ? 'none' : 'auto'}>
+            {SPOKEN.map(l => <Chip key={l} label={SPOKEN_NATIVE[l]} on={myLangs.includes(l)} onPress={() => toggleSpoken(l)} />)}
+          </View>
+        </View>
+      )}
 
       <T v="sec">{t('me.legal')}</T>
       <Card style={{ paddingVertical: 4, gap: 0 }}>

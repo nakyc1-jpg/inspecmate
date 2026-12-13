@@ -7,8 +7,23 @@ export type Status = 'open' | 'assigned' | 'checked_in' | 'reported' | 'complete
 export type Tone = 'amber' | 'blue' | 'green' | 'grey' | 'red';
 export type BadgeId = 'id' | 'police' | 'abn';
 
+/** Mate가 할 수 있는 언어 (말하는 언어. 앱 화면 언어와는 별개). 순서대로 화면에 보여요 */
+export const SPOKEN = ['en', 'ko', 'ja', 'zh', 'es'] as const;
+export type SpokenId = (typeof SPOKEN)[number];
+const SPOKEN_NAMES: Record<string, SpokenId> = { english: 'en', korean: 'ko', japanese: 'ja', chinese: 'zh', mandarin: 'zh', cantonese: 'zh', spanish: 'es' };
+/** DB의 mate_langs('en,ko'). 예전 값('English', 'Korean · English')도 읽어요 */
+export function parseSpoken(v?: string | null): SpokenId[] {
+  const set = new Set<SpokenId>();
+  (v ?? '').split(/[,·/;|]+/).map(x => x.trim().toLowerCase()).filter(Boolean).forEach(x => {
+    const id = (SPOKEN as readonly string[]).includes(x) ? (x as SpokenId) : SPOKEN_NAMES[x];
+    if (id) set.add(id);
+  });
+  return SPOKEN.filter(x => set.has(x));
+}
+export const isSpoken = (v: unknown): v is SpokenId => typeof v === 'string' && (SPOKEN as readonly string[]).includes(v);
+
 export interface Tier { id: TierId; price: number; popular?: boolean }
-export interface Mate { id: string; name: string; rating: number; done: number; langs: string; badges: BadgeId[]; color: string; bio: { en: string; ko: string } }
+export interface Mate { id: string; name: string; rating: number; done: number; /** 할 수 있는 언어 코드 (SPOKEN) */ langs: SpokenId[]; badges: BadgeId[]; color: string; bio: { en: string; ko: string } }
 /** area: 사진이 속한 공간 id (예: 'bedroom-2'). 없으면 '기타 사진' */
 /** area: 사진이 속한 공간 id (예: 'bedroom-2'). 없으면 '기타 사진'. shot: 추천 촬영 항목 id, item: 연결된 문제 항목 ('<공간>.<항목>') */
 export interface Photo { uri?: string; label: string; area?: string; shot?: string; item?: string; at?: string }
@@ -73,6 +88,8 @@ export interface Job {
   parking?: number;
   /** 의뢰인이 고른 "꼭 봐 줬으면 하는 것" (checklist.ts PRIORITIES) */
   priorities?: string[];
+  /** 의뢰인이 원하는 Mate 언어 (없으면 상관없음). supabase_mate_languages.sql 실행 뒤 저장됨 */
+  prefLang?: SpokenId;
   /** 의뢰인의 문제 제기 (의뢰인 본인과 담당 Mate만). supabase_disputes.sql 실행 전이면 없음 */
   dispute?: Dispute;
 }
@@ -174,11 +191,11 @@ export const nextRoomId = (rooms: string[], kind: RoomKind) => {
 };
 
 export const MATES: Record<string, Mate> = {
-  m1: { id: 'm1', name: 'Jiwoo Park', rating: 4.9, done: 42, langs: 'Korean · English', badges: ['id', 'police', 'abn'], color: '#0F6B5C',
+  m1: { id: 'm1', name: 'Jiwoo Park', rating: 4.9, done: 42, langs: ['en', 'ko'], badges: ['id', 'police', 'abn'], color: '#0F6B5C',
     bio: { en: 'Lived in South Brisbane for 3 years. Always checks water pressure, mould and noise.', ko: 'South Brisbane 거주 3년차. 수압, 곰팡이, 소음은 꼭 확인해요.' } },
-  m2: { id: 'm2', name: 'Daniel Nguyen', rating: 4.8, done: 31, langs: 'English · Vietnamese', badges: ['id', 'abn'], color: '#127F4D',
+  m2: { id: 'm2', name: 'Daniel Nguyen', rating: 4.8, done: 31, langs: ['en', 'zh'], badges: ['id', 'abn'], color: '#127F4D',
     bio: { en: 'Two years of real estate photography. Available weekends and evenings.', ko: '부동산 사진 촬영 경력 2년. 주말·저녁 가능.' } },
-  m3: { id: 'm3', name: 'Sophie Lee', rating: 4.7, done: 12, langs: 'Korean · English', badges: ['id'], color: '#9A6300',
+  m3: { id: 'm3', name: 'Sophie Lee', rating: 4.7, done: 12, langs: ['en', 'ko', 'ja'], badges: ['id'], color: '#9A6300',
     bio: { en: 'UQ postgrad. Quick to book around Toowong and St Lucia.', ko: 'UQ 대학원생. Toowong, St Lucia 주변 빠른 배정 가능.' } },
 };
 export const ME_MATE = 'm1'; // 데모: Mate 모드의 현재 사용자
@@ -226,13 +243,13 @@ export function seedJobs(): Job[] {
         submittedAt: '11:52',
         video: { seconds: 128 },
       } },
-    { id: 'j2', mine: true, requester: 'Me', address: '5 Sylvan Rd', suburb: 'Toowong', rent: 560, date: addDays(2), time: '16:30', agent: 'Place Toowong · Marcus', tier: 'basic', notes: 'How far is the nearest bus stop to UQ?', status: 'open', km: 2.4, applicants: ['m3', 'm2'] },
+    { id: 'j2', mine: true, requester: 'Me', address: '5 Sylvan Rd', suburb: 'Toowong', rent: 560, date: addDays(2), time: '16:30', agent: 'Place Toowong · Marcus', tier: 'basic', notes: 'How far is the nearest bus stop to UQ?', status: 'open', km: 2.4, applicants: ['m2', 'm3'], prefLang: 'ko' },
     { id: 'j10', mine: true, requester: 'Me', address: '9/120 Wickham Tce', suburb: 'Spring Hill', rent: 680, date: addDays(1), time: '14:00', agent: 'Ray White Spring Hill · Chloe', tier: 'premium', notes: 'Please show me the view from the balcony on the call.', status: 'assigned', km: 1.1, applicants: ['m1'], mateId: 'm1', paid: true, propertyType: 'apartment', bedrooms: 1, bathrooms: 1, parking: 1, priorities: ['light'] },
     { id: 'j3', mine: true, requester: 'Me', address: '3/17 Merthyr Rd', suburb: 'New Farm', rent: 650, date: addDays(-9), time: '10:00', agent: 'McGrath New Farm · Lily', tier: 'basic', notes: '', status: 'completed', km: 3.1, applicants: ['m1'], mateId: 'm1', paid: true,
       checkIn: { time: '09:55', note: 'within 20 m of the property' },
       report: { scores: { exterior: 4, living: 4, kitchen: 3, 'bedroom-1': 4, 'bathroom-1': 4, mould: 5, light: 4, noise: 4, parking: 2, area: 5 }, notes: { parking: 'No off-street parking, street parking only.' }, photos: [{ label: 'Living', area: 'living' }, { label: 'Kitchen', area: 'kitchen' }, { label: 'Bathroom', area: 'bathroom-1' }], summary: 'Quiet street. Parking is the biggest downside.', appLink: 'apply.example.com/3-17-merthyr', submittedAt: '10:31' },
       review: { stars: 5, text: 'The report was so thorough it felt like I was there.' } },
-    { id: 'j4', requester: 'Hannah · moving from Seoul', address: '807/31 Musk Ave', suburb: 'Kelvin Grove', rent: 610, date: addDays(1), time: '10:00', agent: 'LJ Hooker Kelvin Grove', tier: 'premium', notes: "I'd like to join on a live video call.", status: 'open', km: 2.1, applicants: [] },
+    { id: 'j4', requester: 'Hannah · moving from Seoul', address: '807/31 Musk Ave', suburb: 'Kelvin Grove', rent: 610, date: addDays(1), time: '10:00', agent: 'LJ Hooker Kelvin Grove', tier: 'premium', notes: "I'd like to join on a live video call.", status: 'open', km: 2.1, applicants: [], prefLang: 'ko' },
     { id: 'j5', requester: 'Lucas · Sydney', address: '22 Ross St', suburb: 'Paddington', rent: 780, date: addDays(3), time: '12:45', agent: 'Belle Property Paddington', tier: 'standard', notes: 'How steep is the hill, and how many steps to the door?', status: 'open', km: 3.4, applicants: ['m2'] },
     { id: 'j6', requester: 'Mei · Melbourne', address: '14 Park Rd', suburb: 'Milton', rent: 540, date: addDays(2), time: '09:30', agent: 'Ray White Milton', tier: 'basic', notes: '', status: 'open', km: 1.6, applicants: [] },
     { id: 'j7', requester: 'Sora · Gold Coast', address: '6/90 Vulture St', suburb: 'West End', rent: 590, date: addDays(0), time: '15:00', agent: 'Urban Property West End · Josh', tier: 'standard', notes: "I'm getting a dog, so please check the yard fence.", status: 'assigned', km: 0.8, applicants: ['m1'], mateId: 'm1', paid: true, propertyType: 'townhouse', bedrooms: 3, bathrooms: 2, parking: 2, priorities: ['pets', 'quiet', 'aircon'] },

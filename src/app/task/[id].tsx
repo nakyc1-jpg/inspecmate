@@ -15,12 +15,14 @@ import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
 import { DEFAULT_ROOMS, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, VIDEO, hasCall, hasVideo, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type CallContact, type Job, type Photo, type ReportVideo, type RoomKind } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
+import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useJob, useStore } from '@/lib/store';
 
 export default function MateTask() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
   const { live, meId, isMate, apply, checkIn: doCheckIn, showToast, t, fmtDate, hasUnread } = useStore();
+  const st = useSpokenT();
   const [locating, setLocating] = useState(false);
 
   if (!job) return <Screen back={t('back.list')}><T v="muted">{t('task.notFound')}</T></Screen>;
@@ -60,6 +62,7 @@ export default function MateTask() {
         ]} />
       </Card>
 
+      {job.status === 'open' && !!job.prefLang && <Callout icon={ICONS.people}>{st('mateSees', { lang: SPOKEN_NATIVE[job.prefLang] })}</Callout>}
       {job.status === 'open' && (applied
         ? <Callout tone="green">{t('task.applied') + (job.mine ? t('task.appliedDemo') : '')}</Callout>
         : (!live || !job.mine) && isMate && <Button label={t('task.apply')} onPress={async () => { if (await apply(job.id)) showToast(t('task.appliedToast')); }} />)}

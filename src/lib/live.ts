@@ -4,10 +4,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { Platform } from 'react-native';
 
+import { isSpoken, parseSpoken, type SpokenId } from './domain';
 import type { BadgeId, CallApp, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
 import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
-export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean }
+export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; /** Mate가 할 수 있는 언어 */ mateLangs: SpokenId[]; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean }
 
 const db = (): SupabaseClient => {
   if (!supabase) throw new Error('Supabase is not configured');
@@ -41,7 +42,7 @@ const toMate = (p: ProfileRow): Mate => ({
   name: p.full_name || 'Mate',
   rating: Number(p.rating) || 0,
   done: p.jobs_done,
-  langs: p.mate_langs,
+  langs: parseSpoken(p.mate_langs),
   badges: (p.badges ?? []) as BadgeId[],
   color: colorFor(p.id),
   bio: { en: p.mate_bio, ko: p.mate_bio },
@@ -52,9 +53,9 @@ export async function getProfile(userId: string): Promise<Profile | null> {
     db().from('profiles').select('*').eq('id', userId).maybeSingle(),
     db().from('mate_payout_accounts').select('payouts_enabled').eq('mate_id', userId).maybeSingle(),
   ]);
-  const row = ok(p) as Omit<Profile, 'payouts_enabled'> | null;
+  const row = ok(p) as (Omit<Profile, 'payouts_enabled' | 'mateLangs'> & { mate_langs?: string }) | null;
   // lang 열은 채팅·푸시 SQL을 실행한 뒤에 생깁니다. 없어도 동작하도록 select('*')로 읽습니다.
-  return row && { id: row.id, full_name: row.full_name, is_mate: row.is_mate, lang: row.lang, is_admin: !!row.is_admin, suspended: !!row.suspended, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
+  return row && { id: row.id, full_name: row.full_name, is_mate: row.is_mate, lang: row.lang, mateLangs: parseSpoken(row.mate_langs), is_admin: !!row.is_admin, suspended: !!row.suspended, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
 }
 
 /** 내가 볼 수 있는 의뢰 전체 + 관련 Mate 프로필 (권한은 DB의 RLS가 걸러줌) */
@@ -158,6 +159,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       bathrooms: r.bathrooms ?? undefined,
       parking: r.parking ?? undefined,
       priorities: r.priorities ?? undefined,
+      prefLang: isSpoken(r.pref_lang) ? r.pref_lang : undefined,
       dispute: disputes[r.id],
     };
   });
@@ -181,6 +183,8 @@ export interface NewJobInput {
   address: string; suburb: string; rent: number; date: string; time: string; agent: string; tier: TierId; notes: string; url?: string; photo?: string; photoUri?: string;
   /** 리포트 v2: 매물 유형·방 개수·"꼭 봐 줬으면 하는 것" (supabase_report_checklist.sql 실행 뒤 저장됨) */
   propertyType?: string; bedrooms?: number; bathrooms?: number; parking?: number; priorities?: string[];
+  /** 원하는 Mate 언어 (supabase_mate_languages.sql 실행 뒤 저장됨) */
+  prefLang?: SpokenId;
 }
 
 const HOUSE_BUCKET = 'property-photos';
@@ -200,7 +204,12 @@ export async function createJob(j: NewJobInput, userId: string): Promise<string>
   const facts = j.propertyType ? {
     property_type: j.propertyType, bedrooms: j.bedrooms ?? null, bathrooms: j.bathrooms ?? null, parking: j.parking ?? null, priorities: j.priorities ?? [],
   } : {};
-  let res = await db().from('jobs').insert({ ...base, ...photo, ...facts }).select('id').single();
+  const pref = j.prefLang ? { pref_lang: j.prefLang } : {};
+  let res = await db().from('jobs').insert({ ...base, ...photo, ...facts, ...pref }).select('id').single();
+  // 언어 SQL을 아직 실행하지 않았으면(열이 없음) 언어 없이 등록
+  if (res.error && j.prefLang && /pref_lang|schema cache/i.test(res.error.message)) {
+    res = await db().from('jobs').insert({ ...base, ...photo, ...facts }).select('id').single();
+  }
   // 체크리스트 SQL을 아직 실행하지 않았으면(열이 없음) 매물 정보 없이 등록
   if (res.error && Object.keys(facts).length && /property_type|bedrooms|bathrooms|parking|priorities|schema cache/i.test(res.error.message)) {
     res = await db().from('jobs').insert({ ...base, ...photo }).select('id').single();
@@ -343,6 +352,11 @@ export function subscribe(onChange: () => void) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'call_contacts' }, onChange)
     .subscribe();
   return () => { db().removeChannel(ch); db().removeChannel(calls); };
+}
+
+/** Mate가 할 수 있는 언어 저장 (예: 'en,ko') */
+export async function saveMateLangs(userId: string, langs: SpokenId[]) {
+  ok(await db().from('profiles').update({ mate_langs: langs.join(',') }).eq('id', userId));
 }
 
 /** 알림 언어 저장. 채팅·푸시 SQL 실행 전이면 열이 없어 실패하지만 무시합니다. */

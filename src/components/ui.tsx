@@ -4,9 +4,10 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { C, F, R, S } from '@/constants/theme';
-import { MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type Status, type Tone } from '@/lib/domain';
+import { MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type SpokenId, type Status, type Tone } from '@/lib/domain';
 import type { Key, TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
+import { SPOKEN_NATIVE, spokenList, useSpokenT } from '@/lib/spoken';
 import { Text } from './text';
 import { VideoBox } from './video';
 
@@ -200,18 +201,25 @@ export function Avatar({ m }: { m: Mate }) {
   );
 }
 
-export function MateCard({ m, action }: { m: Mate; action?: ReactNode }) {
+/** pref: 의뢰인이 원하는 언어. 이 Mate가 그 언어를 하면 강조 표시 */
+export function MateCard({ m, action, pref }: { m: Mate; action?: ReactNode; pref?: SpokenId }) {
   const { t, lang } = useStore();
+  const st = useSpokenT();
   return (
     <Card>
       <Row>
         <Avatar m={m} />
         <View style={{ flex: 1, gap: 2 }}>
           <T v="title">{m.name}</T>
-          <T v="muted"><Stars n={m.rating} /> {t('mate.stats', { rating: m.rating, done: m.done, langs: m.langs })}</T>
+          {/* 언어는 아래 줄에 따로 보여서 {langs} 자리는 비웁니다 */}
+          <T v="muted"><Stars n={m.rating} /> {t('mate.stats', { rating: m.rating, done: m.done, langs: '' }).replace(/[\s·]+$/, '')}</T>
+          {m.langs.length > 0 && <T v="small">🗣 {spokenList(m.langs)}</T>}
         </View>
       </Row>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {!!pref && m.langs.includes(pref) && (
+          <View style={[styles.badge, { backgroundColor: C.primary }]}><Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>{st('speaks', { lang: SPOKEN_NATIVE[pref] })}</Text></View>
+        )}
         {m.badges.map(b => (
           <View key={b} style={styles.badge}><Text style={{ color: C.green, fontSize: 11, fontWeight: '600' }}>✓ {t(`badge.${b}` as Key)}</Text></View>
         ))}

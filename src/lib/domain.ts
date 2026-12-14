@@ -192,11 +192,11 @@ export const nextRoomId = (rooms: string[], kind: RoomKind) => {
 
 export const MATES: Record<string, Mate> = {
   m1: { id: 'm1', name: 'Jiwoo Park', rating: 4.9, done: 42, langs: ['en', 'ko'], badges: ['id', 'police', 'abn'], color: '#0F6B5C',
-    bio: { en: 'Lived in South Brisbane for 3 years. Always checks water pressure, mould and noise.', ko: 'South Brisbane 거주 3년차. 수압, 곰팡이, 소음은 꼭 확인해요.' } },
+    bio: { en: 'Lived in South Brisbane for 3 years. Always checks water pressure, mould and noise.', ko: 'South Brisbane에 3년째 살고 있어요. 수압, 곰팡이, 소음은 꼭 확인해요.' } },
   m2: { id: 'm2', name: 'Daniel Nguyen', rating: 4.8, done: 31, langs: ['en', 'zh'], badges: ['id', 'abn'], color: '#127F4D',
-    bio: { en: 'Two years of real estate photography. Available weekends and evenings.', ko: '부동산 사진 촬영 경력 2년. 주말·저녁 가능.' } },
+    bio: { en: 'Two years of real estate photography. Available weekends and evenings.', ko: '부동산 사진 촬영 경력 2년이에요. 주말·저녁에 갈 수 있어요.' } },
   m3: { id: 'm3', name: 'Sophie Lee', rating: 4.7, done: 12, langs: ['en', 'ko', 'ja'], badges: ['id'], color: '#9A6300',
-    bio: { en: 'UQ postgrad. Quick to book around Toowong and St Lucia.', ko: 'UQ 대학원생. Toowong, St Lucia 주변 빠른 배정 가능.' } },
+    bio: { en: 'UQ postgrad. Quick to book around Toowong and St Lucia.', ko: 'UQ 대학원생이에요. Toowong, St Lucia 근처라면 빠르게 갈 수 있어요.' } },
 };
 export const ME_MATE = 'm1'; // 데모: Mate 모드의 현재 사용자
 

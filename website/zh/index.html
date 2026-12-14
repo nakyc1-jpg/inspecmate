@@ -20,8 +20,11 @@
   <link rel="apple-touch-icon" href="../assets/inspecto-app-icon-1024.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500&display=swap"></noscript>
   <link rel="stylesheet" href="../styles.css">
+  <link rel="preload" as="image" href="../assets/videos/hero-poster-mobile.webp" type="image/webp" media="(max-width: 767px)" fetchpriority="high">
+  <link rel="preload" as="image" href="../assets/videos/hero-poster.webp" type="image/webp" media="(min-width: 768px)" fetchpriority="high">
 </head>
 <body>
 
@@ -46,6 +49,8 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m3.5 6.5 8.5 7 8.5-7"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></symbol>
 </svg>
 
 
@@ -92,8 +97,23 @@
 
 <main>
 
-  <!-- 2. HERO -->
-  <section class="hero">
+  <!-- 2. HERO (full-bleed background video) -->
+  <section class="hero hero-video">
+    <div class="hero-media" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 767px)" srcset="../assets/videos/hero-poster-mobile.webp" type="image/webp">
+        <source media="(max-width: 767px)" srcset="../assets/videos/hero-poster-mobile.jpg">
+        <source srcset="../assets/videos/hero-poster.webp" type="image/webp">
+        <img class="hero-poster" src="../assets/videos/hero-poster.jpg" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
+      </picture>
+      <video class="hero-bg" muted loop playsinline preload="none" disablepictureinpicture
+        data-mp4="../assets/videos/hero.mp4" data-webm="../assets/videos/hero.webm" data-mobile="../assets/videos/hero-mobile.mp4"></video>
+      <div class="hero-shade"></div>
+    </div>
+    <button class="video-toggle" type="button" hidden aria-label="暂停背景视频" data-pause-label="暂停背景视频" data-play-label="播放背景视频">
+      <svg class="i-pause" aria-hidden="true"><use href="#i-pause"/></svg>
+      <svg class="i-play" aria-hidden="true"><use href="#i-play"/></svg>
+    </button>
     <div class="container hero-grid">
       <div>
         <p class="where"><svg aria-hidden="true"><use href="#i-pin"/></svg> 昆士兰州布里斯班 · 住宅租赁</p>
@@ -124,7 +144,6 @@
       </div>
 
       <div class="hero-art">
-        <img src="../assets/img/hero-living-room.svg" alt="开放看房时，Mate用平板电脑填写带有房间评分的客厅报告" width="1200" height="900" fetchpriority="high">
         <div class="stat-chip"><b><svg aria-hidden="true"><use href="#i-pin"/></svg></b> GPS签到 · 距房源80米</div>
       </div>
     </div>

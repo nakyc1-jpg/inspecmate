@@ -106,4 +106,54 @@
   } else {
     items.forEach(function (el) { el.classList.add('in'); });
   }
+
+  /* hero background video: poster first, video after load; respects reduced motion and data saver */
+  var video = document.querySelector('.hero-bg');
+  var toggle = document.querySelector('.video-toggle');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var saveData = navigator.connection && navigator.connection.saveData;
+  if (video && !reduce && !saveData) {
+    var userPaused = false;
+    var small = window.matchMedia('(max-width: 767px)').matches;
+    var sources = small
+      ? [[video.dataset.mobile, 'video/mp4']]
+      : [[video.dataset.webm, 'video/webm'], [video.dataset.mp4, 'video/mp4']];
+    var start = function () {
+      sources.forEach(function (s) {
+        if (!s[0]) return;
+        var el = document.createElement('source');
+        el.src = s[0]; el.type = s[1];
+        video.appendChild(el);
+      });
+      video.preload = 'auto';
+      video.load();
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    };
+    video.addEventListener('playing', function () {
+      video.classList.add('is-playing');
+      if (toggle) toggle.hidden = false;
+    });
+    // load after the page (and its poster) has finished, so the video never delays first paint
+    if (document.readyState === 'complete') setTimeout(start, 200);
+    else window.addEventListener('load', function () { setTimeout(start, 200); });
+
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        userPaused = !video.paused;
+        if (userPaused) video.pause(); else video.play();
+        toggle.classList.toggle('is-paused', userPaused);
+        toggle.setAttribute('aria-label', userPaused ? toggle.dataset.playLabel : toggle.dataset.pauseLabel);
+      });
+    }
+    // pause when the hero is off screen
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!video.classList.contains('is-playing') || userPaused) return;
+          if (en.isIntersecting) video.play(); else video.pause();
+        });
+      }, { threshold: 0.05 }).observe(video.closest('.hero'));
+    }
+  }
 })();

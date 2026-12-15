@@ -235,13 +235,16 @@
       <div class="section-head reveal">
         <div><p class="eyebrow">Why Inspecto</p><h2 class="h2" id="why-title">See the place without being there.</h2></div>
       </div>
-      <ol class="why-list">
+      <div class="why-wrap">
+        <div class="why-photo reveal"><img src="assets/img/why-report.webp" alt="" width="1000" height="1250" loading="lazy" decoding="async"></div>
+        <ol class="why-list">
         <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-tag"/></svg></span><div><h3 class="h3">From A$49</h3><p class="body">Only need a photo report? Start with Basic. All prices include GST.</p></div></li>
         <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-users"/></svg></span><div><h3 class="h3">You choose your Mate</h3><p class="body">See each Mate’s rating and completed jobs before you decide.</p></div></li>
         <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-shield"/></svg></span><div><h3 class="h3">Payment protection</h3><p class="body">Your Mate is paid only after you confirm, and you have 48 hours to report a problem.</p></div></li>
         <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-pin"/></svg></span><div><h3 class="h3">Proof of visit</h3><p class="body">The GPS check-in time and the distance from the property are recorded in your report.</p></div></li>
         <li class="reveal"><span class="why-ico"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><div><h3 class="h3">Mates who speak your language</h3><p class="body">Every Mate’s profile shows the languages they speak: English, Korean, Japanese, Chinese or Spanish. When you post a request, pick the language you’d like and Mates who speak it appear first. The app itself works in all five languages.</p></div></li>
       </ol>
+      </div>
       <div class="wide-art reveal">
         <img src="assets/img/house-for-lease.webp" alt="A raised Brisbane house with a For Lease sign and a “Mate checked in” badge" width="1600" height="679" loading="lazy" decoding="async"><span class="photo-tag tr" aria-hidden="true">Mate checked in</span>
       </div>
@@ -278,24 +281,28 @@
       <div class="section-head reveal"><h2 class="h2" id="who-title">Who uses Inspecto</h2></div>
       <div class="carousel-track" tabindex="0" aria-label="Who uses Inspecto">
         <article class="way">
+          <img class="way-photo" src="assets/img/who-1.webp" alt="" width="800" height="600" loading="lazy" decoding="async">
           <span class="ico"><svg aria-hidden="true"><use href="#i-globe"/></svg></span>
           <h3 class="h3">Moving from overseas</h3>
           <p class="body">International students, working holiday makers and new migrants securing a home before they land.</p>
           <a class="link" href="#request">Post a request</a>
         </article>
         <article class="way">
+          <img class="way-photo" src="assets/img/who-2.webp" alt="" width="800" height="600" loading="lazy" decoding="async">
           <span class="ico"><svg aria-hidden="true"><use href="#i-route"/></svg></span>
           <h3 class="h3">Moving from another city</h3>
           <p class="body">Relocating to Brisbane from another state or city, and can’t fly up for every viewing.</p>
           <a class="link" href="#request">Post a request</a>
         </article>
         <article class="way">
+          <img class="way-photo" src="assets/img/who-3.webp" alt="" width="800" height="600" loading="lazy" decoding="async">
           <span class="ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
           <h3 class="h3">Working during the day</h3>
           <p class="body">Inspections fall in office hours. Keep your day — your Mate goes instead.</p>
           <a class="link" href="#request">Post a request</a>
         </article>
         <article class="way">
+          <img class="way-photo" src="assets/img/who-4.webp" alt="" width="800" height="600" loading="lazy" decoding="async">
           <span class="ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span>
           <h3 class="h3">Too many inspections at once</h3>
           <p class="body">Two good places at the same time? Go to one and send a Mate to the other.</p>
@@ -447,10 +454,9 @@
   <!-- 10. TRUST & SAFETY -->
   <section class="section" id="trust" aria-labelledby="trust-title">
     <div class="container biz">
-      <div class="biz-tiles reveal">
-        <div class="biz-tile"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88S22 58 22 38a28 28 0 0 1 56 0c0 20-28 50-28 50z" fill="#F2A93B"/><circle cx="50" cy="38" r="11" fill="#14201C"/></svg><span>GPS check-in</span></div>
-        <div class="biz-tile"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 24a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H38L22 80V66h-2a8 8 0 0 1-8-8z" fill="#F6F5F2"/><rect x="22" y="30" width="22" height="8" rx="3" fill="#D3CDBF"/><rect x="48" y="30" width="22" height="8" rx="3" fill="#14201C"/><rect x="22" y="46" width="30" height="8" rx="3" fill="#14201C"/><circle cx="76" cy="72" r="16" fill="#0F6B5C"/><rect x="69" y="70" width="14" height="10" rx="2" fill="#F6F5F2"/><path d="M71 70v-3a5 5 0 0 1 10 0v3" stroke="#F6F5F2" stroke-width="3" fill="none"/></svg><span>Protected chat</span></div>
-        <div class="biz-tile"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="24" width="80" height="54" rx="8" fill="#2E8A78"/><rect x="10" y="36" width="80" height="10" fill="#14201C"/><rect x="20" y="58" width="26" height="8" rx="3" fill="#F6F5F2"/><circle cx="74" cy="62" r="7" fill="#F2A93B"/><circle cx="64" cy="62" r="7" fill="#F2A93B" opacity=".6"/></svg><span>Secure payments</span></div>
+      <div class="trust-art reveal">
+        <img src="assets/img/trust-checkin.webp" alt="" width="1200" height="960" loading="lazy" decoding="async">
+        <ul class="trust-chips"><li><svg aria-hidden="true"><use href="#i-pin"/></svg>GPS check-in</li><li><svg aria-hidden="true"><use href="#i-chat"/></svg>Protected chat</li><li><svg aria-hidden="true"><use href="#i-shield"/></svg>Secure payments</li></ul>
       </div>
       <div class="reveal">
         <p class="eyebrow">Trust & safety</p>

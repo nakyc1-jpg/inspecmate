@@ -12,9 +12,9 @@
   --amber-ink: #B86E00;
 
   /* dark mood */
-  --ink: #0C1311;
-  --ink-2: #151F1C;          /* card surface */
-  --ink-3: #1E2A26;          /* raised / hover */
+  --ink: #1A2824;            /* lightened 12/15 (was #0C1311) */
+  --ink-2: #23332E;          /* card surface */
+  --ink-3: #2D3F39;          /* raised / hover */
   --on-ink: #F6F5F2;
   --on-ink-muted: #A3ADA8;
   --line-dark: rgba(246, 245, 242, .12);
@@ -106,7 +106,7 @@ button { cursor: pointer; }
 .round svg { width: 20px; height: 20px; }
 
 /* ---------- 1. header ---------- */
-.site-header { position: sticky; top: 0; z-index: 50; background: rgba(12, 19, 17, .88); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.site-header { position: sticky; top: 0; z-index: 50; background: rgba(26, 40, 36, .88); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px); border-bottom: 1px solid transparent; transition: border-color .2s; }
 .site-header.scrolled { border-bottom-color: var(--line-dark); }
 .header-inner { height: var(--header-h); display: flex; align-items: center; gap: 24px; }
 .logo img { height: 28px; width: auto; }
@@ -496,12 +496,14 @@ html[lang="ko"] .quote blockquote, html[lang="ko"] .earn-card .big, html[lang="k
 .hero-bg { opacity: 0; transition: opacity .8s ease; }
 .hero-bg.is-playing { opacity: 1; }
 .hero-shade { position: absolute; inset: 0; background:
-  linear-gradient(90deg, rgba(12, 19, 17, .94) 0%, rgba(12, 19, 17, .84) 32%, rgba(12, 19, 17, .3) 62%, rgba(12, 19, 17, .06) 100%),
-  linear-gradient(0deg, rgba(12, 19, 17, .9) 0%, rgba(12, 19, 17, 0) 24%),
-  linear-gradient(180deg, rgba(12, 19, 17, .5) 0%, rgba(12, 19, 17, 0) 16%); }
+  linear-gradient(90deg, rgba(16, 26, 23, .66) 0%, rgba(16, 26, 23, .46) 34%, rgba(16, 26, 23, .1) 60%, rgba(16, 26, 23, 0) 100%),
+  linear-gradient(0deg, rgba(26, 40, 36, .75) 0%, rgba(26, 40, 36, 0) 22%),
+  linear-gradient(180deg, rgba(16, 26, 23, .22) 0%, rgba(16, 26, 23, 0) 14%); }
+.hero-poster, .hero-bg { filter: brightness(1.16) contrast(1.03) saturate(1.06); }
+.hero-video .h1, .hero-video .hero-sub, .hero-video .lead, .hero-video .where { text-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 2px 18px rgba(0, 0, 0, .35); }
 .hero-video .hero-grid { width: 100%; }
 .hero-video .where { color: var(--on-ink); }
-.hero-video .lead { color: rgba(246, 245, 242, .78); }
+.hero-video .lead { color: rgba(246, 245, 242, .92); }
 .hero-video .field { background: rgba(21, 31, 28, .86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .hero-video .hero-art { aspect-ratio: auto; background: none; border-radius: 0; overflow: visible; display: flex; justify-content: flex-end; align-self: end; }
 .hero-video .stat-chip { position: static; }
@@ -517,8 +519,8 @@ html[lang="ko"] .quote blockquote, html[lang="ko"] .earn-card .big, html[lang="k
   .hero.hero-video { align-items: flex-end; min-height: calc(100svh - var(--header-h)); padding: 132px 0 32px; }
   .hero-poster, .hero-bg { object-position: 50% 30%; }
   .hero-shade { background:
-    linear-gradient(0deg, rgba(12, 19, 17, .97) 0%, rgba(12, 19, 17, .92) 46%, rgba(12, 19, 17, .45) 70%, rgba(12, 19, 17, .2) 100%),
-    linear-gradient(180deg, rgba(12, 19, 17, .55) 0%, rgba(12, 19, 17, 0) 22%); }
+    linear-gradient(0deg, rgba(26, 40, 36, .94) 0%, rgba(22, 34, 30, .74) 42%, rgba(16, 26, 23, .25) 68%, rgba(16, 26, 23, .05) 100%),
+    linear-gradient(180deg, rgba(16, 26, 23, .3) 0%, rgba(16, 26, 23, 0) 20%); }
   .hero-video .hero-art { position: absolute; top: 20px; left: var(--gutter); right: 76px; display: block; }
   .hero-video .stat-chip { display: inline-flex; font-size: 13px; padding: 8px 14px 8px 8px; }
   .hero-video .stat-chip b { width: 28px; height: 28px; }
@@ -529,8 +531,8 @@ html[lang="ko"] .quote blockquote, html[lang="ko"] .earn-card .big, html[lang="k
 }
 @media (min-width: 768px) and (max-width: 959px) {
   .hero-shade { background:
-    linear-gradient(90deg, rgba(12, 19, 17, .92) 0%, rgba(12, 19, 17, .8) 55%, rgba(12, 19, 17, .4) 100%),
-    linear-gradient(0deg, rgba(12, 19, 17, .9) 0%, rgba(12, 19, 17, 0) 24%); }
+    linear-gradient(90deg, rgba(16, 26, 23, .74) 0%, rgba(16, 26, 23, .55) 55%, rgba(16, 26, 23, .2) 100%),
+    linear-gradient(0deg, rgba(26, 40, 36, .8) 0%, rgba(26, 40, 36, 0) 24%); }
 }
 
 /* Photo overlay tags (realistic photos replaced the flat illustrations, 12/14) */

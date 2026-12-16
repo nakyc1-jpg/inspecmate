@@ -505,3 +505,20 @@ export async function getMateArea(userId: string): Promise<MateArea | null> {
 }
 export const setMateArea = (a: MateArea) => rpc('set_mate_area', { p_lat: a.lat, p_lng: a.lng, p_label: a.label });
 export const clearMateArea = () => rpc('clear_mate_area', {});
+
+/** 관리자: 아직 Mate가 정해지지 않은 의뢰 (supabase_admin_open_jobs.sql) */
+export interface AdminOpenJob {
+  id: string; createdAt: string; address: string; suburb: string; date: string; time: string;
+  tier: string; priceCents: number; rent: number; applicants: number; alertStage: number;
+  /** 매물 10km 안에 알림 위치를 둔 Mate 수. 주소 좌표를 못 찾았으면 null */
+  matesNear: number | null; prefLang: string | null; requesterId: string; requesterName: string; past: boolean;
+}
+export async function adminOpenJobs(days = 60): Promise<AdminOpenJob[]> {
+  const rows = (ok(await db().rpc('admin_open_jobs', { p_days: days })) as any[]) ?? [];
+  return rows.map(r => ({
+    id: r.id, createdAt: r.created_at, address: r.address, suburb: r.suburb, date: r.inspect_date, time: r.inspect_time,
+    tier: r.tier, priceCents: r.price_cents ?? 0, rent: r.rent ?? 0, applicants: r.applicants ?? 0, alertStage: r.alert_stage ?? 0,
+    matesNear: r.has_geo ? (r.mates_near ?? 0) : null, prefLang: r.pref_lang ?? null,
+    requesterId: r.requester_id, requesterName: r.requester_name ?? '', past: !!r.past,
+  }));
+}

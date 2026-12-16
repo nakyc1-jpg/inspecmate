@@ -92,6 +92,13 @@ export interface Job {
   prefLang?: SpokenId;
   /** 의뢰인의 문제 제기 (의뢰인 본인과 담당 Mate만). supabase_disputes.sql 실행 전이면 없음 */
   dispute?: Dispute;
+  /** 큰 집 추가 요금(A$). 서버가 침실 수로 계산 (supabase_price_extras.sql 실행 뒤) */
+  surcharge?: number;
+  /** 의뢰인이 올린 금액(A$, 부스트). 100% Mate 몫 */
+  boost?: number;
+  /** 의뢰 등록·마지막 부스트 시각 (ISO). 부스트는 그 뒤 1시간이 지나야 할 수 있어요 */
+  createdAt?: string;
+  boostedAt?: string;
 }
 
 /** 문제 제기 카테고리. no_call은 영상통화가 있는 등급(Premium)에서만 보여요 */
@@ -157,7 +164,27 @@ export const welcomePrice = (id: TierId) => cents(tierOf(id).price * (1 - WELCOM
 export interface Credit { id: string; tier: TierId; expiresAt: string }
 /** 내 할인 현황: 신규 쿠폰 대상 여부 + 사용 가능한 묶음권 쿠폰 (유효기간 빠른 순) */
 export interface Promos { welcome: boolean; credits: Credit[] }
-export const payout = (job: Job) => +(tierOf(job.tier).price * (1 - FEE)).toFixed(2);
+
+/*
+ * 큰 집 추가 요금·부스트 (2026-12-16 YC 결정). 실제 금액은 서버(supabase_price_extras.sql)가 정하고, 여기 값은 화면 표시용입니다.
+ * - 큰 집: 침실 4개 +A$15, 5개 이상 +A$25. 기본 가격처럼 Mate 80% / Inspecto 20%.
+ * - 부스트: 등록 1시간 뒤에도 지원한 Mate가 없으면 +A$10 또는 +A$20 (합계). 100% Mate 몫.
+ * - 묶음권 쿠폰은 기본 가격만 대신하고, 추가 요금·부스트는 카드로 결제. 신규 10% 할인은 기본 가격에만.
+ */
+export const surchargeFor = (bedrooms?: number) => (bedrooms ?? 0) >= 5 ? 25 : bedrooms === 4 ? 15 : 0;
+export const BOOSTS = [10, 20];
+export const BOOST_WAIT_MS = 60 * 60 * 1000;
+/** 추가 요금 + 부스트 */
+export const extrasOf = (job: Job) => (job.surcharge ?? 0) + (job.boost ?? 0);
+/** 의뢰인 결제 금액 (할인 전) */
+export const jobPrice = (job: Job) => tierOf(job.tier).price + extrasOf(job);
+/** Mate 몫: (기본 + 큰 집 추가 요금)의 80% + 부스트 100% */
+export const payout = (job: Job) => +((tierOf(job.tier).price + (job.surcharge ?? 0)) * (1 - FEE) + (job.boost ?? 0)).toFixed(2);
+/** 부스트를 할 수 있는 때 (ms). 등록(또는 마지막 부스트) 1시간 뒤 */
+export const boostReadyAt = (job: Job) => {
+  const from = job.boostedAt ?? job.createdAt;
+  return from ? new Date(from).getTime() + BOOST_WAIT_MS : 0;
+};
 
 /*
  * 리포트 구조 (DB 변경 없이 scores/notes의 키로 표현)
@@ -244,6 +271,8 @@ export function seedJobs(): Job[] {
         video: { seconds: 128 },
       } },
     { id: 'j2', mine: true, requester: 'Me', address: '5 Sylvan Rd', suburb: 'Toowong', rent: 560, date: addDays(2), time: '16:30', agent: 'Place Toowong · Marcus', tier: 'basic', notes: 'How far is the nearest bus stop to UQ?', status: 'open', km: 2.4, applicants: ['m2', 'm3'], prefLang: 'ko' },
+    // 큰 집(침실 4개) + 아직 지원자 없음 → 부스트 카드 예시
+    { id: 'j11', mine: true, requester: 'Me', address: '27 Jubilee Tce', suburb: 'Bardon', rent: 950, date: addDays(3), time: '09:30', agent: 'Belle Property Bardon · Sam', tier: 'standard', notes: '', status: 'open', km: 3.2, applicants: [], propertyType: 'house', bedrooms: 4, bathrooms: 2, parking: 2, surcharge: 15 },
     { id: 'j10', mine: true, requester: 'Me', address: '9/120 Wickham Tce', suburb: 'Spring Hill', rent: 680, date: addDays(1), time: '14:00', agent: 'Ray White Spring Hill · Chloe', tier: 'premium', notes: 'Please show me the view from the balcony on the call.', status: 'assigned', km: 1.1, applicants: ['m1'], mateId: 'm1', paid: true, propertyType: 'apartment', bedrooms: 1, bathrooms: 1, parking: 1, priorities: ['light'] },
     { id: 'j3', mine: true, requester: 'Me', address: '3/17 Merthyr Rd', suburb: 'New Farm', rent: 650, date: addDays(-9), time: '10:00', agent: 'McGrath New Farm · Lily', tier: 'basic', notes: '', status: 'completed', km: 3.1, applicants: ['m1'], mateId: 'm1', paid: true,
       checkIn: { time: '09:55', note: 'within 20 m of the property' },

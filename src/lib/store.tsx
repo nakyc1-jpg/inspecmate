@@ -10,7 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { MATES, ME_MATE, VIDEO, addDays, nowTime, seedJobs, type CallContact, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
+import { MATES, ME_MATE, VIDEO, addDays, nowTime, surchargeFor, seedJobs, type CallContact, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
@@ -55,7 +55,9 @@ interface Store {
   cancel: (jobId: string) => Promise<boolean>;
   apply: (jobId: string) => Promise<boolean>;
   /** 의뢰인이 Mate를 선택하고 바로 결제. 결제가 확인되면 true. 금액은 리포트 확인 전까지 보관됩니다. */
-  bookAndPay: (jobId: string, mateId: string) => Promise<boolean | null>;
+  bookAndPay: (jobId: string, mateId: string, useCredit?: boolean) => Promise<boolean | null>;
+  /** 부스트: 지원한 Mate가 없을 때 금액 올리고 더 넓게 다시 알리기. amount = 올린 뒤 합계(A$10 또는 20) */
+  boost: (jobId: string, amount: number) => Promise<boolean>;
   /** 할인 현황 (신규 쿠폰 대상 여부, 사용 가능한 묶음권 쿠폰) */
   promos: Promos;
   /** 3회 묶음권 구매 (Stripe 결제). 쿠폰이 발급되면 true */
@@ -234,7 +236,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     const id = 'j' + Date.now();
     const { photo, photoUri, ...rest } = input;
-    setJobs(js => [{ ...rest, photo: photoUri || photo, id, mine: true, requester: 'Me', status: 'open', km: 1.4, applicants: [] }, ...js]);
+    setJobs(js => [{ ...rest, photo: photoUri || photo, id, mine: true, requester: 'Me', status: 'open', km: 1.4, applicants: [], surcharge: surchargeFor(rest.bedrooms) || undefined }, ...js]);
     // 데모: 잠시 후 다른 Mate가 지원하는 상황을 흉내냅니다.
     timers.current.push(setTimeout(() => {
       let applied = false;
@@ -260,15 +262,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   }, [run, meId]);
 
-  const bookAndPay = useCallback(async (jobId: string, mateId: string) => {
+  const bookAndPay = useCallback(async (jobId: string, mateId: string, useCredit = false) => {
     if (!LIVE) {
+      const job = jobs.find(j => j.id === jobId);
+      const credit = useCredit && job ? promos.credits.find(c => c.tier === job.tier) : undefined;
       setJobs(js => js.map(j => (j.id === jobId && j.status === 'open' ? { ...j, status: 'assigned', mateId, paid: true } : j)));
-      setPromos(p => ({ ...p, welcome: false })); // 데모: 첫 예약에 신규 쿠폰 사용
+      setPromos(p => ({ welcome: false, credits: credit ? p.credits.filter(c => c.id !== credit.id) : p.credits })); // 데모: 첫 예약에 신규 쿠폰 사용
       return true;
     }
     try {
       const back = Linking.createURL(`/job/${jobId}`);
-      const { url } = await live.createCheckout(jobId, mateId, back);
+      const { url } = await live.createCheckout(jobId, mateId, back, useCredit);
       await openStripe(url, back);
       // 결제 확인은 Stripe 웹훅이 서버에서 처리합니다. 반영될 때까지 잠시 기다립니다.
       for (let i = 0; i < 8; i++) {
@@ -281,7 +285,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setToast(tRef.current('error', { msg: (e as Error).message }));
       return null; // 오류 안내를 '결제 확인 중' 안내로 덮어쓰지 않도록
     }
-  }, [refresh]);
+  }, [refresh, jobs, promos.credits]);
 
   const buyBundle = useCallback(async (tier: TierId) => {
     if (!LIVE) {
@@ -318,6 +322,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     patch(jobId, { status: 'assigned', mateId, paid: true });
     return true;
   }, [run, jobs, promos.credits, patch]);
+
+  const boost = useCallback(async (jobId: string, amount: number) => {
+    if (LIVE) return run(() => live.boostJob(jobId, Math.round(amount * 100)));
+    patch(jobId, { boost: amount, boostedAt: new Date().toISOString() });
+    return true;
+  }, [run, patch]);
 
   const checkIn = useCallback(async (jobId: string, demoNote: string) => {
     if (!LIVE) {
@@ -453,10 +463,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
-    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
+    create, cancel, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast,
-    create, cancel, apply, bookAndPay, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
+    create, cancel, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

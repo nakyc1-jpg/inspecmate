@@ -101,16 +101,28 @@ Deno.serve(handler(async req => {
     if (!intent) throw new HttpError(409, 'No Stripe payment to refund');
     const refundCents = Math.round(pay.amount_cents * share);
     const payoutCents = Math.round(pay.payout_cents * (1 - share));
+    // 묶음권 쿠폰 + 카드(추가 요금·부스트) 예약: 카드로 낸 추가 금액도 같은 비율로 그 카드에 환불해요
+    const extraIntent: string | null = pay.coupon === 'credit' && pay.extra_payment_intent_id ? pay.extra_payment_intent_id : null;
+    const extraRefund = extraIntent ? Math.round(Number(pay.extra_cents ?? 0) * share) : 0;
+    const mainRefund = refundCents - extraRefund;
+    const extraPayout = Math.round(Number(pay.extra_payout_cents ?? 0) * (1 - share));
 
-    // 먼저 Mate 지급액을 줄이고(남은 금액의 80%), 환불한 뒤 지급
-    await admin.from('payments').update({ payout_cents: payoutCents, fee_cents: pay.amount_cents - refundCents - payoutCents, updated_at: new Date().toISOString() }).eq('id', pay.id);
+    // 먼저 Mate 지급액을 줄이고(남은 금액 기준), 환불한 뒤 지급
+    await admin.from('payments').update({
+      payout_cents: payoutCents, fee_cents: pay.amount_cents - refundCents - payoutCents,
+      ...(extraIntent ? { extra_payout_cents: extraPayout } : {}), updated_at: new Date().toISOString(),
+    }).eq('id', pay.id);
     try {
-      if (refundCents > 0) {
-        await stripe.refunds.create({ payment_intent: intent, amount: refundCents, metadata: { job_id: job.id, reason: `dispute ${pct}%` } },
+      if (mainRefund > 0) {
+        await stripe.refunds.create({ payment_intent: intent, amount: mainRefund, metadata: { job_id: job.id, reason: `dispute ${pct}%` } },
           { idempotencyKey: `dispute-partial-${pay.id}` });
       }
+      if (extraIntent && extraRefund > 0) {
+        await stripe.refunds.create({ payment_intent: extraIntent, amount: extraRefund, metadata: { job_id: job.id, reason: `dispute ${pct}% (extras)` } },
+          { idempotencyKey: `dispute-partial-extra-${pay.id}` });
+      }
     } catch (e) {
-      await admin.from('payments').update({ payout_cents: pay.payout_cents, fee_cents: pay.fee_cents }).eq('id', pay.id);
+      await admin.from('payments').update({ payout_cents: pay.payout_cents, fee_cents: pay.fee_cents, ...(extraIntent ? { extra_payout_cents: pay.extra_payout_cents } : {}) }).eq('id', pay.id);
       throw e;
     }
     await admin.from('disputes').update({
@@ -142,6 +154,10 @@ Deno.serve(handler(async req => {
         const { error } = await admin.from('credits').update({ status: 'available', job_id: null, used_at: null, expires_at: exp }).eq('id', pay.credit_id);
         if (error) throw error;
       }
+      // 추가 요금·부스트를 카드로 냈으면 그 카드 결제는 전액 환불
+      if (pay.extra_payment_intent_id) {
+        await stripe.refunds.create({ payment_intent: pay.extra_payment_intent_id }, { idempotencyKey: `dispute-refund-extra-${pay.id}` });
+      }
     } else if (pay.payment_intent_id) {
       await stripe.refunds.create({ payment_intent: pay.payment_intent_id }, { idempotencyKey: `dispute-refund-${pay.id}` });
     } else {
@@ -154,7 +170,7 @@ Deno.serve(handler(async req => {
   }
 
   await admin.from('payments').update({ status: 'refunded', updated_at: new Date().toISOString() }).eq('id', pay.id);
-  await admin.from('disputes').update({ status: 'refunded', refund_pct: 100, refund_cents: pay.coupon === 'credit' ? 0 : pay.amount_cents, admin_note: adminNote, resolved_at: new Date().toISOString() }).eq('job_id', job.id);
+  await admin.from('disputes').update({ status: 'refunded', refund_pct: 100, refund_cents: pay.coupon === 'credit' ? Number(pay.extra_payment_intent_id ? pay.extra_cents ?? 0 : 0) : pay.amount_cents, admin_note: adminNote, resolved_at: new Date().toISOString() }).eq('job_id', job.id);
   await notify(job.requester_id, 'refund_client', job.id, `/job/${job.id}`, address);
   await notify(job.mate_id, 'refund_mate', job.id, `/task/${job.id}`, address);
   return json({ status: 'refunded' });

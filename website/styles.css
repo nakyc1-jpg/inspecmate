@@ -574,3 +574,13 @@ html[lang="ko"] .quote blockquote, html[lang="ko"] .earn-card .big, html[lang="k
   .trust-chips li { font-size: 12px; padding: 5px 10px 5px 5px; gap: 6px; }
   .trust-chips svg { width: 20px; height: 20px; padding: 4px; }
 }
+
+/* Founder story (12/16) */
+.story { max-width: 720px; padding-left: 28px; border-left: 3px solid var(--amber); }
+.story-text p { font-size: 19px; line-height: 32px; color: var(--on-ink); margin: 20px 0 0; }
+.story-text p:first-child { margin-top: 28px; }
+.story-sign { margin: 28px 0 0; font-size: 15px; font-weight: 600; color: var(--on-ink-muted); }
+@media (max-width: 719px) {
+  .story { padding-left: 20px; }
+  .story-text p { font-size: 17px; line-height: 29px; }
+}

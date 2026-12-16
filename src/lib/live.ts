@@ -3,6 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { Platform } from 'react-native';
+import * as tus from 'tus-js-client';
 
 import { isSpoken, parseSpoken, type SpokenId } from './domain';
 import type { BadgeId, CallApp, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
@@ -275,34 +276,42 @@ export async function submitReport(jobId: string, r: Omit<Report, 'submittedAt'>
 }
 
 /*
- * 큰 파일(영상)을 진행률과 함께 Storage에 올립니다. supabase-js의 upload는 진행률을 주지 않아
- * Storage REST API에 XMLHttpRequest로 직접 보냅니다. 휴대폰은 파일을 메모리에 다 읽지 않고 그대로 보냅니다.
+ * 큰 파일(영상, 최대 300MB)을 Supabase의 "이어 올리기"(TUS) 방식으로 6MB씩 나눠 올립니다.
+ * 휴대폰 신호가 잠깐 끊겨도 처음부터가 아니라 끊긴 조각부터 자동으로 다시 올려요.
+ * 업로드가 길어져도 로그인 토큰이 만료되지 않게 조각마다 최신 토큰을 넣습니다.
  */
 async function uploadWithProgress(bucket: string, path: string, uri: string, type: string, onProgress?: (p: number) => void) {
   const { data } = await db().auth.getSession();
-  const token = data.session?.access_token;
-  if (!token) throw new Error('Not signed in');
-  const form = new FormData();
-  form.append('cacheControl', '3600');
-  const name = path.split('/').pop()!;
-  if (Platform.OS === 'web') form.append('', await (await fetch(uri)).blob(), name);
-  else form.append('', { uri, name, type } as unknown as Blob);
+  if (!data.session?.access_token) throw new Error('Not signed in');
+  const file: any = Platform.OS === 'web' ? await (await fetch(uri)).blob() : { uri, name: path.split('/').pop(), type };
 
   await new Promise<void>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${SUPABASE_URL}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`);
-    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-    xhr.setRequestHeader('apikey', SUPABASE_KEY);
-    xhr.setRequestHeader('x-upsert', 'false');
-    xhr.upload.onprogress = e => { if (e.lengthComputable && e.total) onProgress?.(e.loaded / e.total); };
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) { onProgress?.(1); resolve(); return; }
-      let msg = `HTTP ${xhr.status}`;
-      try { const j = JSON.parse(xhr.responseText); msg = j.message || j.error || msg; } catch {}
-      reject(new Error(/maximum allowed size|too large|413/i.test(msg + xhr.status) ? 'VIDEO_TOO_LARGE' : msg));
-    };
-    xhr.onerror = () => reject(new Error('VIDEO_NETWORK'));
-    xhr.send(form);
+    const upload = new tus.Upload(file, {
+      endpoint: `${SUPABASE_URL}/storage/v1/upload/resumable`,
+      retryDelays: [0, 2000, 5000, 10000, 20000, 30000],
+      headers: { apikey: SUPABASE_KEY, 'x-upsert': 'false' },
+      uploadDataDuringCreation: true,
+      removeFingerprintOnSuccess: true,
+      storeFingerprintForResuming: false,
+      fingerprint: async () => `inspecto-${bucket}-${path}`,
+      chunkSize: 6 * 1024 * 1024, // Supabase는 6MB 조각만 받아요 (바꾸면 안 돼요)
+      metadata: { bucketName: bucket, objectName: path, contentType: type, cacheControl: '3600' },
+      onBeforeRequest: async req => {
+        const { data: s } = await db().auth.getSession();
+        if (s.session?.access_token) req.setHeader('Authorization', `Bearer ${s.session.access_token}`);
+      },
+      onProgress: (sent, total) => { if (total) onProgress?.(sent / total); },
+      onSuccess: () => { onProgress?.(1); resolve(); },
+      onError: err => {
+        const res = (err as tus.DetailedError).originalResponse;
+        const status = res?.getStatus() ?? 0;
+        const msg = `${status} ${res?.getBody() ?? ''} ${err.message}`;
+        if (status === 413 || /maximum allowed size|too large|exceeded/i.test(msg)) reject(new Error('VIDEO_TOO_LARGE'));
+        else if (!res || status === 0) reject(new Error('VIDEO_NETWORK'));
+        else reject(new Error(msg.trim()));
+      },
+    });
+    upload.start();
   });
 }
 

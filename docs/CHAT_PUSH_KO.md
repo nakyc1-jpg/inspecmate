@@ -63,7 +63,7 @@
 
 ### 3-2. 안드로이드 알림용 Firebase 설정
 1. https://console.firebase.google.com → **프로젝트 추가** (이름: inspecmate, Google 애널리틱스는 꺼도 됨)
-2. 프로젝트 화면에서 **안드로이드 아이콘** 클릭 → 패키지 이름에 `com.inspecmate.app` 입력 → 앱 등록
+2. 프로젝트 화면에서 **안드로이드 아이콘** 클릭 → 패키지 이름에 `au.com.inspectorentals.app` 입력 → 앱 등록
 3. **google-services.json** 다운로드 → 앱 폴더(package.json 있는 곳)에 넣기
 4. `app.json`의 `"android": {` 안에 한 줄 추가:
    ```json

@@ -16,8 +16,11 @@ export const LEGAL_VERSION = '2026-12-13';
 /** 점검 24시간 이내 의뢰인 취소 시 환불 비율 (%) */
 export const LATE_CANCEL_REFUND_PCT = 75;
 
-export type LegalId = 'terms' | 'refunds' | 'privacy';
+export type LegalId = 'terms' | 'refunds' | 'privacy' | 'delete';
+/** 가입 때 동의하는 문서 */
 export const LEGAL_IDS: LegalId[] = ['terms', 'refunds', 'privacy'];
+/** 웹 주소로 열 수 있는 모든 문서 (delete = 계정 삭제 안내, 스토어 등록에 쓰는 주소) */
+export const LEGAL_PAGES: LegalId[] = [...LEGAL_IDS, 'delete'];
 export type LegalDoc = { title: string; sections: { h: string; p: string[] }[] };
 
 const B = BUSINESS;
@@ -161,7 +164,26 @@ const en: Record<LegalId, LegalDoc> = {
         'Information is sent over encrypted connections and access is limited by account. We keep it only as long as we need it for the service, for disputes and for legal (including tax) record-keeping.',
       ] },
       { h: 'Access, correction and complaints', p: [
-        `You can ask to see or correct your personal information, or to delete your account, by emailing ${B.email}. If you have a privacy complaint, contact us first. If you are not satisfied with our answer, you can complain to the Office of the Australian Information Commissioner (oaic.gov.au).`,
+        `You can ask to see or correct your personal information, by emailing ${B.email}. You can delete your account yourself in the app (My account → Delete account) or by email. If you have a privacy complaint, contact us first. If you are not satisfied with our answer, you can complain to the Office of the Australian Information Commissioner (oaic.gov.au).`,
+      ] },
+    ],
+  },
+  delete: {
+    title: 'Delete your account',
+    sections: [
+      { h: 'Delete in the app', p: [
+        'Open Inspecto, tap the person icon at the top right to open My account, then tap “Delete account” and confirm. Your account is deleted straight away.',
+        'If you have a booking in progress (paid, not yet confirmed, or under review), finish or cancel it first.',
+      ] },
+      { h: 'Ask us by email', p: [
+        `If you can't use the app, email ${B.email} from the email address on your account and ask us to delete it. We'll do it within 7 days and let you know.`,
+      ] },
+      { h: 'What we delete', p: [
+        'Your name, profile and Mate details, notification settings, saved job alert area and video call contact details. Your login email is removed, so you can no longer log in.',
+      ] },
+      { h: 'What we keep and why', p: [
+        'Records of bookings, payments, reports, reviews, chat messages and disputes are kept, because the other person in the booking still needs them and Australian law requires us to keep payment and tax records (usually for 5 years). They are no longer linked to your name.',
+        'Payment details held by Stripe are kept by Stripe under its own privacy policy.',
       ] },
     ],
   },
@@ -302,6 +324,25 @@ const ko: Record<LegalId, LegalDoc> = {
       ] },
       { h: '열람·정정·불만 제기', p: [
         `${B.email}(으)로 이메일을 보내 내 정보를 확인·정정하거나 계정 삭제를 요청할 수 있어요. 개인정보 관련 불만은 먼저 저희에게 알려 주시고, 답변이 만족스럽지 않으면 호주 정보위원회(OAIC, oaic.gov.au)에 제기할 수 있습니다.`,
+      ] },
+    ],
+  },
+  delete: {
+    title: '계정 삭제',
+    sections: [
+      { h: '앱에서 삭제하기', p: [
+        'Inspecto 앱 오른쪽 위 사람 아이콘을 눌러 내 정보를 열고, “계정 삭제”를 누른 뒤 확인해 주세요. 바로 삭제돼요.',
+        '진행 중인 예약(결제 후 확정 전, 문제 제기 중)이 있으면 먼저 마치거나 취소해 주세요.',
+      ] },
+      { h: '이메일로 요청하기', p: [
+        `앱을 쓸 수 없다면 계정에 등록된 이메일로 ${B.email}에 삭제를 요청해 주세요. 7일 안에 삭제하고 알려 드려요.`,
+      ] },
+      { h: '삭제되는 정보', p: [
+        '이름, 프로필과 Mate 정보, 알림 설정, 저장한 일감 알림 지역, 영상통화 연락처가 지워져요. 로그인 이메일도 지워져서 다시 로그인할 수 없어요.',
+      ] },
+      { h: '보관되는 정보와 이유', p: [
+        '예약·결제·리포트·리뷰·채팅·문제 제기 기록은 상대방에게도 필요하고, 호주 법에 따라 결제·세금 기록을 보관해야 해서(보통 5년) 남아요. 이 기록은 더 이상 이름과 연결되지 않아요.',
+        'Stripe가 가진 결제 정보는 Stripe 개인정보 처리방침에 따라 보관돼요.',
       ] },
     ],
   },
@@ -449,6 +490,25 @@ const ja: Record<LegalId, LegalDoc> = {
       ] },
     ],
   },
+  delete: {
+    title: 'アカウントの削除',
+    sections: [
+      { h: 'アプリで削除する', p: [
+        'Inspectoアプリ右上の人のアイコンからマイアカウントを開き、「アカウントを削除」をタップして確認してください。すぐに削除されます。',
+        '進行中の予約（支払い済みで未確定、または問題報告中）がある場合は、先に完了またはキャンセルしてください。',
+      ] },
+      { h: 'メールで依頼する', p: [
+        `アプリを使えない場合は、アカウントに登録したメールアドレスから${B.email}へ削除を依頼してください。7日以内に削除してお知らせします。`,
+      ] },
+      { h: '削除される情報', p: [
+        '名前、プロフィールとMate情報、通知設定、保存した仕事通知エリア、ビデオ通話の連絡先が削除されます。ログイン用メールも削除されるため、再びログインできなくなります。',
+      ] },
+      { h: '保管される情報とその理由', p: [
+        '予約・支払い・レポート・レビュー・チャット・問題報告の記録は、相手の方にも必要であり、オーストラリアの法律で支払い・税務記録の保管（通常5年）が求められるため残ります。これらの記録はあなたの名前とは結びつかなくなります。',
+        'Stripeが保有する支払い情報は、Stripeのプライバシーポリシーにしたがって保管されます。',
+      ] },
+    ],
+  },
 };
 
 const lateZh = late >= 100 ? '全额退款。' : late <= 0 ? '不予退款,因为 Mate 已经为您空出了时间。'
@@ -593,6 +653,25 @@ const zh: Record<LegalId, LegalDoc> = {
       ] },
     ],
   },
+  delete: {
+    title: '删除账号',
+    sections: [
+      { h: '在 App 里删除', p: [
+        '打开 Inspecto，点右上角的人像图标进入“我的账户”，再点“删除账号”并确认。账号会立即删除。',
+        '如果你有进行中的预约（已付款未确认，或问题处理中），请先完成或取消。',
+      ] },
+      { h: '通过邮件申请', p: [
+        `如果无法使用 App，请用账号绑定的邮箱发邮件到 ${B.email} 申请删除。我们会在 7 天内处理并通知你。`,
+      ] },
+      { h: '会删除的信息', p: [
+        '你的名字、资料和 Mate 信息、通知设置、保存的接单提醒区域，以及视频通话联系方式。登录邮箱也会被删除，之后无法再登录。',
+      ] },
+      { h: '会保留的信息及原因', p: [
+        '预约、付款、报告、评价、聊天和问题反馈记录会保留，因为对方仍需要这些记录，且澳大利亚法律要求保存付款和税务记录（通常 5 年）。这些记录不再与你的名字关联。',
+        'Stripe 持有的付款信息由 Stripe 按其隐私政策保存。',
+      ] },
+    ],
+  },
 };
 
 const lateEs = late >= 100 ? 'Reembolso total.' : late <= 0 ? 'Sin reembolso. El Mate ya reservó ese tiempo.'
@@ -734,6 +813,25 @@ const es: Record<LegalId, LegalDoc> = {
       ] },
       { h: 'Acceso, corrección y quejas', p: [
         `Puedes pedir ver o corregir tu información personal, o eliminar tu cuenta, escribiendo a ${B.email}. Si tienes una queja de privacidad, contáctanos primero. Si no quedas satisfecho con nuestra respuesta, puedes presentar una queja ante la Office of the Australian Information Commissioner (oaic.gov.au).`,
+      ] },
+    ],
+  },
+  delete: {
+    title: 'Eliminar tu cuenta',
+    sections: [
+      { h: 'Eliminarla en la app', p: [
+        'Abre Inspecto, toca el icono de persona arriba a la derecha para abrir Mi cuenta, toca “Eliminar cuenta” y confirma. Tu cuenta se elimina al instante.',
+        'Si tienes una reserva en curso (pagada y sin confirmar, o en revisión), termínala o cancélala primero.',
+      ] },
+      { h: 'Pedirlo por email', p: [
+        `Si no puedes usar la app, escribe a ${B.email} desde el email de tu cuenta y pide que la eliminemos. Lo haremos en un plazo de 7 días y te avisaremos.`,
+      ] },
+      { h: 'Qué eliminamos', p: [
+        'Tu nombre, tu perfil y datos de Mate, tus ajustes de notificaciones, la zona guardada para avisos de trabajos y tus datos de contacto para videollamadas. También se elimina tu email de acceso, así que ya no podrás iniciar sesión.',
+      ] },
+      { h: 'Qué conservamos y por qué', p: [
+        'Conservamos los registros de reservas, pagos, informes, reseñas, mensajes y reclamaciones, porque la otra persona de la reserva aún los necesita y la ley australiana nos obliga a guardar los registros de pagos e impuestos (normalmente 5 años). Ya no están vinculados a tu nombre.',
+        'Los datos de pago que guarda Stripe se conservan según su propia política de privacidad.',
       ] },
     ],
   },

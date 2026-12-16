@@ -35,3 +35,6 @@ verify_jwt = false
 # 관리자: 문제 제기 처리 (Mate 지급 또는 환불). 함수 안에서 is_admin 확인
 [functions.resolve-dispute]
 verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true

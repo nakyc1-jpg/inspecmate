@@ -366,6 +366,9 @@ export async function saveLang(userId: string, lang: string) {
 
 /* ---------- 푸시 토큰 ---------- */
 export const registerPushToken = (token: string, platform: string) => rpc('register_push_token', { p_token: token, p_platform: platform });
+/** 계정 삭제 (서버에서 개인정보를 지우고 로그인 막기) */
+export const deleteAccount = () => callFunction<{ deleted: boolean }>('delete-account', {});
+
 export const unregisterPushToken = (token: string) => rpc('unregister_push_token', { p_token: token });
 
 /* ---------- 채팅 ---------- */

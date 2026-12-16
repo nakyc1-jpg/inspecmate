@@ -12,6 +12,7 @@ import { C, F } from '@/constants/theme';
 import { SPOKEN, type SpokenId } from '@/lib/domain';
 import { LANGS, type Key } from '@/lib/i18n';
 import { LEGAL_IDS } from '@/lib/legal';
+import { deleteAccount } from '@/lib/live';
 import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 
@@ -20,6 +21,23 @@ export default function Me() {
   const st = useSpokenT();
   const myLangs: SpokenId[] = (live ? profile?.mateLangs : mates[meId]?.langs) ?? [];
   const [saving, setSaving] = useState(false);
+  const [askDelete, setAskDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  async function doDelete() {
+    setDeleting(true);
+    try {
+      await deleteAccount();
+      showToast(t('del.done'));
+      await signOut().catch(() => {});
+      router.replace('/');
+    } catch (e) {
+      const code = (e as { details?: { code?: string } }).details?.code;
+      showToast(code === 'active_jobs' ? t('del.active') : t('error', { msg: (e as Error).message }));
+    } finally {
+      setDeleting(false);
+      setAskDelete(false);
+    }
+  }
   async function toggleSpoken(l: SpokenId) {
     const next = myLangs.includes(l) ? myLangs.filter(x => x !== l) : [...myLangs, l];
     if (!next.length) { showToast(st('needOne')); return; }
@@ -97,6 +115,15 @@ export default function Me() {
       {live && !!profile?.suspended && <T v="small" style={{ color: C.red }}>{t('chat.suspended')}</T>}
 
       {live && !!session && <Button kind="ghost" label={t('auth.signOut')} onPress={signOut} />}
+      {live && !!session && !askDelete && <Button kind="danger" small label={t('del.btn')} onPress={() => setAskDelete(true)} />}
+      {live && !!session && askDelete && (
+        <Card style={{ gap: 10, borderColor: C.red, borderWidth: 1 }}>
+          <T v="title">{t('del.title')}</T>
+          <T v="small">{t('del.body')}</T>
+          <Button kind="danger" label={t('del.confirm')} disabled={deleting} onPress={doDelete} />
+          <Button kind="ghost" label={t('del.cancel')} disabled={deleting} onPress={() => setAskDelete(false)} />
+        </Card>
+      )}
       <T v="xs" style={{ textAlign: 'center' }}>{t('me.version', { v: Constants.expoConfig?.version ?? '1.0.0' })}</T>
     </Screen>
   );

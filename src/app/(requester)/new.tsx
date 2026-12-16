@@ -8,7 +8,7 @@ import { Screen } from '@/components/screen';
 import { Button, Callout, HouseThumb, ICONS, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { PRIORITIES, PROPERTY_TYPES, allowsPriorities } from '@/lib/checklist';
-import { SPOKEN, TIERS, addDays, money, type SpokenId, type TierId } from '@/lib/domain';
+import { SPOKEN, TIERS, addDays, money, surchargeFor, type SpokenId, type TierId } from '@/lib/domain';
 import { formatDate, type Key } from '@/lib/i18n';
 import { agentLine, listingFromText, listingSource, lookupListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
 import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
@@ -242,11 +242,15 @@ export default function NewRequest() {
                 <Row><T v="body" style={{ fontWeight: '600' }}>{t(`tier.${tier.id}` as Key)}</T>{tier.popular && <Pill label={t('tier.tag')} tone="blue" />}</Row>
                 <T v="xs">{t(`tier.${tier.id}.desc` as Key)}</T>
               </View>
-              <T v="title" style={{ fontSize: 17 }}>{money(tier.price)}</T>
+              <T v="title" style={{ fontSize: 17 }}>{money(tier.price + surchargeFor(f.bedrooms))}</T>
             </Pressable>
           );
         })}
       </View>
+
+      {surchargeFor(f.bedrooms) > 0 && (
+        <Callout icon={ICONS.home}>{t('new.surcharge', { n: f.bedrooms, amount: money(surchargeFor(f.bedrooms)) })}</Callout>
+      )}
 
       <View style={{ gap: 8 }}>
         <T v="small" style={{ fontWeight: '600' }}>{t('new.prio')}</T>

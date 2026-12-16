@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { C, F, R, S } from '@/constants/theme';
-import { MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type SpokenId, type Status, type Tone } from '@/lib/domain';
+import { MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, jobPrice, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type SpokenId, type Status, type Tone } from '@/lib/domain';
 import type { Key, TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { SPOKEN_NATIVE, spokenList, useSpokenT } from '@/lib/spoken';
@@ -243,10 +243,11 @@ export function JobSummary({ job, onPress, mateView }: { job: Job; onPress: () =
         <Row>
           <Pill status={job.status} />
           {hasUnread(job) && <Pill tone="red" label={t('chat.new')} />}
+          {!!job.boost && job.status === 'open' && <Pill tone="amber" label={t('boost.pill', { amount: money(job.boost) })} />}
         </Row>
         {mateView
           ? <T v="muted"><Text style={{ color: C.fg, fontWeight: '700' }}>{money(payout(job))}</Text>{job.km != null ? ` · ${job.km}km` : ''}</T>
-          : <T v="muted">{tierName} · {money(tier.price)}</T>}
+          : <T v="muted">{tierName} · {money(jobPrice(job))}</T>}
       </Row>
       <Row style={{ gap: S.md, alignItems: 'center' }}>
         <HouseThumb uri={job.photo} />

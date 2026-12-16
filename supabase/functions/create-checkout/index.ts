@@ -1,13 +1,18 @@
 // 의뢰인이 Mate를 고르면 호출: Stripe Checkout 결제창 URL을 만들어 돌려줍니다.
-// 결제 금액은 플랫폼 계정에 보관되고, 리포트 확인 후 release-payment가 Mate에게 80%를 보냅니다.
-// 신규 가입 쿠폰: 지금까지 결제된 예약이 없으면 자동으로 10% 할인. 할인은 플랫폼 수수료에서 부담하고
-// Mate는 원래 가격의 80%를 그대로 받습니다.
-// 요청: { job_id, mate_id, return_url? }  응답: { url, discount_cents }
+// 결제 금액은 플랫폼 계정에 보관되고, 리포트 확인 후 release-payment가 Mate에게 지급합니다.
+//
+// 금액 (2026-12-16 YC 결정)
+// - 기본 가격 + 큰 집 추가 요금(침실 4개 +A$15, 5개 이상 +A$25) → Mate 80%, Inspecto 20%
+// - 부스트(+A$10/+A$20) → 100% Mate
+// - 신규 가입 쿠폰: 지금까지 결제된 예약이 없으면 기본 가격만 10% 할인. 할인은 플랫폼 수수료에서 부담.
+// - use_credit: 묶음권 쿠폰이 기본 가격을 대신하고, 추가 요금·부스트만 카드로 결제해요.
+//   (결제가 확인되면 웹훅이 쿠폰을 쓰고 Mate를 배정해요)
+// 요청: { job_id, mate_id, return_url?, use_credit? }  응답: { url, discount_cents }
 import { admin, handler, HttpError, json, requireUser, returnUrl, stripe } from '../_shared/common.ts';
 
 Deno.serve(handler(async req => {
   const user = await requireUser(req);
-  const { job_id, mate_id, return_url } = await req.json();
+  const { job_id, mate_id, return_url, use_credit } = await req.json();
   if (!job_id || !mate_id) throw new HttpError(400, 'job_id and mate_id are required');
 
   const { data: job } = await admin.from('jobs').select('*').eq('id', job_id).maybeSingle();
@@ -18,25 +23,89 @@ Deno.serve(handler(async req => {
   if (!applied) throw new HttpError(409, 'This Mate has not applied');
   const { data: mate } = await admin.from('profiles').select('full_name').eq('id', mate_id).single();
 
-  // 금액은 DB에 저장된 값(가격표 기준)만 사용
+  // 금액은 DB에 저장된 값(가격표·서버 계산)만 사용. 추가 요금 SQL 실행 전이면 0
   const price = job.price_cents as number;
+  const surcharge = Number(job.surcharge_cents ?? 0);
+  const boost = Number(job.boost_cents ?? 0);
+  const extra = surcharge + boost;
   const { data: rate } = await admin.rpc('platform_fee_rate');
-  const payout = Math.round(price * (1 - Number(rate ?? 0.2)));
+  const feeRate = Number(rate ?? 0.2);
+  const basePayout = Math.round(price * (1 - feeRate));
+  const extraPayout = Math.round(surcharge * (1 - feeRate)) + boost;
 
-  // 신규 가입 쿠폰 (할인 SQL을 아직 실행하지 않았으면 할인 없이 진행)
+  const extrasText = [
+    surcharge ? `Large home +A$${(surcharge / 100).toFixed(2)}` : '',
+    boost ? `Boost +A$${(boost / 100).toFixed(2)} (100% to Mate)` : '',
+  ].filter(Boolean).join(' · ');
+  const back = returnUrl(return_url);
+  const common = {
+    mode: 'payment' as const,
+    currency: 'aud',
+    customer_email: user.email,
+    // 31분 안에 결제하지 않으면 만료 (Stripe 최소 30분)
+    expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+    success_url: back,
+    cancel_url: back,
+  };
+
+  // 묶음권 쿠폰 + 추가 금액 카드 결제
+  if (use_credit) {
+    if (extra <= 0) throw new HttpError(400, 'No extra to pay. Book with the credit directly.');
+    const { data: credit } = await admin.from('credits').select('id, unit_cents')
+      .eq('user_id', user.id).eq('tier', job.tier).eq('status', 'available').gt('expires_at', new Date().toISOString())
+      .order('expires_at').limit(1).maybeSingle();
+    if (!credit) throw new HttpError(409, 'No bundle credit available for this service');
+
+    const meta = { job_id: job.id, mate_id, credit_id: credit.id, kind: 'credit_extra' };
+    const session = await stripe.checkout.sessions.create({
+      ...common,
+      line_items: [{
+        quantity: 1,
+        price_data: {
+          currency: 'aud',
+          unit_amount: extra,
+          product_data: {
+            name: `Extras for your inspection (${job.tier}, paid with a 3-pack credit) · ${job.address}, ${job.suburb}`,
+            description: `Mate: ${mate?.full_name ?? ''} · ${job.inspect_date} ${job.inspect_time} · ${extrasText}`,
+          },
+        },
+      }],
+      payment_intent_data: { transfer_group: job.id, metadata: meta },
+      metadata: meta,
+    });
+    const payout = basePayout + extraPayout;
+    const amount = credit.unit_cents + extra;
+    const { error } = await admin.from('payments').insert({
+      job_id: job.id,
+      mate_id,
+      checkout_session_id: session.id,
+      amount_cents: amount,
+      fee_cents: amount - payout,
+      payout_cents: payout,
+      status: 'pending',
+      coupon: 'credit',
+      credit_id: credit.id,
+      discount_cents: price - credit.unit_cents,
+      extra_cents: extra,
+      boost_cents: boost,
+      extra_payout_cents: extraPayout,
+    });
+    if (error) throw error;
+    return json({ url: session.url, discount_cents: 0 });
+  }
+
+  // 신규 가입 쿠폰 (할인 SQL을 아직 실행하지 않았으면 할인 없이 진행). 기본 가격에만 적용
   let discount = 0;
   const { data: eligible, error: eligErr } = await admin.rpc('welcome_eligible', { p_user: user.id, p_job: job.id });
   if (!eligErr && eligible) {
     const { data: wrate } = await admin.rpc('welcome_discount_rate');
     discount = Math.round(price * Number(wrate ?? 0.1));
   }
-  const amount = price - discount;
+  const amount = price + extra - discount;
+  const payout = basePayout + extraPayout;
 
-  const back = returnUrl(return_url);
   const session = await stripe.checkout.sessions.create({
-    mode: 'payment',
-    currency: 'aud',
-    customer_email: user.email,
+    ...common,
     line_items: [{
       quantity: 1,
       price_data: {
@@ -45,7 +114,8 @@ Deno.serve(handler(async req => {
         product_data: {
           name: `Rental inspection (${job.tier}) · ${job.address}, ${job.suburb}`,
           description: `Mate: ${mate?.full_name ?? ''} · ${job.inspect_date} ${job.inspect_time}`
-            + (discount ? ` · Welcome 10% off (A$${(price / 100).toFixed(2)} → A$${(amount / 100).toFixed(2)})` : ''),
+            + (extrasText ? ` · ${extrasText}` : '')
+            + (discount ? ` · Welcome 10% off (−A$${(discount / 100).toFixed(2)})` : ''),
         },
       },
     }],
@@ -54,10 +124,6 @@ Deno.serve(handler(async req => {
       metadata: { job_id: job.id, mate_id },
     },
     metadata: { job_id: job.id, mate_id },
-    // 31분 안에 결제하지 않으면 만료 (Stripe 최소 30분)
-    expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
-    success_url: back,
-    cancel_url: back,
   });
 
   const { error } = await admin.from('payments').insert({
@@ -69,6 +135,8 @@ Deno.serve(handler(async req => {
     payout_cents: payout,
     status: 'pending',
     ...(discount ? { coupon: 'welcome', discount_cents: discount } : {}),
+    // 추가 요금 SQL 실행 전이면 열이 없으니 0일 때는 보내지 않아요
+    ...(extra ? { extra_cents: extra, boost_cents: boost } : {}),
   });
   if (error) throw error;
 

@@ -82,8 +82,13 @@ export async function releaseToMate(paymentId: string) {
     return { ...p, status: 'release_pending' };
   }
 
-  const transfer = await stripe.transfers.create({
-    amount: p.payout_cents,
+  // 묶음권 쿠폰 + 카드(추가 요금·부스트)로 예약한 건은 결제가 두 개라서 두 번 나눠 보내요.
+  // 기본 몫은 묶음권 결제에서, 추가 몫(extra_payout_cents)은 카드 결제에서. 부분 환불 땐 둘 다 같은 비율로 줄여 둬요.
+  const extraPart = p.extra_charge_id ? Math.min(Number(p.extra_payout_cents ?? 0), p.payout_cents) : 0;
+  const mainAmount = p.payout_cents - extraPart;
+
+  const transfer = mainAmount <= 0 ? null : await stripe.transfers.create({
+    amount: mainAmount,
     currency: 'aud',
     destination: acct.stripe_account_id,
     transfer_group: p.job_id,
@@ -92,10 +97,23 @@ export async function releaseToMate(paymentId: string) {
     metadata: { job_id: p.job_id, payment_id: p.id },
   }, { idempotencyKey: `release-${p.id}` });
 
+  let extraTransferId: string | undefined;
+  if (extraPart > 0) {
+    const t2 = await stripe.transfers.create({
+      amount: extraPart,
+      currency: 'aud',
+      destination: acct.stripe_account_id,
+      transfer_group: p.job_id,
+      source_transaction: p.extra_charge_id,
+      metadata: { job_id: p.job_id, payment_id: p.id, part: 'extra' },
+    }, { idempotencyKey: `release-extra-${p.id}` });
+    extraTransferId = t2.id;
+  }
+
   await admin.from('payments')
-    .update({ status: 'released', transfer_id: transfer.id, updated_at: new Date().toISOString() })
+    .update({ status: 'released', transfer_id: transfer?.id ?? extraTransferId, ...(extraTransferId ? { extra_transfer_id: extraTransferId } : {}), updated_at: new Date().toISOString() })
     .eq('id', p.id);
-  return { ...p, status: 'released', transfer_id: transfer.id };
+  return { ...p, status: 'released', transfer_id: transfer?.id ?? extraTransferId };
 }
 
 /**

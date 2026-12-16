@@ -25,8 +25,23 @@ async function onBundlePaid(session: Stripe.Checkout.Session) {
   if (error) throw error;
 }
 
+/** 묶음권 쿠폰 + 추가 요금·부스트 카드 결제 확인 → 쿠폰 사용, Mate 배정 (안 되면 카드 결제 환불) */
+async function onCreditExtraPaid(session: Stripe.Checkout.Session) {
+  if (session.payment_status !== 'paid') return;
+  const pi = await stripe.paymentIntents.retrieve(session.payment_intent as string);
+  const chargeId = typeof pi.latest_charge === 'string' ? pi.latest_charge : pi.latest_charge?.id;
+  const { data: booked, error } = await admin.rpc('book_credit_with_extra', { p_session: session.id, p_intent: pi.id, p_charge: chargeId ?? null });
+  if (error) throw error;
+  if (!booked) {
+    await stripe.refunds.create({ payment_intent: pi.id }, { idempotencyKey: `refund-${session.id}` });
+    await admin.from('payments').update({ status: 'refunded', extra_payment_intent_id: pi.id, extra_charge_id: chargeId, updated_at: new Date().toISOString() })
+      .eq('checkout_session_id', session.id).eq('status', 'pending');
+  }
+}
+
 async function onCheckoutPaid(session: Stripe.Checkout.Session) {
   if (session.metadata?.kind === 'bundle') return onBundlePaid(session);
+  if (session.metadata?.kind === 'credit_extra') return onCreditExtraPaid(session);
   const jobId = session.metadata?.job_id;
   const mateId = session.metadata?.mate_id;
   if (!jobId || !mateId || session.payment_status !== 'paid') return;

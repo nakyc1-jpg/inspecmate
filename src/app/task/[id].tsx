@@ -13,7 +13,7 @@ import { VideoBox, fmtLen } from '@/components/video';
 import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, Row, T, areaLabel, checkinText, HouseBanner } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
-import { DEFAULT_ROOMS, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, VIDEO, hasCall, hasVideo, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type CallContact, type Job, type Photo, type ReportVideo, type RoomKind } from '@/lib/domain';
+import { DEFAULT_ROOMS, FEE, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, VIDEO, extrasOf, hasCall, hasVideo, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type CallContact, type Job, type Photo, type ReportVideo, type RoomKind } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useJob, useStore } from '@/lib/store';
@@ -50,6 +50,12 @@ export default function MateTask() {
           <T v="muted">{t('task.payout')}</T>
           <T v="title">{money(payout(job))}</T>
         </Row>
+        {extrasOf(job) > 0 && (
+          <T v="xs" style={{ textAlign: 'right' }}>{t('task.includes', { items: [
+            job.surcharge ? t('task.extraLarge', { amount: money(+(job.surcharge * (1 - FEE)).toFixed(2)) }) : '',
+            job.boost ? t('task.extraBoost', { amount: money(job.boost) }) : '',
+          ].filter(Boolean).join(' · ') })}</T>
+        )}
         <KV rows={[
           [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
           ...(job.km != null ? [[t('task.distance'), `${job.km} km`] as [string, string]] : []),

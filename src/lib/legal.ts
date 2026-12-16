@@ -48,6 +48,7 @@ const en: Record<LegalId, LegalDoc> = {
       ] },
       { h: '4. Prices and payment', p: [
         'Prices are Basic A$49, Standard A$69 and Premium A$89, including GST.',
+        'Homes with 4 bedrooms cost A$15 more, and homes with 5 or more bedrooms cost A$25 more (large-home surcharge). If no Mate applies within an hour, you can choose to raise the price by A$10 or A$20 (a boost). The boost goes in full to your Mate. Discounts and 3-pack credits apply to the service price only; any surcharge or boost is paid by card.',
         'Posting a request is free. You pay the full price when you select a Mate. Payments are processed by Stripe; we do not store your card details.',
         'We hold your payment until you confirm the report. If you neither confirm the report nor report a problem within 48 hours of receiving it, the report is confirmed automatically. The payment is then released to the Mate, less our service fee.',
         'Welcome coupon: your first paid booking is 10% off. It is applied automatically when you pay by card, can be used once per person, and cannot be combined with a 3-pack credit.',
@@ -64,6 +65,7 @@ const en: Record<LegalId, LegalDoc> = {
         'Mates are independent contractors, not employees or agents of Inspecto. To accept jobs, a Mate must hold an ABN, complete identity verification and set up payouts with Stripe.',
         'Mates must arrive on time, check in at the property, follow the agent’s instructions and the law, and give an honest, accurate report. Photos must not show the occupants or their personal documents.',
         'For each completed job the Mate receives 80% of the listed price for the service and Inspecto keeps the rest as its service fee. Client discounts (welcome coupon, 3-pack) come out of Inspecto’s fee, so they never reduce what the Mate receives. Payouts are made through Stripe Connect and are subject to Stripe’s Connected Account Agreement. Mates are responsible for their own tax, superannuation and GST obligations.',
+        'The Mate also receives 80% of any large-home surcharge and 100% of any boost the client adds.',
         'We may suspend a Mate for no-shows, late cancellations, false reports or other breaches of these terms.',
       ] },
       { h: '8. Rules for everyone', p: [
@@ -207,6 +209,7 @@ const ko: Record<LegalId, LegalDoc> = {
       ] },
       { h: '4. 가격과 결제', p: [
         '가격은 베이직 A$49, 스탠다드 A$69, 프리미엄 A$89이며 GST 포함입니다.',
+        '침실이 4개인 집은 A$15, 5개 이상인 집은 A$25가 추가됩니다(큰 집 추가 요금). 1시간 안에 지원한 Mate가 없으면 의뢰인이 원할 때 A$10 또는 A$20을 올릴 수 있습니다(부스트). 부스트 금액은 전액 Mate에게 지급됩니다. 할인과 3회 묶음권 쿠폰은 서비스 가격에만 적용되며, 추가 요금과 부스트는 카드로 결제합니다.',
         '의뢰 등록은 무료이고, Mate를 선택할 때 전액을 결제합니다. 결제는 Stripe가 처리하며 저희는 카드 정보를 저장하지 않아요.',
         '결제 금액은 의뢰인이 리포트를 확인할 때까지 저희가 보관합니다. 리포트를 받은 뒤 48시간 안에 확인이나 문제 제기가 없으면 자동으로 확정되고, 수수료를 뺀 금액이 Mate에게 지급돼요.',
         '신규 가입 쿠폰: 첫 결제 예약은 10% 할인돼요. 카드로 결제할 때 자동으로 적용되고, 1인 1회만 쓸 수 있으며, 묶음권 쿠폰과 함께 쓸 수 없어요.',
@@ -223,6 +226,7 @@ const ko: Record<LegalId, LegalDoc> = {
         'Mate는 Inspecto의 직원이나 대리인이 아닌 독립 계약자입니다. 일을 받으려면 ABN이 있어야 하고 신원 확인과 Stripe 정산 설정을 마쳐야 해요.',
         'Mate는 시간을 지키고, 현장에서 체크인하고, 중개인 안내와 법을 따르며, 정직하고 정확한 리포트를 작성해야 합니다. 사진에 거주자나 거주자의 개인 서류가 나오면 안 돼요.',
         '완료한 의뢰마다 Mate는 서비스 정가의 80%를 받고, 나머지는 Inspecto가 서비스 수수료로 가져갑니다. 의뢰인 할인(신규 쿠폰, 3회 묶음권)은 Inspecto 수수료에서 부담하므로 Mate가 받는 금액은 줄지 않아요. 지급은 Stripe Connect로 이루어지며 Stripe 연결 계정 약관을 따릅니다. 세금, 연금(super), GST는 Mate 본인이 책임져요.',
+        'Mate는 큰 집 추가 요금의 80%와 의뢰인이 올린 부스트 금액 전액도 받습니다.',
         '노쇼, 직전 취소, 허위 리포트 등 약관 위반이 있으면 Mate 활동을 정지할 수 있어요.',
       ] },
       { h: '8. 모두가 지킬 규칙', p: [
@@ -370,6 +374,7 @@ const ja: Record<LegalId, LegalDoc> = {
       ] },
       { h: '4. 料金と支払い', p: [
         '料金はBasic A$49、Standard A$69、Premium A$89(GST込み)です。',
+        '寝室が4部屋の物件はA$15、5部屋以上の物件はA$25が加算されます(広い物件の追加料金)。1時間以内にMateの応募がない場合、依頼者はA$10またはA$20料金を上げることができます(ブースト)。ブースト分は全額Mateに支払われます。割引と3回券はサービス料金にのみ適用され、追加料金とブーストはカードでお支払いいただきます。',
         '依頼の投稿は無料です。Mateを選んだときに全額をお支払いいただきます。支払いはStripeが処理し、当社はカード情報を保存しません。',
         'お支払いはレポートを確定するまで当社が預かります。レポートを受け取ってから48時間以内に確定も問題の報告もしない場合、レポートは自動で確定されます。その後、当社のサービス手数料を差し引いた金額がMateに支払われます。',
         '初回クーポン: 初めての有料予約は10%オフです。カードで支払うときに自動で適用され、1人1回限りで、3回券とは併用できません。',
@@ -386,6 +391,7 @@ const ja: Record<LegalId, LegalDoc> = {
         'MateはInspectoの従業員や代理人ではなく、独立した請負人です。依頼を受けるには、ABNを持ち、本人確認を完了し、Stripeで受取設定をする必要があります。',
         'Mateは時間どおりに到着し、物件でチェックインし、不動産会社の指示と法律に従い、正直で正確なレポートを提出しなければなりません。写真に居住者やその個人的な書類を写してはいけません。',
         '完了した依頼ごとに、Mateはそのサービスの表示価格の80%を受け取り、残りはInspectoのサービス手数料となります。依頼者向けの割引(初回クーポン、3回券)はInspectoの手数料から差し引かれるため、Mateの受取額が減ることはありません。支払いはStripe Connectを通じて行われ、StripeのConnected Account Agreementが適用されます。税金、スーパーアニュエーション、GSTの義務はMate自身の責任です。',
+        'Mateは広い物件の追加料金の80%と、依頼者が上げたブースト分の全額も受け取ります。',
         '無断欠席、直前キャンセル、虚偽のレポート、その他この規約への違反があった場合、当社はMateの利用を停止することがあります。',
       ] },
       { h: '8. すべての利用者へのルール', p: [
@@ -533,6 +539,7 @@ const zh: Record<LegalId, LegalDoc> = {
       ] },
       { h: '4. 价格与付款', p: [
         '价格为 Basic A$49、Standard A$69、Premium A$89,均含 GST。',
+        '4间卧室的房子加收 A$15,5间及以上加收 A$25(大户型附加费)。如果1小时内没有 Mate 申请,你可以选择加价 A$10 或 A$20(加价)。加价金额全部支付给 Mate。优惠和3次套餐只适用于服务价格,附加费和加价用银行卡支付。',
         '发布委托免费。选择 Mate 时支付全款。付款由 Stripe 处理,我们不保存您的银行卡信息。',
         '在您确认报告前,我们会暂扣您的付款。如果您在收到报告后48小时内既未确认也未报告问题,报告将自动确认,款项扣除我们的服务费后支付给 Mate。',
         '新用户优惠:首次付费预约享9折。用银行卡付款时自动使用,每人限用一次,不可与3次套餐同时使用。',
@@ -549,6 +556,7 @@ const zh: Record<LegalId, LegalDoc> = {
         'Mate 是独立承包人,不是 Inspecto 的员工或代理人。要接受委托,Mate 必须持有 ABN、完成身份验证,并通过 Stripe 设置收款。',
         'Mate 必须准时到达、在房源现场签到、遵守中介的指示和法律,并提交诚实、准确的报告。照片中不得出现住户或其个人文件。',
         '每完成一单,Mate 获得该服务标价的80%,其余部分为 Inspecto 的服务费。委托人优惠(新用户优惠、3次套餐)从 Inspecto 的服务费中扣除,因此不会减少 Mate 的收入。款项通过 Stripe Connect 支付,并受 Stripe 的 Connected Account Agreement 约束。Mate 需自行承担税务、养老金(superannuation)和 GST 义务。',
+        'Mate 还会获得大户型附加费的80%,以及委托人加价金额的全部。',
         '如 Mate 未到场、临时取消、提交虚假报告或有其他违反本条款的行为,我们可能停用其账户。',
       ] },
       { h: '8. 所有人都须遵守的规则', p: [
@@ -696,6 +704,7 @@ const es: Record<LegalId, LegalDoc> = {
       ] },
       { h: '4. Precios y pago', p: [
         'Los precios son Basic A$49, Standard A$69 y Premium A$89, GST incluido.',
+        'Las casas de 4 dormitorios cuestan A$15 más y las de 5 o más, A$25 más (recargo por casa grande). Si ningún Mate se postula en una hora, puedes subir el precio A$10 o A$20 (impulso). El impulso va íntegro a tu Mate. Los descuentos y créditos del pack de 3 solo se aplican al precio del servicio; el recargo y el impulso se pagan con tarjeta.',
         'Publicar una solicitud es gratis. Pagas el precio completo cuando eliges un Mate. Los pagos los procesa Stripe; no guardamos los datos de tu tarjeta.',
         'Retenemos tu pago hasta que confirmes el informe. Si en las 48 horas siguientes a recibirlo no lo confirmas ni reportas un problema, el informe se confirma automáticamente. Entonces el pago se libera al Mate, menos nuestra comisión de servicio.',
         'Cupón de bienvenida: tu primera reserva pagada tiene 10% de descuento. Se aplica automáticamente al pagar con tarjeta, se puede usar una vez por persona y no se combina con un crédito del pack de 3.',
@@ -712,6 +721,7 @@ const es: Record<LegalId, LegalDoc> = {
         'Los Mates son contratistas independientes, no empleados ni agentes de Inspecto. Para aceptar trabajos, un Mate debe tener ABN, completar la verificación de identidad y configurar los cobros con Stripe.',
         'Los Mates deben llegar puntuales, hacer check-in en la propiedad, seguir las instrucciones del agente y la ley, y entregar un informe honesto y preciso. Las fotos no deben mostrar a los ocupantes ni sus documentos personales.',
         'Por cada trabajo completado, el Mate recibe el 80% del precio publicado del servicio e Inspecto se queda el resto como comisión de servicio. Los descuentos para clientes (cupón de bienvenida, pack de 3) salen de la comisión de Inspecto, así que nunca reducen lo que recibe el Mate. Los pagos se hacen a través de Stripe Connect y están sujetos al Connected Account Agreement de Stripe. Los Mates son responsables de sus propias obligaciones de impuestos, superannuation y GST.',
+        'El Mate también recibe el 80% de cualquier recargo por casa grande y el 100% de cualquier impulso que añada el cliente.',
         'Podemos suspender a un Mate por no presentarse, cancelar a último momento, informes falsos u otros incumplimientos de estos términos.',
       ] },
       { h: '8. Reglas para todos', p: [

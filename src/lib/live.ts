@@ -161,6 +161,10 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       priorities: r.priorities ?? undefined,
       prefLang: isSpoken(r.pref_lang) ? r.pref_lang : undefined,
       dispute: disputes[r.id],
+      surcharge: r.surcharge_cents ? r.surcharge_cents / 100 : undefined,
+      boost: r.boost_cents ? r.boost_cents / 100 : undefined,
+      createdAt: r.created_at ?? undefined,
+      boostedAt: r.boosted_at ?? undefined,
     };
   });
 
@@ -306,8 +310,9 @@ async function uploadWithProgress(bucket: string, path: string, uri: string, typ
 export const setCallContact = (jobId: string, c: CallContact) =>
   rpc('set_call_contact', { p_job: jobId, p_app: c.app, p_handle: c.handle });
 
-export const createCheckout = (jobId: string, mateId: string, returnUrl: string) =>
-  callFunction<{ url: string }>('create-checkout', { job_id: jobId, mate_id: mateId, return_url: returnUrl });
+/** useCredit: 묶음권 쿠폰 + 추가 요금·부스트만 카드 결제 */
+export const createCheckout = (jobId: string, mateId: string, returnUrl: string, useCredit = false) =>
+  callFunction<{ url: string }>('create-checkout', { job_id: jobId, mate_id: mateId, return_url: returnUrl, ...(useCredit ? { use_credit: true } : {}) });
 
 /* ---------- 할인: 3회 묶음권 · 신규 쿠폰 ---------- */
 /** 할인 SQL을 아직 실행하지 않았으면 할인 없음으로 답합니다. */
@@ -328,6 +333,9 @@ export const buyBundle = (tier: TierId, returnUrl: string) =>
   callFunction<{ url: string }>('buy-bundle', { tier, return_url: returnUrl });
 
 export const bookWithCredit = (jobId: string, mateId: string) => rpc('book_with_credit', { p_job: jobId, p_mate: mateId });
+
+/** 부스트: cents = 올린 뒤 합계 (1000 또는 2000) */
+export const boostJob = (jobId: string, cents: number) => rpc('boost_job', { p_job: jobId, p_cents: cents });
 
 export const releasePayment = (jobId: string) =>
   callFunction<{ status: 'released' | 'release_pending' }>('release-payment', { job_id: jobId });

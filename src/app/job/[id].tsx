@@ -1,6 +1,6 @@
 // 의뢰인용 의뢰 상세: Mate 선택과 결제, 진행 상태, 리포트 확인·결제 확정, 리뷰
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
@@ -10,7 +10,7 @@ import { ReportView, factsLine, prioLine } from '@/components/report-view';
 import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, Row, Stars, T, checkinText, HouseBanner } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
-import { hasCall, money, tierOf, welcomePrice, type CallApp, type Job } from '@/lib/domain';
+import { BOOSTS, boostReadyAt, extrasOf, hasCall, jobPrice, money, tierOf, welcomePrice, type CallApp, type Job } from '@/lib/domain';
 import { formatFullDate, type Key } from '@/lib/i18n';
 import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useJob, useStore } from '@/lib/store';
@@ -47,7 +47,11 @@ export default function RequesterJob() {
     const credits = promos.credits.filter(c => c.tier === job.tier);
     const withCredit = credits.length > 0 && !payByCard;
     const welcome = !withCredit && promos.welcome;
-    const total = withCredit ? 0 : welcome ? welcomePrice(tier.id) : tier.price;
+    // 큰 집 추가 요금·부스트는 할인 없이 더해요. 묶음권 쿠폰은 기본 가격만 대신해요.
+    const extras = extrasOf(job);
+    const base = welcome ? welcomePrice(tier.id) : tier.price;
+    const total = (withCredit ? 0 : base) + extras;
+    const cardTotal = (promos.welcome ? welcomePrice(tier.id) : tier.price) + extras;
     const minus = (n: number) => `−${money(n)}`;
     const option = (on: boolean, title: string, sub: string, onPress: () => void) => (
       <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }}
@@ -65,9 +69,11 @@ export default function RequesterJob() {
             [t('pay.mate'), m.name],
             [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
             [t('job.service'), `${tierName} · ${t(`tier.${tier.id}.desc` as Key)}`],
-            ...(withCredit || welcome ? [[t('pay.price'), money(tier.price)] as [string, string]] : []),
+            ...(withCredit || welcome || extras ? [[t('pay.price'), money(tier.price)] as [string, string]] : []),
+            ...(job.surcharge ? [[t('extra.large', { n: job.bedrooms ?? '4+' }), `+${money(job.surcharge)}`] as [string, string]] : []),
+            ...(job.boost ? [[t('extra.boost'), `+${money(job.boost)}`] as [string, string]] : []),
             ...(withCredit ? [[t('pay.creditLine'), minus(tier.price)] as [string, string]] : []),
-            ...(welcome ? [[t('pay.welcome'), minus(tier.price - total)] as [string, string]] : []),
+            ...(welcome ? [[t('pay.welcome'), minus(+(tier.price - base).toFixed(2))] as [string, string]] : []),
           ]} />
           <Row between style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
             <T v="title">{t('pay.total')}</T>
@@ -78,22 +84,26 @@ export default function RequesterJob() {
           <View style={{ gap: 8 }} accessibilityRole="radiogroup">
             <T v="small" style={{ fontWeight: '600' }}>{t('pay.method')}</T>
             {option(withCredit, t('pay.useCredit'), t('pay.useCreditSub', { n: credits.length, date: formatFullDate(credits[0].expiresAt, lang) }), () => setPayByCard(false))}
-            {option(!withCredit, t('pay.useCard'), t('pay.useCardSub', { amount: money(promos.welcome ? welcomePrice(tier.id) : tier.price) }), () => setPayByCard(true))}
+            {option(!withCredit, t('pay.useCard'), t('pay.useCardSub', { amount: money(cardTotal) }), () => setPayByCard(true))}
           </View>
         )}
         <Callout icon={ICONS.lock}>
           <T v="small" style={{ fontWeight: '700' }}>{t('pay.escrowTitle')}</T>
           <T v="small">{t(withCredit ? 'pay.creditNote' : 'pay.escrowBody')}</T>
         </Callout>
+        {withCredit && extras > 0 && <Callout>{t('pay.creditExtra', { amount: money(extras) })}</Callout>}
         <Button
-          label={withCredit ? t('pay.creditButton') : t(live ? 'pay.buttonLive' : 'pay.button', { amount: money(total) })}
+          label={withCredit ? (extras > 0 ? t('pay.creditExtraButton', { amount: money(extras) }) : t('pay.creditButton'))
+            : t(live ? 'pay.buttonLive' : 'pay.button', { amount: money(total) })}
           disabled={busy}
           onPress={async () => {
             setBusy(true);
-            const paid = withCredit ? await bookWithCredit(job.id, m.id) : await bookAndPay(job.id, m.id);
+            // 쿠폰 + 추가 금액은 카드 결제창을 거쳐요
+            const viaCard = !withCredit || extras > 0;
+            const paid = viaCard ? await bookAndPay(job.id, m.id, withCredit) : await bookWithCredit(job.id, m.id);
             setBusy(false);
             if (paid) { setPayFor(null); showToast(t(withCredit ? 'pay.creditDone' : 'pay.done', { name: m.name })); }
-            else if (!withCredit && paid === false) showToast(t('pay.notYet')); // null: 오류 안내가 이미 떠 있음
+            else if (viaCard && paid === false) showToast(t('pay.notYet')); // null: 오류 안내가 이미 떠 있음
           }} />
         {credits.length === 0 && <Button kind="ghost" small label={t('pay.bundleTip')} onPress={() => router.push('/bundles')} />}
         <Button kind="ghost" label={t('pay.cancel')} onPress={() => setPayFor(null)} />
@@ -113,7 +123,9 @@ export default function RequesterJob() {
           [t('job.agent'), job.agent],
           [t('job.rent'), t('perWeek', { amount: money(job.rent) })],
           ...(factsLine(job, t) ? [[t('job.property'), factsLine(job, t)!] as [string, string]] : []),
-          [t('job.service'), `${tierName} · ${money(tier.price)} (${job.paid ? t('job.held') : t('job.unpaid')})`],
+          [t('job.service'), `${tierName} · ${money(jobPrice(job))} (${job.paid ? t('job.held') : t('job.unpaid')})`],
+          ...(job.surcharge ? [[t('extra.large', { n: job.bedrooms ?? '4+' }), `+${money(job.surcharge)}`] as [string, string]] : []),
+          ...(job.boost ? [[t('extra.boost'), `+${money(job.boost)}`] as [string, string]] : []),
           ...(job.notes ? [[t('job.notes'), job.notes] as [string, string]] : []),
           ...(prioLine(job, t) ? [[t('job.priorities'), prioLine(job, t)] as [string, string]] : []),
           ...(job.prefLang ? [[st('prefRow'), SPOKEN_NATIVE[job.prefLang]] as [string, string]] : []),
@@ -124,6 +136,7 @@ export default function RequesterJob() {
         <>
           <T v="sec">{t('job.applicants', { n: job.applicants.length })}</T>
           {job.applicants.length === 0 && <Callout>{t('job.noApplicants')}</Callout>}
+          {job.applicants.length === 0 && <BoostCard job={job} />}
           {!!job.prefLang && applicants.length > 0 && !applicants.some(mid => mates[mid].langs.includes(job.prefLang!)) && (
             <Callout>{st('noneMatch', { lang: SPOKEN_NATIVE[job.prefLang] })}</Callout>
           )}
@@ -218,6 +231,48 @@ function CallSetup({ job }: { job: Job }) {
         setBusy(false);
         if (ok) { setEditing(false); showToast(t('call.saved')); }
       }} />
+    </Card>
+  );
+}
+
+/** 지원한 Mate가 없을 때: 등록(또는 마지막 부스트) 1시간 뒤 금액 올리고 더 넓게 다시 알리기. 올린 금액은 100% Mate 몫 */
+function BoostCard({ job }: { job: Job }) {
+  const { boost, showToast, t } = useStore();
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const readyAt = boostReadyAt(job);
+  // 기다리는 중이면 1분마다 다시 확인
+  useEffect(() => {
+    if (readyAt <= now) return;
+    const id = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, [readyAt, now]);
+
+  const current = job.boost ?? 0;
+  const options = BOOSTS.filter(b => b > current);
+  if (options.length === 0) return <Callout tone="green">{t('boost.maxed', { amount: money(current) })}</Callout>;
+  if (readyAt > now) {
+    const d = new Date(readyAt);
+    const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return <Callout icon={ICONS.clock}>{t('boost.wait', { time })}</Callout>;
+  }
+  return (
+    <Card>
+      <T v="title">{t('boost.title')}</T>
+      <T v="small">{t('boost.body')}</T>
+      {current > 0 && <T v="xs">{t('boost.maxed', { amount: money(current) })}</T>}
+      <View style={{ gap: 8 }}>
+        {options.map(b => (
+          <Button key={b} kind={b === options[0] ? 'primary' : 'light'} disabled={busy}
+            label={t('boost.button', { amount: money(b - current) })}
+            onPress={async () => {
+              setBusy(true);
+              const ok = await boost(job.id, b);
+              setBusy(false);
+              if (ok) showToast(t('boost.done', { amount: money(b - current) }));
+            }} />
+        ))}
+      </View>
     </Card>
   );
 }

@@ -67,6 +67,43 @@ export function listingSource(url: string): ListingSource | null {
 }
 
 /**
+ * 붙여넣은 글에서 매물 링크만 꺼냅니다.
+ * 휴대폰 '공유' 버튼으로 복사하면 'Check out this property on Domain: https://…' 처럼 글이 붙어 오는데,
+ * 이 경우에도 링크만 골라냅니다. 'www.domain.com.au/…' 처럼 https:// 가 빠진 것도 받아요.
+ * 링크가 여러 개면 매물 사이트 링크를 우선합니다. 못 찾으면 undefined.
+ */
+export function extractListingUrl(text: string): string | undefined {
+  if (!text) return undefined;
+  const found: string[] = [];
+  for (const m of text.matchAll(/\b((?:https?:\/\/|www\.)[^\s<>"'`]+|(?:[a-z0-9-]+\.)*(?:realestate|domain)\.com\.au\/[^\s<>"'`]+)/gi)) {
+    let u = m[1].replace(/[),.;:!?\]}>]+$/, '');
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    try { new URL(u); found.push(u); } catch { /* 링크 모양이 아님 */ }
+  }
+  return found.find(u => listingSource(u) !== 'other') ?? found[0];
+}
+
+/** Domain·REA 주소 슬러그 '504-8-bank-street-west-end' → 주소·Suburb (거리 종류 단어로 나눔) */
+function addressFromSlug(slug: string): { address?: string; suburb?: string } {
+  const words = slug.split('-').filter(Boolean);
+  // 앞쪽 숫자 묶음: '504-8-…' → 504/8, '12-…' → 12 (앞에 unit/apartment/lot 이 붙기도 함)
+  let i = 0;
+  const prefix: string[] = [];
+  if (['unit', 'apartment', 'apt', 'lot', 'villa', 'townhouse', 'shop', 'suite'].includes(words[0] ?? '')) { prefix.push(titleCase(words[0])); i = 1; }
+  const nums: string[] = [];
+  while (i < words.length && /^\d+[a-z]?$/.test(words[i]) && nums.length < 2) nums.push(words[i++].toUpperCase());
+  const rest = words.slice(i);
+  // 거리 종류 단어(street, road…) 다음부터가 Suburb. 'the-esplanade' 처럼 거리 종류가 맨 앞일 수도 있어요.
+  const k = rest.findIndex((w, idx) => idx >= 1 && idx < rest.length - 1 && STREET_TYPES.has(w));
+  if (!nums.length || k < 1) return {};
+  const number = nums.length === 2 ? `${nums[0]}/${nums[1]}` : nums[0];
+  return {
+    address: [...prefix, number, titleCase(rest.slice(0, k + 1).join(' '))].join(' '),
+    suburb: titleCase(rest.slice(k + 1).join(' ')),
+  };
+}
+
+/**
  * 링크 주소만 보고 알 수 있는 정보 (인터넷 요청 없이 바로).
  * - realestate.com.au: /property-unit-qld-west+end-445407352 → Suburb, 주
  * - domain.com.au: /504-8-bank-street-west-end-qld-4101-18461442 → 주소, Suburb, 우편번호
@@ -79,31 +116,19 @@ export function parseListingUrl(url: string): ListingInfo {
   const last = path.split('/').pop() ?? '';
 
   if (source === 'realestate') {
+    // 매물 페이지: /property-unit-qld-west+end-445407352 (거리 주소는 링크에 없음)
     const m = last.match(new RegExp(`^property-[a-z+-]+?-(${STATE_RE})-([a-z0-9+' -]+?)-(\\d{5,})$`));
-    if (!m) return { source };
-    return { source, state: m[1].toUpperCase(), suburb: titleCase(m[2]) };
+    if (m) return { source, state: m[1].toUpperCase(), suburb: titleCase(m[2]) };
+    // 집 정보 페이지: /property/504-8-bank-st-west-end-qld-4101
+    const p = path.match(new RegExp(`/property/([a-z0-9-]+)-(${STATE_RE})-(\\d{4})$`));
+    if (p) return { source, state: p[2].toUpperCase(), postcode: p[3], ...addressFromSlug(p[1]) };
+    return { source };
   }
 
   if (source === 'domain') {
     const m = last.match(new RegExp(`^([a-z0-9-]+)-(${STATE_RE})-(\\d{4})-(\\d{5,})$`));
     if (!m) return { source };
-    const info: ListingInfo = { source, state: m[2].toUpperCase(), postcode: m[3] };
-    const words = m[1].split('-').filter(Boolean);
-    // 앞쪽 숫자 묶음: '504-8-…' → 504/8, '12-…' → 12 (앞에 unit/apartment/lot 이 붙기도 함)
-    let i = 0;
-    const prefix: string[] = [];
-    if (['unit', 'apartment', 'apt', 'lot', 'villa', 'townhouse', 'shop', 'suite'].includes(words[0] ?? '')) { prefix.push(titleCase(words[0])); i = 1; }
-    const nums: string[] = [];
-    while (i < words.length && /^\d+[a-z]?$/.test(words[i]) && nums.length < 2) nums.push(words[i++].toUpperCase());
-    const rest = words.slice(i);
-    // 거리 종류 단어(street, road…) 다음부터가 Suburb
-    const k = rest.findIndex((w, idx) => idx >= 1 && idx < rest.length - 1 && STREET_TYPES.has(w));
-    if (nums.length && k >= 1) {
-      const number = nums.length === 2 ? `${nums[0]}/${nums[1]}` : nums[0];
-      info.address = [...prefix, number, titleCase(rest.slice(0, k + 1).join(' '))].join(' ');
-      info.suburb = titleCase(rest.slice(k + 1).join(' '));
-    }
-    return info;
+    return { source, state: m[2].toUpperCase(), postcode: m[3], ...addressFromSlug(m[1]) };
   }
   return { source };
 }

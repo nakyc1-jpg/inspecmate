@@ -1,19 +1,19 @@
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { createElement, useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 
 import { Checkbox, Chip, Field, Stepper } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Button, Callout, HouseThumb, ICONS, Pill, Row, T } from '@/components/ui';
-import { C } from '@/constants/theme';
+import { C, F } from '@/constants/theme';
 import { PRIORITIES, PROPERTY_TYPES, allowsPriorities } from '@/lib/checklist';
 import { SPOKEN, TIERS, addDays, money, surchargeFor, type SpokenId, type TierId } from '@/lib/domain';
 import { formatDate, type Key } from '@/lib/i18n';
-import { agentLine, listingFromText, listingSource, lookupListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
+import { agentLine, extractListingUrl, listingFromText, lookupListing, mergeListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
 import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
-import { takeWebIntent } from '@/lib/web-intent';
+import { bookmarkletCode, takeWebIntent } from '@/lib/web-intent';
 
 // 데모용 예시 값. 실서비스에서는 빈 폼 (매물 링크를 붙여넣으면 자동으로 채움)
 const initial = () => ({
@@ -70,11 +70,14 @@ export default function NewRequest() {
     if (!res.canceled && res.assets[0]) setPicked(res.assets[0].uri);
   }
   const reqId = useRef(0);
+  // PC 북마크('Inspecto로 보내기')가 보낸 페이지 글. 링크 읽기가 끝나면 그 결과와 합쳐서 채웁니다.
+  const pending = useRef<{ text?: string; image?: string } | null>(null);
 
   // 홈페이지에서 넘어온 매물 링크·서비스를 채웁니다 (링크가 들어가면 아래 자동 채우기가 이어서 동작)
   useFocusEffect(useCallback(() => {
     const intent = takeWebIntent();
     if (!intent) return;
+    if (intent.text || intent.image) pending.current = { text: intent.text, image: intent.image };
     setF(p => ({ ...p, url: intent.listing ?? p.url, tier: intent.tier ?? p.tier }));
     if (intent.tier) touched.current.add('tier');
   }, []));
@@ -101,10 +104,12 @@ export default function NewRequest() {
   }
 
   useEffect(() => {
-    const url = f.url.trim();
-    if (!/^https?:\/\/\S+\.\S+/i.test(url) || !listingSource(url) || url === lastUrl.current) return;
+    // 공유 버튼으로 복사한 글('… https://…')이나 https:// 가 빠진 링크에서도 링크만 골라냅니다.
+    const url = extractListingUrl(f.url) ?? '';
+    if (!url || url === lastUrl.current) return;
     const timer = setTimeout(async () => {
       lastUrl.current = url;
+      if (url !== f.url.trim()) setF(p => ({ ...p, url })); // 칸에는 링크만 남김
       const id = ++reqId.current;
       setLookup('loading'); setTimes([]); setPasteMsg(null); setListingPhoto(undefined);
       // 이전 링크에서 채운 값 지우기
@@ -118,9 +123,13 @@ export default function NewRequest() {
       auto.current.clear();
       const r = await lookupListing(url);
       if (id !== reqId.current) return; // 그 사이 링크가 바뀜
-      apply(r.info);
-      const full = !!(r.info.address && r.info.suburb && (r.info.rent || r.info.agency));
-      setLookup(full ? 'done' : r.info.suburb || r.info.address ? 'partial' : 'none');
+      const extra = pending.current;
+      pending.current = null;
+      const fromText = extra?.text ? listingFromText(extra.text, r.info.suburb) : null;
+      const info = mergeListing(fromText, r.info, extra?.image ? { image: extra.image } : null);
+      apply(info);
+      const full = !!(info.address && info.suburb && (info.rent || info.agency));
+      setLookup(full ? 'done' : info.suburb || info.address ? 'partial' : 'none');
     }, 500);
     return () => clearTimeout(timer);
   }, [f.url]);
@@ -167,6 +176,13 @@ export default function NewRequest() {
             <Field placeholder={t('new.paste.ph')} value={paste} onChangeText={setPaste} multiline style={{ minHeight: 70, backgroundColor: C.surface }} />
             <Button small kind="light" label={t('new.paste.button')} disabled={!paste.trim()} onPress={fillFromText} />
             {pasteMsg && <T v="xs" style={{ color: pasteMsg === 'done' ? C.green : C.red }}>{t(pasteMsg === 'done' ? 'new.paste.done' : 'new.paste.none')}</T>}
+            {Platform.OS === 'web' && (
+              <View style={{ gap: 6, marginTop: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.line }}>
+                <T v="small" style={{ fontWeight: '600' }}>{t('new.bookmark.title')}</T>
+                <T v="xs">{t('new.bookmark.help')}</T>
+                <BookmarkButton label={t('new.bookmark.button')} />
+              </View>
+            )}
           </View>
         </Callout>
       )}
@@ -282,4 +298,24 @@ export default function NewRequest() {
       <Button label={t('new.submit')} disabled={!valid || busy} onPress={submit} />
     </Screen>
   );
+}
+
+/**
+ * PC 웹 전용: 북마크바로 끌어다 놓는 'Inspecto로 보내기' 버튼.
+ * javascript: 주소는 React가 막기 때문에 화면에 그린 뒤 직접 넣습니다. 앱 안에서 눌러도 아무 일도 안 해요.
+ */
+function BookmarkButton({ label }: { label: string }) {
+  const ref = useRef<HTMLAnchorElement | null>(null);
+  useEffect(() => { ref.current?.setAttribute('href', bookmarkletCode(window.location.origin)); }, []);
+  return createElement('a', {
+    ref,
+    href: '#',
+    draggable: true,
+    title: label,
+    onClick: (e: { preventDefault: () => void }) => e.preventDefault(),
+    style: {
+      alignSelf: 'flex-start', display: 'inline-block', padding: '8px 14px', borderRadius: 999, cursor: 'grab',
+      background: C.primary, color: '#fff', fontWeight: 600, fontSize: 14, textDecoration: 'none', fontFamily: F.semibold,
+    },
+  }, '⇪ ' + label);
 }

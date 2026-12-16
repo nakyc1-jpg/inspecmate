@@ -12,16 +12,17 @@
 - 문제 제기 일부 환불(25%/50%)·전액 환불도 추가 금액까지 같은 비율로 처리돼요.
 - 약관(가격·Mate 정산 부분)에 한 문장씩 추가했어요. 변호사 검토 때 같이 봐 주세요.
 
-## 1단계: SQL 실행 (머지보다 먼저)
-1. Supabase 대시보드 → 내 프로젝트 → 왼쪽 **SQL Editor** → **New query**
-2. 프로젝트 파일 `inspecmate/supabase_price_extras.sql` 을 메모장으로 열어 전부 복사(Ctrl+A → Ctrl+C) → 붙여넣기
-3. 오른쪽 아래 **Run** → "Success. No rows returned" 가 나오면 성공 (여러 번 실행해도 괜찮아요)
+## 순서가 중요해요
+SQL을 실행하는 순간 큰 집 추가 요금이 켜져요. 그런데 웹 앱이 아직 옛 버전이면 화면엔 A$69로 보이는데 결제창에서 A$84가 나올 수 있어요.
+그래서 **PR 머지 → 함수 배포 → 웹 앱에 새 버전이 뜬 걸 확인한 뒤 SQL 실행** 순서로 해 주세요.
+(함수는 SQL 전에 올려도 안전해요. SQL 전에는 추가 요금이 0으로 계산돼요.)
+이번 달은 Netlify 크레딧이 다 써서, 머지해도 웹 앱이 크레딧이 다시 채워질 때까지 안 바뀔 수 있어요.
 
-## 2단계: PR 머지
+## 1단계: PR 머지
 1. PR 페이지에서 **Merge pull request** → **Confirm merge**
 2. 웹 앱(app.inspectorentals.com.au)은 몇 분 뒤 자동으로 바뀌어요.
 
-## 3단계: 서버 함수 배포 (결제 금액 계산이 바뀌어서 꼭 필요해요)
+## 2단계: 서버 함수 배포 (결제 금액 계산이 바뀌어서 꼭 필요해요)
 1. `inspecmate-app-live-boost.zip` 을 받아 **새 폴더**에 압축을 풀어요. (예: 바탕화면\inspecto-v27)
 2. 그 안의 `inspecmate` 폴더에서 PowerShell을 열고 차례로 실행해요.
    ```
@@ -29,6 +30,11 @@
    npx supabase functions deploy --use-api
    ```
    (지난번 문제 제기 때와 같은 명령이에요. 함수 전체를 다시 올려요. "Deployed Functions" 가 나오면 성공)
+
+## 마지막 단계: SQL 실행 (웹 앱이 새 버전이 된 뒤)
+1. Supabase 대시보드 → 내 프로젝트 → 왼쪽 **SQL Editor** → **New query**
+2. 프로젝트 파일 `inspecmate/supabase_price_extras.sql` 을 메모장으로 열어 전부 복사(Ctrl+A → Ctrl+C) → 붙여넣기
+3. 오른쪽 아래 **Run** → "Success. No rows returned" 가 나오면 성공 (여러 번 실행해도 괜찮아요)
 
 ## 확인해 보기 (Stripe 테스트 모드)
 1. 의뢰인 계정으로 새 의뢰 → 침실을 **4** 로 → 서비스 가격이 A$15씩 올라가고 "큰 집이라 +A$15이 더해져요" 안내가 보여요. 등록.

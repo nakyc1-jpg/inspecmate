@@ -130,9 +130,10 @@ export function ReportForm({ job }: { job: Job }) {
     const opts: ImagePicker.ImagePickerOptions = {
       mediaTypes: ['videos'],
       videoMaxDuration: VIDEO.MAX_SEC,
-      // iOS는 640x480으로 줄여 2~3분 영상도 50MB 안에 들어가게 합니다 (안드로이드는 카메라 설정을 따름).
+      // iOS 갤러리 영상은 720p로 바꿔 3분 30초도 300MB 안에 들어가게 합니다.
+      // iOS 앱 안 촬영은 640x480 유지: 고화질(High)은 3분이면 300MB를 넘기 쉬워요. 안드로이드는 카메라 설정을 따름.
       videoQuality: ImagePicker.UIImagePickerControllerQualityType.VGA640x480,
-      videoExportPreset: ImagePicker.VideoExportPreset.H264_640x480,
+      videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720,
     };
     if (camera && Platform.OS !== 'web') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();

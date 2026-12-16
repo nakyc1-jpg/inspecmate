@@ -140,10 +140,10 @@ export const hasVideo = (id: TierId) => id !== 'basic';
 /** 라이브 영상통화가 포함된 등급 (Premium). 출시 때는 WhatsApp/FaceTime으로 통화 */
 export const hasCall = (id: TierId) => id === 'premium';
 /*
- * 워크스루 영상 제한 (저장 비용 관리). 크기 한도는 DB의 report-videos 버킷(50MB)과 같아야 합니다.
+ * 워크스루 영상 제한 (저장 비용 관리). 크기 한도는 DB의 report-videos 버킷(300MB)과 Supabase 전체 파일 한도(Storage 설정, Pro 요금제 필요)와 같아야 합니다.
  * 권장 길이 1~3분, 허용 15초~3분 30초.
  */
-export const VIDEO = { MIN_SEC: 15, MAX_SEC: 210, MAX_MB: 50 };
+export const VIDEO = { MIN_SEC: 15, MAX_SEC: 210, MAX_MB: 300 };
 
 /*
  * 할인 (2026-12-06 YC 결정). 할인은 플랫폼 수수료에서 부담하고 Mate는 언제나 원래 가격의 80%를 받습니다.

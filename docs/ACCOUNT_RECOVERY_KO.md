@@ -1,4 +1,4 @@
-# 가입·인증 메일·이메일/비밀번호 찾기 적용 안내 (PR 57)
+# 가입·인증 메일·이메일/비밀번호 찾기 적용 안내 (PR 58)
 
 바뀐 점
 1. 회원가입: **비밀번호 확인** 칸이 생겼고, 비밀번호 칸 오른쪽 **눈 아이콘**을 누르면 입력한 비밀번호가 보여요. 두 칸이 다르면 빨간 글씨로 알려 줘요.
@@ -13,7 +13,7 @@
 ---
 
 ## 1. PR 머지
-GitHub에서 PR 57 → **Merge pull request** → **Confirm merge**.
+GitHub에서 PR 58 → **Merge pull request** → **Confirm merge**.
 
 ## 2. SQL 실행 (이메일 찾기용, 1번만)
 Supabase → 왼쪽 **SQL Editor** → **New query** → `supabase_find_email.sql` 내용을 전부 붙여넣기 → **Run**.

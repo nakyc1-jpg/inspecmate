@@ -1,36 +1,47 @@
 // 이메일 + 비밀번호 로그인/가입 (실서비스 모드에서만 표시)
 import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C } from '@/constants/theme';
-import { confirmRedirectUrl } from '@/lib/auth-redirect';
+import { confirmRedirectUrl, looksLikeCode, looksLikeEmail, resetRedirectUrl } from '@/lib/auth-redirect';
 import { LANGS, type Key } from '@/lib/i18n';
 import { LEGAL_IDS, LEGAL_VERSION, type LegalId } from '@/lib/legal';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { hasWebIntent } from '@/lib/web-intent';
 
-import { Checkbox, Field } from './form';
+import { Checkbox, Field, PasswordField } from './form';
 import { LegalBody } from './legal-view';
 import { Button, T } from './ui';
 import { Text } from './text';
 
+type Mode = 'in' | 'up' | 'wait' | 'find' | 'reset';
+
 export function SignIn() {
   const insets = useSafeAreaInsets();
   const { t, lang, setLang, showToast } = useStore();
-  const [up, setUp] = useState(hasWebIntent); // true: 계정 만들기, false: 로그인 (홈페이지에서 의뢰하러 온 사람은 가입부터)
+  // up: 계정 만들기, in: 로그인, wait: 인증 메일 기다리는 중, find: 이메일(아이디) 찾기, reset: 비밀번호 찾기
+  const [mode, setModeRaw] = useState<Mode>(hasWebIntent() ? 'up' : 'in'); // 홈페이지에서 의뢰하러 온 사람은 가입부터
+  const up = mode === 'up';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [password2, setPassword2] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [reading, setReading] = useState<LegalId | null>(null); // 가입 전 약관 읽기
-  const valid = /^\S+@\S+\.\S+$/.test(email.trim()) && password.length >= 8 && (!up || (name.trim().length > 0 && agreed));
+  const [found, setFound] = useState<string[] | null>(null); // 이메일 찾기 결과 (가려진 주소)
+  const [resetSent, setResetSent] = useState(false);
+  const [code, setCode] = useState(''); // 메일 속 숫자 코드 (링크가 안 열릴 때)
+  const mismatch = up && password2.length > 0 && password !== password2;
+  const valid = looksLikeEmail(email) && password.length >= 8 && (!up || (name.trim().length > 0 && agreed && password === password2));
+
+  function setMode(m: Mode) { setModeRaw(m); setErr(null); setNotice(null); setFound(null); setResetSent(false); setCode(''); setPassword2(''); }
 
   async function submit() {
     setBusy(true); setErr(null); setNotice(null);
@@ -38,14 +49,90 @@ export function SignIn() {
     if (up) {
       const { data, error } = await supabase!.auth.signUp({ ...creds, options: { emailRedirectTo: confirmRedirectUrl(), data: { full_name: name.trim(), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() } } });
       if (error) setErr(error.message);
-      // 이메일 확인이 켜져 있으면 세션 없이 돌아옴 → 확인 메일 안내
-      else if (!data.session) { setNotice(t('auth.checkEmail', { email: creds.email })); setUp(false); }
+      // 이메일 확인이 켜져 있으면 세션 없이 돌아옴 → 인증 기다리기 화면 (인증하면 자동 로그인)
+      else if (!data.session) setModeRaw('wait');
       else showToast(t('auth.signedIn'));
     } else {
       const { error } = await supabase!.auth.signInWithPassword(creds);
-      if (error) setErr(error.message); else showToast(t('auth.signedIn'));
+      if (!error) showToast(t('auth.signedIn'));
+      else if ((error as { code?: string }).code === 'email_not_confirmed' || /not confirmed/i.test(error.message)) setModeRaw('wait');
+      else if (/invalid login credentials/i.test(error.message)) setErr(t('auth.wrongPw'));
+      else setErr(error.message);
     }
     setBusy(false);
+  }
+
+  // 인증 기다리는 중: 다른 기기·브라우저에서 메일 링크를 눌러 인증하면, 이 화면으로 돌아왔을 때 자동으로 로그인해요.
+  const trying = useRef(false);
+  const tryAutoSignIn = useCallback(async () => {
+    if (trying.current || !supabase) return;
+    trying.current = true;
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    trying.current = false;
+    if (!error) showToast(t('confirm.welcome'));
+  }, [email, password, showToast, t]);
+  useEffect(() => {
+    if (mode !== 'wait' || !password) return;
+    const id = setInterval(tryAutoSignIn, 15000);
+    let off: () => void;
+    if (Platform.OS === 'web') {
+      const onFocus = () => { if (document.visibilityState === 'visible') tryAutoSignIn(); };
+      window.addEventListener('focus', onFocus);
+      document.addEventListener('visibilitychange', onFocus);
+      off = () => { window.removeEventListener('focus', onFocus); document.removeEventListener('visibilitychange', onFocus); };
+    } else {
+      const sub = AppState.addEventListener('change', st => { if (st === 'active') tryAutoSignIn(); });
+      off = () => sub.remove();
+    }
+    return () => { clearInterval(id); off(); };
+  }, [mode, password, tryAutoSignIn]);
+
+  async function resendConfirm() {
+    setBusy(true); setErr(null); setNotice(null);
+    const { error } = await supabase!.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: confirmRedirectUrl() } });
+    setBusy(false);
+    if (error) setErr(error.message); else setNotice(t('confirm.sent', { email: email.trim() }));
+  }
+
+  async function checkNow() {
+    setBusy(true); setErr(null); setNotice(null);
+    const { error } = await supabase!.auth.signInWithPassword({ email: email.trim(), password });
+    setBusy(false);
+    if (!error) showToast(t('confirm.welcome'));
+    else if ((error as { code?: string }).code === 'email_not_confirmed' || /not confirmed/i.test(error.message)) setNotice(t('auth.notYet'));
+    else setErr(error.message);
+  }
+
+  // 링크 대신 메일의 숫자 코드로 인증 → 바로 로그인
+  async function confirmWithCode() {
+    setBusy(true); setErr(null); setNotice(null);
+    const { error } = await supabase!.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
+    setBusy(false);
+    if (error) setErr(t('auth.codeWrong')); else showToast(t('confirm.welcome'));
+  }
+
+  // 비밀번호 찾기: 메일의 숫자 코드 + 새 비밀번호 → 바로 로그인
+  async function resetWithCode() {
+    setBusy(true); setErr(null);
+    const { error } = await supabase!.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'recovery' });
+    if (error) { setBusy(false); setErr(t('auth.codeWrong')); return; }
+    const { error: uErr } = await supabase!.auth.updateUser({ password });
+    setBusy(false);
+    if (uErr) setErr(uErr.message); else showToast(t('reset.saved'));
+  }
+
+  async function findEmail() {
+    setBusy(true); setErr(null); setFound(null);
+    const { data, error } = await supabase!.rpc('find_email_hint', { p_name: name.trim() });
+    setBusy(false);
+    if (error) setErr(error.message); else setFound((data as string[] | null) ?? []);
+  }
+
+  async function sendReset() {
+    setBusy(true); setErr(null);
+    const { error } = await supabase!.auth.resetPasswordForEmail(email.trim(), { redirectTo: resetRedirectUrl() });
+    setBusy(false);
+    if (error) setErr(error.message); else { setResetSent(true); setPassword(''); setPassword2(''); }
   }
 
   if (reading) {
@@ -73,24 +160,94 @@ export function SignIn() {
         <Image source={require('@/assets/images/logo-stacked.png')} style={{ width: 288, height: 180, alignSelf: 'center' }} contentFit="contain"
           accessibilityLabel="Inspecto, rental inspections" />
         <View style={{ backgroundColor: C.surface, borderRadius: 16, padding: 20, gap: 14, borderWidth: 1, borderColor: C.line }}>
-          <T v="h2">{t(up ? 'auth.titleUp' : 'auth.title')}</T>
-          <T v="muted">{t(up ? 'auth.bodyUp' : 'auth.body')}</T>
-          {!!notice && <T v="small" style={{ color: C.green }}>{notice}</T>}
-          {up && <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" />}
-          <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
-          <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"
-            autoComplete={up ? 'new-password' : 'current-password'} onSubmitEditing={() => valid && !busy && submit()} />
-          {up && <Checkbox checked={agreed} onChange={setAgreed} label={t('auth.agree')} />}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-            <T v="xs">{t('auth.read')}</T>
-            {LEGAL_IDS.map(id => (
-              <Pressable key={id} onPress={() => setReading(id)} accessibilityRole="link">
-                <Text style={{ color: C.primary, fontSize: 12, textDecorationLine: 'underline' }}>{t(`legal.${id}` as Key)}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Button label={t(up ? 'auth.signUp' : 'auth.signIn')} disabled={!valid || busy} onPress={submit} />
-          <Button kind="ghost" label={t(up ? 'auth.toSignIn' : 'auth.toSignUp')} onPress={() => { setUp(!up); setErr(null); }} />
+          {mode === 'wait' ? (
+            <>
+              <T v="h2">{t('auth.waitTitle')}</T>
+              <T v="muted">{t('auth.checkEmail', { email: email.trim() })}</T>
+              <T v="small">{t('auth.waitAuto')}</T>
+              {!!notice && <T v="small" style={{ color: C.green }}>{notice}</T>}
+              <Button label={t('auth.checkNow')} disabled={busy || !password} onPress={checkNow} />
+              <T v="small" style={{ marginTop: 4 }}>{t('auth.codeHint')}</T>
+              <Field label={t('auth.codeLabel')} value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="one-time-code" maxLength={10}
+                onSubmitEditing={() => looksLikeCode(code) && !busy && confirmWithCode()} />
+              <Button kind="ghost" label={t('auth.codeBtn')} disabled={!looksLikeCode(code) || busy} onPress={confirmWithCode} />
+              <Button kind="ghost" label={t('confirm.resend')} disabled={busy} onPress={resendConfirm} />
+              <Button kind="ghost" label={t('auth.toSignIn')} onPress={() => setMode('in')} />
+            </>
+          ) : mode === 'find' ? (
+            <>
+              <T v="h2">{t('auth.findTitle')}</T>
+              <T v="muted">{t('auth.findBody')}</T>
+              <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name"
+                onSubmitEditing={() => name.trim().length >= 2 && !busy && findEmail()} />
+              <Button label={t('auth.findBtn')} disabled={name.trim().length < 2 || busy} onPress={findEmail} />
+              {found && (found.length ? (
+                <View style={{ backgroundColor: C.tint, borderRadius: 10, padding: 12, gap: 6 }}>
+                  <T v="small">{t('auth.foundBody')}</T>
+                  {found.map(e => <Text key={e} style={{ fontSize: 16, fontWeight: '700', color: C.fg }}>{e}</Text>)}
+                </View>
+              ) : <T v="small" style={{ color: C.red }}>{t('auth.foundNone')}</T>)}
+              <Button kind="ghost" label={t('auth.forgotPw')} onPress={() => setMode('reset')} />
+              <Button kind="ghost" label={t('confirm.backToSignIn')} onPress={() => setMode('in')} />
+            </>
+          ) : mode === 'reset' ? (
+            <>
+              <T v="h2">{t('auth.resetTitle')}</T>
+              <T v="muted">{t('auth.resetBody')}</T>
+              {resetSent ? (
+                <>
+                  <T v="small" style={{ color: C.green }}>{t('reset.sent', { email: email.trim() })}</T>
+                  <T v="small">{t('auth.resetCodeBody')}</T>
+                  <Field label={t('auth.codeLabel')} value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="one-time-code" maxLength={10} />
+                  <PasswordField label={t('auth.newPassword')} value={password} onChangeText={setPassword} autoComplete="new-password" />
+                  <PasswordField label={t('auth.password2')} value={password2} onChangeText={setPassword2} autoComplete="new-password"
+                    error={password2.length > 0 && password !== password2 ? t('auth.pwMismatch') : null} />
+                  <Button label={t('reset.save')} disabled={!looksLikeCode(code) || password.length < 8 || password !== password2 || busy} onPress={resetWithCode} />
+                </>
+              ) : (
+                <>
+                  <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address"
+                    onSubmitEditing={() => looksLikeEmail(email) && !busy && sendReset()} />
+                  <Button label={t('reset.send')} disabled={!looksLikeEmail(email) || busy} onPress={sendReset} />
+                </>
+              )}
+              <Button kind="ghost" label={t('auth.forgotEmail')} onPress={() => setMode('find')} />
+              <Button kind="ghost" label={t('confirm.backToSignIn')} onPress={() => setMode('in')} />
+            </>
+          ) : (
+            <>
+              <T v="h2">{t(up ? 'auth.titleUp' : 'auth.title')}</T>
+              <T v="muted">{t(up ? 'auth.bodyUp' : 'auth.body')}</T>
+              {!!notice && <T v="small" style={{ color: C.green }}>{notice}</T>}
+              {up && <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" />}
+              <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
+              <PasswordField label={t('auth.password')} value={password} onChangeText={setPassword}
+                autoComplete={up ? 'new-password' : 'current-password'} onSubmitEditing={() => !up && valid && !busy && submit()} />
+              {up && <PasswordField label={t('auth.password2')} value={password2} onChangeText={setPassword2} autoComplete="new-password"
+                error={mismatch ? t('auth.pwMismatch') : null} onSubmitEditing={() => valid && !busy && submit()} />}
+              {!up && (
+                <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 14 }}>
+                  <Pressable onPress={() => setMode('find')} accessibilityRole="link" hitSlop={6}>
+                    <Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>{t('auth.forgotEmail')}</Text>
+                  </Pressable>
+                  <Pressable onPress={() => setMode('reset')} accessibilityRole="link" hitSlop={6}>
+                    <Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>{t('auth.forgotPw')}</Text>
+                  </Pressable>
+                </View>
+              )}
+              {up && <Checkbox checked={agreed} onChange={setAgreed} label={t('auth.agree')} />}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+                <T v="xs">{t('auth.read')}</T>
+                {LEGAL_IDS.map(id => (
+                  <Pressable key={id} onPress={() => setReading(id)} accessibilityRole="link">
+                    <Text style={{ color: C.primary, fontSize: 12, textDecorationLine: 'underline' }}>{t(`legal.${id}` as Key)}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Button label={t(up ? 'auth.signUp' : 'auth.signIn')} disabled={!valid || busy} onPress={submit} />
+              <Button kind="ghost" label={t(up ? 'auth.toSignIn' : 'auth.toSignUp')} onPress={() => setMode(up ? 'in' : 'up')} />
+            </>
+          )}
           {busy && <ActivityIndicator color={C.primary} />}
           {!!err && <T v="small" style={{ color: C.red }}>{err}</T>}
         </View>

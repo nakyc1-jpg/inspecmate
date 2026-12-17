@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { C, F, R } from '@/constants/theme';
 import { useStore } from '@/lib/store';
 import { Text } from './text';
+import { Icon, ICONS } from './ui';
 
 export function Field({ label, hint, ...input }: { label?: string; hint?: string } & TextInputProps) {
   return (
@@ -10,6 +12,26 @@ export function Field({ label, hint, ...input }: { label?: string; hint?: string
       {!!label && <Text style={styles.label}>{label}</Text>}
       <TextInput placeholderTextColor={C.muted} {...input} style={[styles.input, input.multiline && { minHeight: 80, textAlignVertical: 'top' }, input.style]} />
       {hint && <Text style={{ fontSize: 12, color: C.muted }}>{hint}</Text>}
+    </View>
+  );
+}
+
+/** 비밀번호 칸: 오른쪽 눈 아이콘을 누르면 입력한 비밀번호가 보였다 숨겨졌다 해요. error: 칸 아래 빨간 안내 */
+export function PasswordField({ label, error, ...input }: { label?: string; error?: string | null } & TextInputProps) {
+  const { t } = useStore();
+  const [show, setShow] = useState(false);
+  return (
+    <View style={{ gap: 6 }}>
+      {!!label && <Text style={styles.label}>{label}</Text>}
+      <View style={{ justifyContent: 'center' }}>
+        <TextInput placeholderTextColor={C.muted} autoCapitalize="none" autoCorrect={false} {...input} secureTextEntry={!show}
+          style={[styles.input, { paddingRight: 48 }, !!error && { borderColor: C.red }, input.style]} />
+        <Pressable onPress={() => setShow(v => !v)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t(show ? 'auth.hidePw' : 'auth.showPw')}
+          style={{ position: 'absolute', right: 6, width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={show ? ICONS.eyeOff : ICONS.eye} color={C.muted} size={20} />
+        </Pressable>
+      </View>
+      {!!error && <Text style={{ fontSize: 12, color: C.red }}>{error}</Text>}
     </View>
   );
 }

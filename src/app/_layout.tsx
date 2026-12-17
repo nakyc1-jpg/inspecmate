@@ -10,10 +10,20 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { SignIn } from '@/components/sign-in';
+import { CONFIRMED_PATH, RESET_PATH } from '@/lib/auth-redirect';
 import { C } from '@/constants/theme';
 import { useNotificationTaps } from '@/lib/push';
 import { StoreProvider, useStore } from '@/lib/store';
 import { hasWebIntent } from '@/lib/web-intent';
+
+// 웹: 메일 링크가 Redirect URLs 허용 목록에 없어 홈(/)으로 돌아온 경우에도 인증·비밀번호 화면으로 보내요.
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  const { pathname, search, hash } = window.location;
+  const q = search + hash;
+  if (!pathname.startsWith('/auth/') && /(token_hash=|access_token=|error_code=)/.test(q)) {
+    window.location.replace((/type=recovery/.test(q) ? RESET_PATH : CONFIRMED_PATH) + search + hash);
+  }
+}
 
 /** 실서비스 모드에서는 로그인해야 앱을 볼 수 있습니다. 데모 모드는 바로 통과. */
 function AuthGate() {

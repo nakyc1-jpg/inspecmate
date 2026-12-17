@@ -6,9 +6,10 @@ import { iso } from './domain';
 import { callFunction, LIVE } from './supabase';
 import { mergeListing, parseListingHtml, parseListingText, parseListingUrl, upcoming, type ListingInfo } from '../../supabase/functions/_shared/listing';
 
-export { agentLine, listingSource, parseListingText, parseListingUrl, type Inspection, type ListingInfo } from '../../supabase/functions/_shared/listing';
+export { agentLine, extractListingUrl, listingSource, mergeListing, parseListingText, parseListingUrl, type Inspection, type ListingInfo } from '../../supabase/functions/_shared/listing';
 
-export type LookupResult = { info: ListingInfo; fetched: boolean; reason?: 'blocked' | 'unsupported' | 'error' };
+/** url: 짧은 공유 링크를 따라간 최종 주소 (알 때만) */
+export type LookupResult = { info: ListingInfo; url?: string; fetched: boolean; reason?: 'blocked' | 'unsupported' | 'error' };
 
 /**
  * 링크 → 정보. 링크 주소에서 바로 알 수 있는 것은 즉시, 나머지는 서버 함수로 페이지를 읽어서 채웁니다.
@@ -20,12 +21,12 @@ export async function lookupListing(url: string): Promise<LookupResult> {
   // 웹 브라우저에서는 다른 사이트를 직접 읽을 수 없어서(CORS) 건너뜁니다.
   if (Platform.OS !== 'web') {
     const onDevice = await readOnDevice(url);
-    if (onDevice) return { info: mergeListing(onDevice, fromUrl), fetched: true };
+    if (onDevice) return { info: mergeListing(onDevice.info, parseListingUrl(onDevice.url), fromUrl), url: onDevice.url, fetched: true };
   }
   if (!LIVE) return { info: fromUrl, fetched: false, reason: 'unsupported' };
   try {
     const r = await callFunction<LookupResult>('listing-lookup', { url });
-    return { ...r, info: mergeListing(r.info, fromUrl) };
+    return { ...r, info: mergeListing(r.info, r.url ? parseListingUrl(r.url) : null, fromUrl) };
   } catch (e) {
     console.warn('listing-lookup failed', e);
     return { info: fromUrl, fetched: false, reason: 'error' };
@@ -40,18 +41,19 @@ export function listingFromText(text: string, suburbHint?: string): ListingInfo 
   return info;
 }
 
-/** 기기에서 매물 페이지를 열어 읽기. 못 읽으면 null */
-async function readOnDevice(url: string): Promise<ListingInfo | null> {
+/** 기기에서 매물 페이지를 열어 읽기 (짧은 링크는 따라간 최종 주소로). 못 읽으면 null */
+async function readOnDevice(url: string): Promise<{ info: ListingInfo; url: string } | null> {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
     const res = await fetch(url.trim(), { signal: ctrl.signal, headers: { Accept: 'text/html', 'Accept-Language': 'en-AU,en;q=0.9' } });
     clearTimeout(timer);
     if (!res.ok) return null;
-    const info = parseListingHtml(await res.text(), url);
+    const finalUrl = res.url || url;
+    const info = parseListingHtml(await res.text(), finalUrl);
     if (!(info.address || info.rent || info.agency)) return null;
     if (info.inspections) info.inspections = upcoming(info.inspections, iso(new Date())).slice(0, 6);
-    return info;
+    return { info, url: finalUrl };
   } catch {
     return null;
   }

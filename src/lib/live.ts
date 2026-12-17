@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { Platform } from 'react-native';
 
-import { isSpoken, parseSpoken, type SpokenId } from './domain';
+import { parseSpoken, type SpokenId } from './domain';
 import type { BadgeId, CallApp, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
 import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
@@ -159,7 +159,10 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       bathrooms: r.bathrooms ?? undefined,
       parking: r.parking ?? undefined,
       priorities: r.priorities ?? undefined,
-      prefLang: isSpoken(r.pref_lang) ? r.pref_lang : undefined,
+      prefLangs: r.pref_lang ? parseSpoken(r.pref_lang) : undefined,
+      adults: r.adults ?? undefined,
+      children: r.children ?? undefined,
+      editedAt: r.edited_at ?? undefined,
       dispute: disputes[r.id],
       surcharge: r.surcharge_cents ? r.surcharge_cents / 100 : undefined,
       boost: r.boost_cents ? r.boost_cents / 100 : undefined,
@@ -187,8 +190,35 @@ export interface NewJobInput {
   address: string; suburb: string; rent: number; date: string; time: string; agent: string; tier: TierId; notes: string; url?: string; photo?: string; photoUri?: string;
   /** 리포트 v2: 매물 유형·방 개수·"꼭 봐 줬으면 하는 것" (supabase_report_checklist.sql 실행 뒤 저장됨) */
   propertyType?: string; bedrooms?: number; bathrooms?: number; parking?: number; priorities?: string[];
-  /** 원하는 Mate 언어 (supabase_mate_languages.sql 실행 뒤 저장됨) */
-  prefLang?: SpokenId;
+  /** 원하는 Mate 언어, 여러 개 가능 (supabase_request_edit.sql 실행 전에는 한 개만 저장돼요) */
+  prefLangs?: SpokenId[];
+  /** 거주 인원 (선택, 0 = 입력 안 함). supabase_request_edit.sql 실행 뒤 저장됨 */
+  adults?: number; children?: number;
+}
+
+/** 의뢰 수정. 결제 전(open)에는 모두, 결제 뒤(assigned)에는 주소·서비스·침실 수를 뺀 나머지만 고칠 수 있어요(서버가 확인). */
+export type JobEdit = Partial<Omit<NewJobInput, 'url' | 'photo' | 'photoUri'>>;
+
+/** 서버 함수 update_job 호출. 바뀐 것을 담당 Mate(또는 지원한 Mate)에게 알려요 */
+export async function updateJob(jobId: string, e: JobEdit) {
+  const p: Record<string, unknown> = {};
+  if (e.address !== undefined) p.address = e.address;
+  if (e.suburb !== undefined) p.suburb = e.suburb;
+  if (e.rent !== undefined) p.rent = e.rent;
+  if (e.date !== undefined) p.inspect_date = e.date;
+  if (e.time !== undefined) p.inspect_time = e.time;
+  if (e.agent !== undefined) p.agent = e.agent;
+  if (e.tier !== undefined) p.tier = e.tier;
+  if (e.notes !== undefined) p.notes = e.notes;
+  if (e.propertyType !== undefined) p.property_type = e.propertyType;
+  if (e.bedrooms !== undefined) p.bedrooms = e.bedrooms;
+  if (e.bathrooms !== undefined) p.bathrooms = e.bathrooms;
+  if (e.parking !== undefined) p.parking = e.parking;
+  if (e.priorities !== undefined) p.priorities = e.priorities;
+  if (e.prefLangs !== undefined) p.pref_lang = e.prefLangs.join(',');
+  if (e.adults !== undefined) p.adults = e.adults;
+  if (e.children !== undefined) p.children = e.children;
+  ok(await db().rpc('update_job', { p_job: jobId, p }));
 }
 
 const HOUSE_BUCKET = 'property-photos';
@@ -208,10 +238,19 @@ export async function createJob(j: NewJobInput, userId: string): Promise<string>
   const facts = j.propertyType ? {
     property_type: j.propertyType, bedrooms: j.bedrooms ?? null, bathrooms: j.bathrooms ?? null, parking: j.parking ?? null, priorities: j.priorities ?? [],
   } : {};
-  const pref = j.prefLang ? { pref_lang: j.prefLang } : {};
-  let res = await db().from('jobs').insert({ ...base, ...photo, ...facts, ...pref }).select('id').single();
-  // 언어 SQL을 아직 실행하지 않았으면(열이 없음) 언어 없이 등록
-  if (res.error && j.prefLang && /pref_lang|schema cache/i.test(res.error.message)) {
+  const langs = j.prefLangs ?? [];
+  const pref = langs.length ? { pref_lang: langs.join(',') } : {};
+  const people = j.adults || j.children ? { adults: j.adults || null, children: j.children || null } : {};
+  let res = await db().from('jobs').insert({ ...base, ...photo, ...facts, ...pref, ...people }).select('id').single();
+  // 의뢰 수정 SQL을 아직 실행하지 않았으면(거주 인원 열이 없음) 인원 없이 등록
+  if (res.error && Object.keys(people).length && /adults|children|schema cache/i.test(res.error.message)) {
+    res = await db().from('jobs').insert({ ...base, ...photo, ...facts, ...pref }).select('id').single();
+  }
+  // 언어를 여러 개 골랐는데 SQL 실행 전이라 한 개만 받으면 첫 번째만, 언어 SQL도 없으면 언어 없이 등록
+  if (res.error && langs.length > 1 && /pref_lang/i.test(res.error.message)) {
+    res = await db().from('jobs').insert({ ...base, ...photo, ...facts, pref_lang: langs[0] }).select('id').single();
+  }
+  if (res.error && langs.length && /pref_lang|schema cache/i.test(res.error.message)) {
     res = await db().from('jobs').insert({ ...base, ...photo, ...facts }).select('id').single();
   }
   // 체크리스트 SQL을 아직 실행하지 않았으면(열이 없음) 매물 정보 없이 등록

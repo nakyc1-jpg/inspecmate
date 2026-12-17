@@ -8,10 +8,10 @@ import { ActivityIndicator, View } from 'react-native';
 import { Screen } from '@/components/screen';
 import { Button, Card, KV, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
-import { isSpoken, money } from '@/lib/domain';
+import { money, parseSpoken } from '@/lib/domain';
 import type { Key, TFn } from '@/lib/i18n';
 import * as live from '@/lib/live';
-import { SPOKEN_NATIVE } from '@/lib/spoken';
+import { prefList } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 
 /** 등록 후 지난 시간: 45분 / 5시간 / 3일 */
@@ -158,7 +158,7 @@ function OpenJobCard({ r }: { r: live.AdminOpenJob }) {
         [t('adminO.tier'), `${t(`tier.${r.tier}` as Key)} · ${money(r.priceCents / 100)}`],
         [t('adminO.waited'), waited(r.createdAt, t)],
         [t('adminO.mates'), `${mates} · ${alert}`],
-        ...(r.prefLang && isSpoken(r.prefLang) ? [[t('adminO.lang'), SPOKEN_NATIVE[r.prefLang]] as [string, string]] : []),
+        ...(parseSpoken(r.prefLang).length ? [[t('adminO.lang'), prefList(parseSpoken(r.prefLang))] as [string, string]] : []),
         [t('adminO.client'), r.requesterName || '—'],
       ]} />
       {canTake && <Button small label={t('adminO.take')} disabled={busy} onPress={take} />}

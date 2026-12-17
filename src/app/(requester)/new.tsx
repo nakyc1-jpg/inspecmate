@@ -3,15 +3,15 @@ import { router, useFocusEffect } from 'expo-router';
 import { createElement, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 
-import { Checkbox, Chip, Field, Stepper } from '@/components/form';
+import { Checkbox, Field } from '@/components/form';
+import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
 import { Screen } from '@/components/screen';
-import { Button, Callout, HouseThumb, ICONS, Pill, Row, T } from '@/components/ui';
+import { Button, Callout, HouseThumb, ICONS, Row, T } from '@/components/ui';
 import { C, F } from '@/constants/theme';
-import { PRIORITIES, PROPERTY_TYPES, allowsPriorities } from '@/lib/checklist';
-import { SPOKEN, TIERS, addDays, money, surchargeFor, type SpokenId, type TierId } from '@/lib/domain';
-import { formatDate, type Key } from '@/lib/i18n';
+import { allowsPriorities } from '@/lib/checklist';
+import { addDays, type SpokenId, type TierId } from '@/lib/domain';
+import { formatDate } from '@/lib/i18n';
 import { agentLine, extractListingUrl, listingFromText, lookupListing, mergeListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
-import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 import { bookmarkletCode, takeWebIntent } from '@/lib/web-intent';
 
@@ -32,19 +32,20 @@ const initial = () => ({
   bathrooms: 1,
   parking: 1,
   priorities: ['mould', 'aircon'] as string[],
-  prefLang: 'ko' as SpokenId | '',
+  prefLangs: ['ko'] as SpokenId[],
+  adults: 2,
+  children: 0,
 });
 
 // 실서비스 모드: 빈 폼 (날짜는 3일 뒤 기본값)
 const empty = () => ({
   url: '', address: '', suburb: '', rent: '', date: addDays(3), time: '11:00', agent: '', tier: 'standard' as TierId, notes: '', consent: false,
-  propertyType: '', bedrooms: 1, bathrooms: 1, parking: 1, priorities: [] as string[], prefLang: '' as SpokenId | '',
+  propertyType: '', bedrooms: 1, bathrooms: 1, parking: 1, priorities: [] as string[], prefLangs: [] as SpokenId[], adults: 0, children: 0,
 });
 
 /** 의뢰 등록. 결제는 의뢰인이 Mate를 선택할 때 합니다. */
 export default function NewRequest() {
   const { live, create, showToast, t, lang } = useStore();
-  const st = useSpokenT();
   const [f, setF] = useState(live ? empty : initial);
   const [busy, setBusy] = useState(false);
   // 사용자가 직접 고친 칸은 자동 채우기가 덮어쓰지 않습니다.
@@ -152,7 +153,7 @@ export default function NewRequest() {
   async function submit() {
     setBusy(true);
     const id = await create({ address: f.address, suburb: f.suburb, rent: Number(f.rent) || 0, date: f.date, time: f.time, agent: f.agent, tier: f.tier, notes: f.notes, url: f.url, photo: listingPhoto, photoUri: picked,
-      propertyType: f.propertyType, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: f.parking, priorities: allowsPriorities(f.tier) ? f.priorities : [], prefLang: f.prefLang || undefined });
+      propertyType: f.propertyType, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: f.parking, priorities: allowsPriorities(f.tier) ? f.priorities : [], prefLangs: f.prefLangs, adults: f.adults, children: f.children });
     setBusy(false);
     if (!id) return;
     showToast(t('new.posted'));
@@ -229,69 +230,12 @@ export default function NewRequest() {
         <Field label={t('new.agent')} value={f.agent} onChangeText={set('agent')} />
       </Row>
 
-      <View style={{ gap: 8 }}>
-        <T v="small" style={{ fontWeight: '600' }}>{t('new.ptype')}</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }} accessibilityRole="radiogroup">
-          {PROPERTY_TYPES.map(p => (
-            <Chip key={p} label={t(`ptype.${p}` as Key)} on={f.propertyType === p} onPress={() => {
-              set('propertyType')(p);
-              if (p === 'studio') setF(x => ({ ...x, bedrooms: 0 }));
-              else if (f.propertyType === 'studio' && f.bedrooms === 0) setF(x => ({ ...x, bedrooms: 1 }));
-            }} />
-          ))}
-        </View>
-      </View>
-      <Row style={{ alignItems: 'flex-start' }}>
-        <Stepper label={t('new.beds')} value={f.bedrooms} onChange={set('bedrooms')} />
-        <Stepper label={t('new.baths')} value={f.bathrooms} onChange={set('bathrooms')} min={1} />
-        <Stepper label={t('new.parking')} value={f.parking} onChange={set('parking')} />
-      </Row>
-
-      <View style={{ gap: 8 }}>
-        <T v="small" style={{ fontWeight: '600' }}>{t('new.tier')}</T>
-        {TIERS.map(tier => {
-          const on = f.tier === tier.id;
-          return (
-            <Pressable key={tier.id} onPress={() => set('tier')(tier.id)} accessibilityState={{ selected: on }}
-              style={{ borderWidth: 1.5, borderColor: on ? C.primary : C.line, backgroundColor: on ? C.tint : C.surface, borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Row><T v="body" style={{ fontWeight: '600' }}>{t(`tier.${tier.id}` as Key)}</T>{tier.popular && <Pill label={t('tier.tag')} tone="blue" />}</Row>
-                <T v="xs">{t(`tier.${tier.id}.desc` as Key)}</T>
-              </View>
-              <T v="title" style={{ fontSize: 17 }}>{money(tier.price + surchargeFor(f.bedrooms))}</T>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {surchargeFor(f.bedrooms) > 0 && (
-        <Callout icon={ICONS.home}>{t('new.surcharge', { n: f.bedrooms, amount: money(surchargeFor(f.bedrooms)) })}</Callout>
-      )}
-
-      <View style={{ gap: 8 }}>
-        <T v="small" style={{ fontWeight: '600' }}>{t('new.prio')}</T>
-        <T v="xs">{t('new.prioHint')}</T>
-        {!allowsPriorities(f.tier) && (
-          <Callout tone="amber" icon={ICONS.lock}>
-            <T v="small">{t('new.prioLocked')}</T>
-            <View style={{ marginTop: 6 }}><Button small kind="light" label={t('new.prioUpgrade')} onPress={() => set('tier')('standard')} /></View>
-          </Callout>
-        )}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, opacity: allowsPriorities(f.tier) ? 1 : 0.4 }} pointerEvents={allowsPriorities(f.tier) ? 'auto' : 'none'}>
-          {PRIORITIES.map(p => {
-            const on = allowsPriorities(f.tier) && f.priorities.includes(p);
-            return <Chip key={p} small label={t(`prio.${p}` as Key)} on={on} onPress={() => set('priorities')(on ? f.priorities.filter(x => x !== p) : [...f.priorities, p])} />;
-          })}
-        </View>
-      </View>
-      <View style={{ gap: 8 }}>
-        <T v="small" style={{ fontWeight: '600' }}>{st('prefTitle')}</T>
-        <T v="xs">{st('prefHint')}</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          <Chip small label={st('prefAny')} on={!f.prefLang} onPress={() => set('prefLang')('')} />
-          {SPOKEN.map(l => <Chip key={l} small label={SPOKEN_NATIVE[l]} on={f.prefLang === l} onPress={() => set('prefLang')(l)} />)}
-        </View>
-      </View>
+      <PropertyFields propertyType={f.propertyType} bedrooms={f.bedrooms} bathrooms={f.bathrooms} parking={f.parking}
+        onChange={p => { Object.keys(p).forEach(k => touched.current.add(k)); setF(x => ({ ...x, ...p })); }} />
+      <TierPicker tier={f.tier} bedrooms={f.bedrooms} onChange={set('tier')} />
+      <PriorityPicker tier={f.tier} value={f.priorities} onChange={set('priorities')} onUpgrade={() => set('tier')('standard')} />
+      <LangPicker value={f.prefLangs} onChange={set('prefLangs')} />
+      <OccupantsPicker adults={f.adults} children={f.children} onChange={p => setF(x => ({ ...x, ...p }))} />
       <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
       <Checkbox checked={f.consent} onChange={set('consent')} label={t('new.consent')} />
       <Callout icon={ICONS.lock}>{t('new.payLater')}</Callout>

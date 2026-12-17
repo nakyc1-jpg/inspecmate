@@ -53,6 +53,8 @@ interface Store {
   /** 의뢰 등록. 결제는 하지 않고 Mate 모집만 시작합니다. 실패하면 null */
   create: (job: NewJob) => Promise<string | null>;
   cancel: (jobId: string) => Promise<boolean>;
+  /** 의뢰인: 등록한 의뢰 고치기. 바뀐 내용은 담당 Mate(또는 지원한 Mate)에게 알림으로 가요 */
+  update: (jobId: string, edit: live.JobEdit) => Promise<boolean>;
   apply: (jobId: string) => Promise<boolean>;
   /** 의뢰인이 Mate를 선택하고 바로 결제. 결제가 확인되면 true. 금액은 리포트 확인 전까지 보관됩니다. */
   bookAndPay: (jobId: string, mateId: string, useCredit?: boolean) => Promise<boolean | null>;
@@ -255,6 +257,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     patch(jobId, { status: 'cancelled' });
     return true;
   }, [run, patch]);
+
+  const update = useCallback(async (jobId: string, edit: live.JobEdit) => {
+    if (LIVE) {
+      try {
+        await live.updateJob(jobId, edit);
+        await refresh();
+        return true;
+      } catch (e) {
+        const msg = (e as Error).message;
+        // 서버가 막은 이유를 쉬운 말로 (그 사이 Mate가 체크인했거나, 결제 뒤 못 바꾸는 칸)
+        const known = /EDIT_LOCKED/.test(msg) ? 'edit.locked' : /EDIT_PAID_FIELD/.test(msg) ? 'edit.paidField'
+          : /update_job|schema cache/i.test(msg) ? 'edit.needSql' : null;
+        setToast(known ? tRef.current(known) : tRef.current('error', { msg }));
+        return false;
+      }
+    }
+    const { date, time, ...rest } = edit;
+    patch(jobId, { ...rest, ...(date ? { date } : {}), ...(time ? { time } : {}),
+      ...(rest.bedrooms !== undefined ? { surcharge: surchargeFor(rest.bedrooms) || undefined } : {}), editedAt: new Date().toISOString() });
+    return true;
+  }, [patch, refresh]);
 
   const apply = useCallback(async (jobId: string) => {
     if (LIVE) return run(() => live.apply(jobId, meId));
@@ -463,10 +486,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
-    create, cancel, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
+    create, cancel, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast,
-    create, cancel, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
+    create, cancel, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

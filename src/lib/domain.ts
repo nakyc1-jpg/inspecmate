@@ -21,6 +21,14 @@ export function parseSpoken(v?: string | null): SpokenId[] {
   return SPOKEN.filter(x => set.has(x));
 }
 export const isSpoken = (v: unknown): v is SpokenId => typeof v === 'string' && (SPOKEN as readonly string[]).includes(v);
+/** 이 Mate가 의뢰인이 원하는 언어 중 하나라도 하는지 (원하는 언어가 없으면 false) */
+export const speaksAny = (langs: SpokenId[], prefs?: SpokenId[]) => !!prefs?.some(l => langs.includes(l));
+/** 의뢰인이 의뢰를 고칠 수 있는지: Mate 선택 전(open)과 결제 뒤 점검 전(assigned)만. 서버(update_job)도 같은 규칙 */
+export const canEdit = (j: { status: string; mine?: boolean }) => j.status === 'open' || j.status === 'assigned';
+/** ISO 시각 → 이 기기 기준 날짜 'YYYY-MM-DD' */
+export const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/** 거주 인원 최대값 (성인·아이 각각) */
+export const MAX_OCCUPANTS = 10;
 
 export interface Tier { id: TierId; price: number; popular?: boolean }
 export interface Mate { id: string; name: string; rating: number; done: number; /** 할 수 있는 언어 코드 (SPOKEN) */ langs: SpokenId[]; badges: BadgeId[]; color: string; bio: { en: string; ko: string } }
@@ -88,8 +96,13 @@ export interface Job {
   parking?: number;
   /** 의뢰인이 고른 "꼭 봐 줬으면 하는 것" (checklist.ts PRIORITIES) */
   priorities?: string[];
-  /** 의뢰인이 원하는 Mate 언어 (없으면 상관없음). supabase_mate_languages.sql 실행 뒤 저장됨 */
-  prefLang?: SpokenId;
+  /** 의뢰인이 원하는 Mate 언어 (여러 개 가능, 없으면 상관없음). DB jobs.pref_lang에 'ko,ja' 처럼 저장 */
+  prefLangs?: SpokenId[];
+  /** 거주 예정 인원 (선택). 성인·아이 수. 0이거나 없으면 입력 안 함 */
+  adults?: number;
+  children?: number;
+  /** 의뢰인이 등록 뒤 내용을 고친 시각 (ISO) */
+  editedAt?: string;
   /** 의뢰인의 문제 제기 (의뢰인 본인과 담당 Mate만). supabase_disputes.sql 실행 전이면 없음 */
   dispute?: Dispute;
   /** 큰 집 추가 요금(A$). 서버가 침실 수로 계산 (supabase_price_extras.sql 실행 뒤) */
@@ -270,7 +283,7 @@ export function seedJobs(): Job[] {
         submittedAt: '11:52',
         video: { seconds: 128 },
       } },
-    { id: 'j2', mine: true, requester: 'Me', address: '5 Sylvan Rd', suburb: 'Toowong', rent: 560, date: addDays(2), time: '16:30', agent: 'Place Toowong · Marcus', tier: 'basic', notes: 'How far is the nearest bus stop to UQ?', status: 'open', km: 2.4, applicants: ['m2', 'm3'], prefLang: 'ko' },
+    { id: 'j2', mine: true, requester: 'Me', address: '5 Sylvan Rd', suburb: 'Toowong', rent: 560, date: addDays(2), time: '16:30', agent: 'Place Toowong · Marcus', tier: 'basic', notes: 'How far is the nearest bus stop to UQ?', status: 'open', km: 2.4, applicants: ['m2', 'm3'], prefLangs: ['ko'] },
     // 큰 집(침실 4개) + 아직 지원자 없음 → 부스트 카드 예시
     { id: 'j11', mine: true, requester: 'Me', address: '27 Jubilee Tce', suburb: 'Bardon', rent: 950, date: addDays(3), time: '09:30', agent: 'Belle Property Bardon · Sam', tier: 'standard', notes: '', status: 'open', km: 3.2, applicants: [], propertyType: 'house', bedrooms: 4, bathrooms: 2, parking: 2, surcharge: 15 },
     { id: 'j10', mine: true, requester: 'Me', address: '9/120 Wickham Tce', suburb: 'Spring Hill', rent: 680, date: addDays(1), time: '14:00', agent: 'Ray White Spring Hill · Chloe', tier: 'premium', notes: 'Please show me the view from the balcony on the call.', status: 'assigned', km: 1.1, applicants: ['m1'], mateId: 'm1', paid: true, propertyType: 'apartment', bedrooms: 1, bathrooms: 1, parking: 1, priorities: ['light'] },
@@ -278,10 +291,10 @@ export function seedJobs(): Job[] {
       checkIn: { time: '09:55', note: 'within 20 m of the property' },
       report: { scores: { exterior: 4, living: 4, kitchen: 3, 'bedroom-1': 4, 'bathroom-1': 4, mould: 5, light: 4, noise: 4, parking: 2, area: 5 }, notes: { parking: 'No off-street parking, street parking only.' }, photos: [{ label: 'Living', area: 'living' }, { label: 'Kitchen', area: 'kitchen' }, { label: 'Bathroom', area: 'bathroom-1' }], summary: 'Quiet street. Parking is the biggest downside.', appLink: 'apply.example.com/3-17-merthyr', submittedAt: '10:31' },
       review: { stars: 5, text: 'The report was so thorough it felt like I was there.' } },
-    { id: 'j4', requester: 'Hannah · moving from Seoul', address: '807/31 Musk Ave', suburb: 'Kelvin Grove', rent: 610, date: addDays(1), time: '10:00', agent: 'LJ Hooker Kelvin Grove', tier: 'premium', notes: "I'd like to join on a live video call.", status: 'open', km: 2.1, applicants: [], prefLang: 'ko' },
+    { id: 'j4', requester: 'Hannah · moving from Seoul', address: '807/31 Musk Ave', suburb: 'Kelvin Grove', rent: 610, date: addDays(1), time: '10:00', agent: 'LJ Hooker Kelvin Grove', tier: 'premium', notes: "I'd like to join on a live video call.", status: 'open', km: 2.1, applicants: [], prefLangs: ['ko'] },
     { id: 'j5', requester: 'Lucas · Sydney', address: '22 Ross St', suburb: 'Paddington', rent: 780, date: addDays(3), time: '12:45', agent: 'Belle Property Paddington', tier: 'standard', notes: 'How steep is the hill, and how many steps to the door?', status: 'open', km: 3.4, applicants: ['m2'] },
     { id: 'j6', requester: 'Mei · Melbourne', address: '14 Park Rd', suburb: 'Milton', rent: 540, date: addDays(2), time: '09:30', agent: 'Ray White Milton', tier: 'basic', notes: '', status: 'open', km: 1.6, applicants: [] },
-    { id: 'j7', requester: 'Sora · Gold Coast', address: '6/90 Vulture St', suburb: 'West End', rent: 590, date: addDays(0), time: '15:00', agent: 'Urban Property West End · Josh', tier: 'standard', notes: "I'm getting a dog, so please check the yard fence.", status: 'assigned', km: 0.8, applicants: ['m1'], mateId: 'm1', paid: true, propertyType: 'townhouse', bedrooms: 3, bathrooms: 2, parking: 2, priorities: ['pets', 'quiet', 'aircon'] },
+    { id: 'j7', requester: 'Sora · Gold Coast', address: '6/90 Vulture St', suburb: 'West End', rent: 590, date: addDays(0), time: '15:00', agent: 'Urban Property West End · Josh', tier: 'standard', notes: "I'm getting a dog, so please check the yard fence.", adults: 2, children: 1, status: 'assigned', km: 0.8, applicants: ['m1'], mateId: 'm1', paid: true, propertyType: 'townhouse', bedrooms: 3, bathrooms: 2, parking: 2, priorities: ['pets', 'quiet', 'aircon'] },
     { id: 'j8', requester: 'Ken · Perth', address: '41 Dornoch Tce', suburb: 'Highgate Hill', rent: 690, date: addDays(-4), time: '13:00', agent: 'Ray White West End', tier: 'basic', notes: '', status: 'completed', km: 1.9, applicants: ['m1'], mateId: 'm1', paid: true, review: { stars: 5, text: 'Great photos, very fast.' } },
     { id: 'j9', requester: 'Yuna · Seoul', address: '2/15 Montague Rd', suburb: 'South Brisbane', rent: 600, date: addDays(-6), time: '11:30', agent: 'Place South Brisbane', tier: 'standard', notes: '', status: 'completed', km: 0.6, applicants: ['m1'], mateId: 'm1', paid: true, review: { stars: 4, text: 'Friendly and explained everything clearly.' } },
   ];

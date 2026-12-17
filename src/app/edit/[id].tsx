@@ -1,0 +1,130 @@
+// 의뢰인: 등록한 의뢰 고치기
+// - Mate 선택 전(open): 모든 칸
+// - 결제 뒤 점검 전(assigned): 주소·서비스·침실 수는 잠금 (금액·매물이 바뀌므로 → 취소 후 새로 신청)
+// 저장하면 서버(update_job)가 담당 Mate 또는 지원한 Mate들에게 알림을 보내요.
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { Field } from '@/components/form';
+import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
+import { Screen } from '@/components/screen';
+import { Button, Callout, Card, ICONS, KV, Row, T } from '@/components/ui';
+import { allowsPriorities } from '@/lib/checklist';
+import { canEdit, jobPrice, money, type Job, type SpokenId } from '@/lib/domain';
+import type { Key } from '@/lib/i18n';
+import type { JobEdit } from '@/lib/live';
+import { useJob, useStore } from '@/lib/store';
+
+const formOf = (j: Job) => ({
+  address: j.address, suburb: j.suburb, rent: j.rent ? String(j.rent) : '', date: j.date, time: j.time, agent: j.agent,
+  tier: j.tier, notes: j.notes, propertyType: j.propertyType ?? '', bedrooms: j.bedrooms ?? 1, bathrooms: j.bathrooms ?? 1,
+  parking: j.parking ?? 1, priorities: j.priorities ?? [], prefLangs: j.prefLangs ?? ([] as SpokenId[]),
+  adults: j.adults ?? 0, children: j.children ?? 0,
+});
+
+export default function EditRequest() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const job = useJob(id);
+  const { t } = useStore();
+  if (!job || !job.mine) return <Screen back={t('back.myRequests')}><T v="muted">{t('job.notFound')}</T></Screen>;
+  return <EditForm job={job} />;
+}
+
+function EditForm({ job }: { job: Job }) {
+  const { update, showToast, t, fmtDate } = useStore();
+  const [f, setF] = useState(() => formOf(job));
+  const [busy, setBusy] = useState(false);
+  const paid = !!job.paid || job.status === 'assigned';
+  const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF(p => ({ ...p, [k]: v }));
+
+  if (!canEdit(job)) {
+    return (
+      <Screen back={t('back.myRequests')}>
+        <T v="h2">{t('edit.title')}</T>
+        <Callout tone="amber" icon={ICONS.lock}>{t('edit.locked')}</Callout>
+      </Screen>
+    );
+  }
+
+  const valid = !!(f.address.trim() && f.suburb.trim() && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{2}:\d{2}$/.test(f.time)
+    && (!!f.propertyType || !job.propertyType)); // 예전 의뢰(매물 유형 없음)도 고칠 수 있게
+
+  /** 처음 값과 달라진 칸만 보내요 */
+  function changes(): JobEdit {
+    const o = formOf(job);
+    const e: JobEdit = {};
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    if (!paid && f.address.trim() !== o.address) e.address = f.address.trim();
+    if (!paid && f.suburb.trim() !== o.suburb) e.suburb = f.suburb.trim();
+    if (!paid && f.tier !== o.tier) e.tier = f.tier;
+    if (!paid && f.bedrooms !== o.bedrooms) e.bedrooms = f.bedrooms;
+    if (f.rent !== o.rent) e.rent = Number(f.rent) || 0;
+    if (f.date !== o.date) e.date = f.date;
+    if (f.time !== o.time) e.time = f.time;
+    if (f.agent !== o.agent) e.agent = f.agent;
+    if (f.notes !== o.notes) e.notes = f.notes;
+    if (f.propertyType !== o.propertyType) e.propertyType = f.propertyType;
+    if (f.bathrooms !== o.bathrooms) e.bathrooms = f.bathrooms;
+    if (f.parking !== o.parking) e.parking = f.parking;
+    const prios = allowsPriorities(f.tier) ? f.priorities : [];
+    if (!same(prios, allowsPriorities(o.tier) ? o.priorities : [])) e.priorities = prios;
+    if (!same(f.prefLangs, o.prefLangs)) e.prefLangs = f.prefLangs;
+    if (f.adults !== o.adults) e.adults = f.adults;
+    if (f.children !== o.children) e.children = f.children;
+    return e;
+  }
+
+  async function save() {
+    const e = changes();
+    if (Object.keys(e).length === 0) { showToast(t('edit.nothing')); return; }
+    setBusy(true);
+    const ok = await update(job.id, e);
+    setBusy(false);
+    if (!ok) return;
+    showToast(t(paid ? 'edit.savedNotified' : 'edit.saved'));
+    if (router.canGoBack()) router.back(); else router.replace(`/job/${job.id}`);
+  }
+
+  return (
+    <Screen back={t('back.myRequests')}>
+      <T v="h2">{t('edit.title')}</T>
+      <Callout icon={paid ? ICONS.lock : ICONS.people}>{t(paid ? 'edit.paidNote' : 'edit.openNote')}</Callout>
+
+      {paid ? (
+        <Card>
+          <KV rows={[
+            [t('new.address'), `${job.address}, ${job.suburb}`],
+            [t('job.service'), `${t(`tier.${job.tier}` as Key)} · ${money(jobPrice(job))}`],
+          ]} />
+        </Card>
+      ) : (
+        <Row style={{ alignItems: 'flex-start' }}>
+          <Field label={t('new.address')} value={f.address} onChangeText={set('address')} />
+          <Field label={t('new.suburb')} value={f.suburb} onChangeText={set('suburb')} />
+        </Row>
+      )}
+      <Row style={{ alignItems: 'flex-start' }}>
+        <Field label={t('new.date')} value={f.date} onChangeText={set('date')} hint={/^\d{4}-\d{2}-\d{2}$/.test(f.date) ? fmtDate(f.date) : undefined} />
+        <Field label={t('new.time')} value={f.time} onChangeText={set('time')} />
+      </Row>
+      <Row style={{ alignItems: 'flex-start' }}>
+        <Field label={t('new.rent')} value={f.rent} onChangeText={set('rent')} keyboardType="number-pad" />
+        <Field label={t('new.agent')} value={f.agent} onChangeText={set('agent')} />
+      </Row>
+
+      <PropertyFields propertyType={f.propertyType} bedrooms={f.bedrooms} bathrooms={f.bathrooms} parking={f.parking} lockBeds={paid}
+        onChange={p => setF(x => ({ ...x, ...p }))} />
+      {!paid && <TierPicker tier={f.tier} bedrooms={f.bedrooms} onChange={set('tier')} />}
+      <PriorityPicker tier={f.tier} value={f.priorities} onChange={set('priorities')} onUpgrade={paid ? undefined : () => set('tier')('standard')} />
+      <LangPicker value={f.prefLangs} onChange={set('prefLangs')} />
+      <OccupantsPicker adults={f.adults} children={f.children} onChange={p => setF(x => ({ ...x, ...p }))} />
+      <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
+
+      <View style={{ gap: 8 }}>
+        <Button label={busy ? t('loading') : t('edit.save')} disabled={!valid || busy} onPress={save} />
+        <Button kind="ghost" label={t('edit.cancel')} onPress={() => (router.canGoBack() ? router.back() : router.replace(`/job/${job.id}`))} />
+      </View>
+    </Screen>
+  );
+}

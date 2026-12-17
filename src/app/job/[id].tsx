@@ -6,14 +6,15 @@ import { Pressable, View } from 'react-native';
 import { Field, StarPicker } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { DisputeForm, DisputeInfo } from '@/components/dispute';
-import { ReportView, factsLine, prioLine } from '@/components/report-view';
+import { ReportView, factsLine, occupantsLine, prioLine } from '@/components/report-view';
 import { Button, Callout, Card, ICONS, KV, MateCard, Pill, Progress, Row, Stars, T, checkinText, HouseBanner } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
-import { BOOSTS, boostReadyAt, extrasOf, hasCall, jobPrice, money, tierOf, welcomePrice, type CallApp, type Job } from '@/lib/domain';
+import { BOOSTS, boostReadyAt, speaksAny, extrasOf, hasCall, jobPrice, money, tierOf, welcomePrice, type CallApp, type Job } from '@/lib/domain';
 import { formatFullDate, type Key } from '@/lib/i18n';
-import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
+import { prefList, useSpokenT } from '@/lib/spoken';
 import { useJob, useStore } from '@/lib/store';
+import { canEdit, localDay } from '@/lib/domain';
 import { Text } from '@/components/text';
 
 export default function RequesterJob() {
@@ -32,9 +33,9 @@ export default function RequesterJob() {
   const mate = job.mateId ? mates[job.mateId] : undefined;
   const tier = tierOf(job.tier);
   // 원하는 언어를 하는 Mate를 먼저 보여줍니다 (나머지 순서는 그대로)
-  const pref = job.prefLang;
+  const pref = job.prefLangs ?? [];
   const applicants = job.applicants.filter(mid => mates[mid])
-    .map((mid, i) => ({ mid, k: (pref && mates[mid].langs.includes(pref) ? 0 : 1) * 1000 + i }))
+    .map((mid, i) => ({ mid, k: (speaksAny(mates[mid].langs, pref) ? 0 : 1) * 1000 + i }))
     .sort((a, b) => a.k - b.k).map(x => x.mid);
   const tierName = t(`tier.${tier.id}` as Key);
   const where = `${job.address}, ${job.suburb}`;
@@ -117,6 +118,7 @@ export default function RequesterJob() {
       <Pill status={job.status} />
       <T v="h2">{where}</T>
       <Progress status={job.status} />
+      {!!job.editedAt && <T v="xs">✎ {t('edit.edited')} · {fmtDate(localDay(job.editedAt))}</T>}
       <Card>
         <KV rows={[
           [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
@@ -128,20 +130,22 @@ export default function RequesterJob() {
           ...(job.boost ? [[t('extra.boost'), `+${money(job.boost)}`] as [string, string]] : []),
           ...(job.notes ? [[t('job.notes'), job.notes] as [string, string]] : []),
           ...(prioLine(job, t) ? [[t('job.priorities'), prioLine(job, t)] as [string, string]] : []),
-          ...(job.prefLang ? [[st('prefRow'), SPOKEN_NATIVE[job.prefLang]] as [string, string]] : []),
+          ...(pref.length ? [[st('prefRow'), prefList(pref)] as [string, string]] : []),
+          ...(occupantsLine(job, t) ? [[t('job.occupants'), occupantsLine(job, t)!] as [string, string]] : []),
         ]} />
       </Card>
+      {job.mine && canEdit(job) && <Button kind="ghost" label={'✎ ' + t('edit.button')} onPress={() => router.push(`/edit/${job.id}`)} />}
 
       {job.status === 'open' && (
         <>
           <T v="sec">{t('job.applicants', { n: job.applicants.length })}</T>
           {job.applicants.length === 0 && <Callout>{t('job.noApplicants')}</Callout>}
           {job.applicants.length === 0 && <BoostCard job={job} />}
-          {!!job.prefLang && applicants.length > 0 && !applicants.some(mid => mates[mid].langs.includes(job.prefLang!)) && (
-            <Callout>{st('noneMatch', { lang: SPOKEN_NATIVE[job.prefLang] })}</Callout>
+          {pref.length > 0 && applicants.length > 0 && !applicants.some(mid => speaksAny(mates[mid].langs, pref)) && (
+            <Callout>{st('noneMatch', { lang: prefList(pref) })}</Callout>
           )}
           {applicants.map(mid => (
-            <MateCard key={mid} m={mates[mid]} pref={job.prefLang} action={<Button label={t('job.choose')} onPress={() => setPayFor(mid)} />} />
+            <MateCard key={mid} m={mates[mid]} pref={pref} action={<Button label={t('job.choose')} onPress={() => setPayFor(mid)} />} />
           ))}
           <Button kind="danger" label={t('job.cancel')} onPress={async () => { if (await cancel(job.id)) showToast(t('job.cancelled')); }} />
         </>

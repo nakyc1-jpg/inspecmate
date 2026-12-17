@@ -7,7 +7,7 @@ import { C, F, R, S } from '@/constants/theme';
 import { MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, jobPrice, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type SpokenId, type Status, type Tone } from '@/lib/domain';
 import type { Key, TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
-import { SPOKEN_NATIVE, spokenList, useSpokenT } from '@/lib/spoken';
+import { prefList, spokenList, useSpokenT } from '@/lib/spoken';
 import { Text } from './text';
 import { VideoBox } from './video';
 
@@ -201,8 +201,9 @@ export function Avatar({ m }: { m: Mate }) {
   );
 }
 
-/** pref: 의뢰인이 원하는 언어. 이 Mate가 그 언어를 하면 강조 표시 */
-export function MateCard({ m, action, pref }: { m: Mate; action?: ReactNode; pref?: SpokenId }) {
+/** pref: 의뢰인이 원하는 언어들. 이 Mate가 그중 하는 언어를 강조 표시 */
+export function MateCard({ m, action, pref }: { m: Mate; action?: ReactNode; pref?: SpokenId[] }) {
+  const match = (pref ?? []).filter(l => m.langs.includes(l));
   const { t, lang } = useStore();
   const st = useSpokenT();
   return (
@@ -217,8 +218,8 @@ export function MateCard({ m, action, pref }: { m: Mate; action?: ReactNode; pre
         </View>
       </Row>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {!!pref && m.langs.includes(pref) && (
-          <View style={[styles.badge, { backgroundColor: C.primary }]}><Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>{st('speaks', { lang: SPOKEN_NATIVE[pref] })}</Text></View>
+        {match.length > 0 && (
+          <View style={[styles.badge, { backgroundColor: C.primary }]}><Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>{st('speaks', { lang: prefList(match) })}</Text></View>
         )}
         {m.badges.map(b => (
           <View key={b} style={styles.badge}><Text style={{ color: C.green, fontSize: 11, fontWeight: '600' }}>✓ {t(`badge.${b}` as Key)}</Text></View>

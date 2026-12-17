@@ -45,6 +45,11 @@ export function factsLine(job: Job, t: TFn) {
     job.parking != null ? t('facts.car', { n: job.parking }) : '',
   ].filter(Boolean).join(' · ');
 }
+/** 거주 인원: '성인 2명 · 아이 1명' (입력 안 했으면 null) */
+export function occupantsLine(job: Job, t: TFn) {
+  if (!job.adults && !job.children) return null;
+  return t('occ.line', { adults: job.adults ?? 0, children: job.children ?? 0 });
+}
 export const prioLine = (job: Job, t: TFn) =>
   prioritiesFor(job.tier, job.priorities).map(p => t(`prio.${p}` as Key)).join(', ');
 

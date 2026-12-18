@@ -232,10 +232,10 @@ export default function NewRequest() {
 
       <PropertyFields propertyType={f.propertyType} bedrooms={f.bedrooms} bathrooms={f.bathrooms} parking={f.parking}
         onChange={p => { Object.keys(p).forEach(k => touched.current.add(k)); setF(x => ({ ...x, ...p })); }} />
+      <OccupantsPicker adults={f.adults} children={f.children} onChange={p => setF(x => ({ ...x, ...p }))} />
       <TierPicker tier={f.tier} bedrooms={f.bedrooms} onChange={set('tier')} />
       <PriorityPicker tier={f.tier} value={f.priorities} onChange={set('priorities')} onUpgrade={() => set('tier')('standard')} />
       <LangPicker value={f.prefLangs} onChange={set('prefLangs')} />
-      <OccupantsPicker adults={f.adults} children={f.children} onChange={p => setF(x => ({ ...x, ...p }))} />
       <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
       <Checkbox checked={f.consent} onChange={set('consent')} label={t('new.consent')} />
       <Callout icon={ICONS.lock}>{t('new.payLater')}</Callout>

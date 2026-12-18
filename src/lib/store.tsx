@@ -48,6 +48,11 @@ interface Store {
   t: TFn;
   fmtDate: (iso: string) => string;
   toast: string | null;
+  /** 앱 안 알림 배너 (새 의뢰 등). 누르면 해당 화면으로 */
+  alert: live.AppAlert | null;
+  dismissAlert: () => void;
+  /** Mate: 새 의뢰 이메일 알림 켜기/끄기 */
+  setJobEmail: (on: boolean) => Promise<boolean>;
   showToast: (msg: string) => void;
 
   /** 의뢰 등록. 결제는 하지 않고 Mate 모집만 시작합니다. 실패하면 null */
@@ -126,6 +131,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const pushToken = useRef<string | null>(null);
   const langSynced = useRef<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [alert, setAlert] = useState<live.AppAlert | null>(null);
   // 채팅을 마지막으로 읽은 시각 (의뢰 id → ISO). 이 기기에만 저장합니다.
   const [reads, setReads] = useState<Record<string, string>>(loadReads);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -187,6 +193,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
     return () => { alive = false; };
   }, [userId]);
+
+  /* ---------- 실서비스: 앱 안 알림 배너 (푸시가 안 되는 웹·Expo Go에서도 앱을 열어 두면 새 의뢰 알림이 보여요) ---------- */
+  useEffect(() => {
+    if (!LIVE || !userId) return;
+    return live.subscribeAlerts(userId, a => {
+      // 휴대폰 푸시가 되는 기기는 푸시 배너가 이미 떠요 (겹치지 않게)
+      if (pushToken.current) return;
+      setAlert(a);
+    });
+  }, [userId]);
+  useEffect(() => {
+    if (!alert) return;
+    const id = setTimeout(() => setAlert(null), 10000);
+    return () => clearTimeout(id);
+  }, [alert]);
+  const dismissAlert = useCallback(() => setAlert(null), []);
 
   /* ---------- 언어: 로그인한 사용자의 저장된 언어를 불러오고, 바꾸면 저장 (알림도 이 언어로 옴) ---------- */
   useEffect(() => {
@@ -440,6 +462,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   }, [run, patch]);
 
+  const setJobEmail = useCallback(async (on: boolean) => {
+    if (!LIVE) return true;
+    return run(() => live.saveJobEmail(userId!, on));
+  }, [run, userId]);
+
   const setMateLangs = useCallback(async (langs: SpokenId[]) => {
     if (LIVE) return run(() => live.saveMateLangs(userId!, langs));
     setMates(ms => (ms[meId] ? { ...ms, [meId]: { ...ms[meId], langs } } : ms));
@@ -485,10 +512,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store>(() => ({
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
-    mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
+    mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast, alert, dismissAlert, setJobEmail,
     create, cancel, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
-  }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast,
+  }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast, alert, dismissAlert, setJobEmail,
     create, cancel, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

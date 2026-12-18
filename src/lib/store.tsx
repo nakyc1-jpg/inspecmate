@@ -20,6 +20,23 @@ import { webStartLang } from './web-intent';
 import { isLang } from './i18n';
 
 export type Mode = 'requester' | 'mate';
+/** 가입할 때 고른 이용 방식. 의뢰인(client) / Mate. 둘 다 쓸 수도 있어요. */
+export type Role = 'client' | 'mate';
+const ALL_ROLES: Role[] = ['client', 'mate'];
+
+/**
+ * 이 계정이 쓰는 역할. 가입 때 고른 값(user_metadata.roles)을 따르고,
+ * 예전 계정(값 없음)과 데모는 둘 다. Mate로 이미 등록된 사람은 mate 포함.
+ */
+function rolesOf(session: Session | null, isMate: boolean): Role[] {
+  if (!LIVE) return ALL_ROLES;
+  const raw = session?.user.user_metadata?.roles;
+  if (!Array.isArray(raw)) return ALL_ROLES;
+  const set = new Set(raw.filter((r): r is Role => r === 'client' || r === 'mate'));
+  if (isMate) set.add('mate');
+  const out = ALL_ROLES.filter(r => set.has(r));
+  return out.length ? out : ALL_ROLES;
+}
 export type NewJob = live.NewJobInput;
 export type ReportInput = Omit<Report, 'submittedAt'>;
 
@@ -43,6 +60,10 @@ interface Store {
 
   mode: Mode;
   setMode: (m: Mode) => void;
+  /** 이 계정이 쓰는 역할 (하나면 위쪽 의뢰인/Mate 전환이 숨겨져요) */
+  roles: Role[];
+  /** 다른 역할도 쓰기 시작 (내 정보 화면) */
+  addRole: (r: Role) => Promise<boolean>;
   lang: Lang;
   setLang: (l: Lang) => void;
   t: TFn;
@@ -477,6 +498,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const isMateNow = LIVE ? !!profile?.is_mate : true;
+  const roles = useMemo(() => rolesOf(session, isMateNow), [session, isMateNow]);
+  const addRole = useCallback(async (r: Role) => {
+    if (!supabase || roles.includes(r)) return true;
+    const { error } = await supabase.auth.updateUser({ data: { roles: [...roles, r] } });
+    if (error) { setToast(tRef.current('error', { msg: error.message })); return false; }
+    return true;
+  }, [roles]);
+
   const reset = useCallback(() => {
     if (LIVE) { refresh(); return; }
     setJobs(seedJobs()); setMode('requester'); setPromos({ welcome: true, credits: [] });
@@ -485,10 +515,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store>(() => ({
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
-    mode, setMode, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
+    mode, setMode, roles, addRole, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast,
     create, cancel, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
-  }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, lang, setLang, t, toast,
+  }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, roles, addRole, lang, setLang, t, toast,
     create, cancel, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

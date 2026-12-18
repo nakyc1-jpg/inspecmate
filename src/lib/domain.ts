@@ -331,11 +331,11 @@ function demoChecklist(): Checklist {
   put('parking', { parkType: 'PARK_UNDERGROUND', spaces: 'S1', entry: 'YES', visitor: 'NO', lift: 'YES', pool: 'YES', gym: 'NO', parcel: 'YES', exterior: 'GOOD', common: 'HIGH' });
   put('property', {
     streetNoise: A('HIGH', { sev: 'caution', note: 'Buses on Grey St are easy to hear with the windows open. Fine with them closed.' }),
-    signal: 'HIGH', nbn: 'FTTP', furnished: 'UNFURNISHED', smell: 'NONE', listing: 'NONE', visitors: 'V6_15',
+    signal: 'HIGH', nbn: 'FTTP', furnished: 'UNFURNISHED', flyscreens: 'FLY_SOME', smell: 'NONE', listing: 'NONE', visitors: 'V6_15',
     transport: A('TEXT', { v: '3 min to South Brisbane station' }), shops: A('TEXT', { v: 'Woolworths 5 min walk' }), streetParking: 'LOW', construction: 'NONE', smoke: 'YES',
   });
   put('agent', {
-    available: A('TEXT', { v: 'From 1 Feb' }), deadline: A('TEXT', { v: 'Applications close Friday' }), pets: 'PETS_ASK', water: 'WATER_TENANT',
+    available: A('TEXT', { v: addDays(30) }), deadline: A('TEXT', { v: addDays(4) }), pets: 'PETS_ASK', water: 'WATER_TENANT',
     lease: A('TEXT', { v: '12 months' }), bond: A('TEXT', { v: '4 weeks' }), applyUnseen: 'YES',
   });
   return {

@@ -11,7 +11,7 @@ import { C } from '@/constants/theme';
 import { authStorage } from '@/lib/auth-storage';
 import {
   ADDABLE, CHECKLIST_VERSION, FIXED_SECTIONS, MIN_PHOTOS, NA, NOT_CHECKED, NUMBERED, PHOTO_REASONS, SEVS, SHOTS, TEMPLATES, WHY,
-  allSections, answered, autoNA, defaultRooms, isBad, isPriority, isRequired, isVisible, issuesOf, keyOf, kindOf, needsPhoto, nextSectionId,
+  allSections, answered, autoNA, isIsoDate, defaultRooms, isBad, isPriority, isRequired, isVisible, issuesOf, keyOf, kindOf, needsPhoto, nextSectionId,
   okAnswer, optionsOf, prioritiesFor, priorityItemSet, sectionStatus, sortSections,
   type Answer, type Checklist, type ItemDef, type ReqStatus, type SectionKind,
 } from '@/lib/checklist';
@@ -21,6 +21,7 @@ import { useStore } from '@/lib/store';
 import { Chip, Field, ScorePicker } from './form';
 import { Meter, itemLabel, sectionLabel } from './report-view';
 import { Button, Callout, Card, ICONS, PhotoGrid, Pill, Row, T } from './ui';
+import { DateField } from './date-field';
 import { VideoBox, fmtLen } from './video';
 
 interface Draft {
@@ -414,7 +415,15 @@ function ItemRow({ room, def, x, star, optional, photos, onSet, onPhoto, onRemov
       <Row between>
         <T v="small" style={{ fontWeight: '600', flex: 1 }}>{star ? '★ ' : ''}{itemLabel(def, t)}</T>
       </Row>
-      {def.type === 'text' ? (
+      {def.type === 'date' ? (
+        <View style={{ gap: 6 }}>
+          <DateField value={x?.a === 'TEXT' && isIsoDate(x.v) ? x.v : undefined} onChange={v => onSet({ a: 'TEXT', v })} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {def.id === 'available' && <Chip small label={t('ck.dateNow')} on={x?.a === 'TEXT' && x.v === 'NOW'} onPress={() => onSet(x?.v === 'NOW' ? null : { a: 'TEXT', v: 'NOW' })} />}
+            <Chip small tone="muted" label={t('ans.NOT_CHECKED')} on={x?.a === NOT_CHECKED} onPress={() => pick(NOT_CHECKED)} />
+          </View>
+        </View>
+      ) : def.type === 'text' ? (
         <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
           <Field placeholder={t('ck.textPh')} value={x?.a === 'TEXT' ? x.v ?? '' : ''} onChangeText={v => onSet(v ? { a: 'TEXT', v } : null)} style={{ paddingVertical: 8 }} />
           <Chip small tone="muted" label={t('ans.NOT_CHECKED')} on={x?.a === NOT_CHECKED} onPress={() => pick(NOT_CHECKED)} />

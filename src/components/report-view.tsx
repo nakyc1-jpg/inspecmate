@@ -1,15 +1,15 @@
 // 고객용 리포트 화면. 방별 체크리스트(리포트 v2)는 문제점 → 공간별 점수 → 세부 항목 순서로 보여주고,
 // 예전 리포트(checklist 없음)는 예전 화면(LegacyReportView) 그대로 보여줍니다.
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { C } from '@/constants/theme';
 import {
-  NA, NOT_CHECKED, PRIORITY_ITEMS, TEMPLATES, allSections, autoNA, checkRate, isBad, issuesOf, prioritiesFor, keyOf, kindOf, roomNo,
+  NA, NOT_CHECKED, isIsoDate, PRIORITY_ITEMS, TEMPLATES, allSections, autoNA, checkRate, isBad, issuesOf, prioritiesFor, keyOf, kindOf, roomNo,
   type Answer, type ItemDef, type Sev,
 } from '@/lib/checklist';
 import type { Job } from '@/lib/domain';
-import type { Key, TFn } from '@/lib/i18n';
+import { formatFullDate, type Key, type Lang, type TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { Callout, Card, ICONS, LegacyReportView, PhotoGrid, Pill, Row, T } from './ui';
 import { VideoBox } from './video';
@@ -28,8 +28,13 @@ export function answerText(def: ItemDef, a: string, t: TFn) {
   if (def.type === 'choice') return t(`opt.${a}` as Key);
   return t(`ans.${a}` as Key);
 }
-export function answerFull(def: ItemDef, x: Answer, t: TFn) {
-  if (x.a === 'TEXT') return x.v ?? '';
+export function answerFull(def: ItemDef, x: Answer, t: TFn, lang?: Lang) {
+  if (x.a === 'TEXT') {
+    // 날짜 항목: 'YYYY-MM-DD' → "2027년 1월 15일", 'NOW' → "바로 입주 가능" (예전 리포트의 직접 입력 글은 그대로)
+    if (def.type === 'date' && x.v === 'NOW') return t('ck.dateNow');
+    if (def.type === 'date' && isIsoDate(x.v) && lang) return formatFullDate(x.v!, lang);
+    return x.v ?? '';
+  }
   const s = answerText(def, x.a, t);
   return x.a === NOT_CHECKED && x.why ? `${s} · ${t(`why.${x.why}` as Key)}` : s;
 }
@@ -60,7 +65,7 @@ export function ReportView({ job }: { job: Job }) {
 }
 
 function ChecklistReport({ job }: { job: Job }) {
-  const { t } = useStore();
+  const { t, lang } = useStore();
   const r = job.report!;
   const c = r.checklist!;
   const [openRoom, setOpenRoom] = useState<string | null>(null);
@@ -140,7 +145,7 @@ function ChecklistReport({ job }: { job: Job }) {
                 {rows.length === 0 && <T v="xs">{t('rv.noAnswer')}</T>}
                 {rows.map(({ room, def, x }) => (
                   <T key={room + def.id} v="xs" style={{ color: isBad(def, x!.a) ? C.red : C.muted }}>
-                    {sectionLabel(room, t)} · {itemLabel(def, t)}: {answerFull(def, x!, t)}
+                    {sectionLabel(room, t)} · {itemLabel(def, t)}: {answerFull(def, x!, t, lang)}
                   </T>
                 ))}
               </View>
@@ -161,7 +166,7 @@ function ChecklistReport({ job }: { job: Job }) {
               <Pressable onPress={() => setOpenRoom(open ? null : id)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ paddingVertical: 10, gap: 6 }}>
                 <Row between>
                   <Row>
-                    <T v="small" style={{ fontWeight: '600' }}>{sectionLabel(id, t)}</T>
+                    <T v="small" style={styles.head}>{sectionLabel(id, t)}</T>
                     {n > 0 && <Pill tone="red" label={`! ${n}`} />}
                   </Row>
                   <T v="small">{r.scores[id] ? `${r.scores[id]}/5` : '–'}  {open ? '▴' : '▾'}</T>
@@ -180,16 +185,16 @@ function ChecklistReport({ job }: { job: Job }) {
         })}
       </View>
 
-      {/* 4. 집 전체·주변 */}
-      <View style={{ gap: 6 }}>
-        <T v="sec">{t('room.property')}</T>
+      {/* 4. 집 전체·주변 (제목은 공간 이름처럼 굵게, 2026-12-18 YC) */}
+      <View style={styles.fixedSec}>
+        <T v="small" style={styles.head}>{t('room.property')}</T>
         <ItemList room="property" items={c.items} />
         {roomPhotos('property').length > 0 && <PhotoGrid photos={roomPhotos('property')} />}
       </View>
 
       {/* 5. 중개인 확인 사항 */}
-      <View style={{ gap: 6 }}>
-        <T v="sec">{t('room.agent')}</T>
+      <View style={styles.fixedSec}>
+        <T v="small" style={styles.head}>{t('room.agent')}</T>
         <T v="xs">{t('rv.agentHint')}</T>
         <ItemList room="agent" items={c.items} />
       </View>
@@ -225,7 +230,7 @@ function ChecklistReport({ job }: { job: Job }) {
 
 /** 한 공간의 답한 항목들 (문제 답은 빨간색, 미확인은 회색) */
 function ItemList({ room, items }: { room: string; items: Record<string, Answer> }) {
-  const { t } = useStore();
+  const { t, lang } = useStore();
   const rows = (TEMPLATES[kindOf(room)] ?? [])
     .map(def => ({ def, x: items[keyOf(room, def.id)] }))
     .filter(({ def, x }) => x && x.a !== NA && !autoNA(room, def, items));
@@ -240,7 +245,7 @@ function ItemList({ room, items }: { room: string; items: Record<string, Answer>
             <Row between style={{ alignItems: 'flex-start' }}>
               <T v="small" style={{ flex: 1, color: C.muted }}>{itemLabel(def, t)}</T>
               <T v="small" style={{ flex: 1, textAlign: 'right', fontWeight: bad ? '700' : '500', color: bad ? C.red : muted ? C.muted : C.fg }}>
-                {bad ? '! ' : ''}{answerFull(def, x!, t)}
+                {bad ? '! ' : ''}{answerFull(def, x!, t, lang)}
               </T>
             </Row>
             {!!x!.note && !bad && <T v="xs">{x!.note}</T>}
@@ -271,3 +276,9 @@ export function Meter({ pct, label }: { pct: number; label: string }) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  /** 공간 이름·집 전체·중개인 확인 사항 제목: 모두 같은 굵은 글씨 */
+  head: { fontSize: 14, fontWeight: '700', color: C.fg },
+  fixedSec: { gap: 6, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 },
+});

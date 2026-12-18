@@ -633,6 +633,7 @@ const en = {
   'video.uploadingPhotos': 'Uploading photos…',
   'video.needed': 'Add the walkthrough video to submit',
   'video.demo': 'Walkthrough video · {len} (demo, no playback)',
+  "video.tapPlay": "Tap to play · {len}",
   'video.unavailable': "We couldn't load the video. Pull down to refresh, or ask your Mate in chat.",
   'video.permission': 'Allow camera and microphone access to record the video.',
   // Premium 영상통화
@@ -769,6 +770,7 @@ const en = {
   "item.smoke": "Smoke alarms",
   "item.available": "Available from",
   "item.deadline": "Application deadline",
+  "item.flyscreens": "Fly screens",
   "item.pets": "Pets",
   "item.water": "Water bills",
   "item.lease": "Lease length",
@@ -864,6 +866,9 @@ const en = {
   "opt.PETS_NO": "Not allowed",
   "opt.WATER_TENANT": "Tenant pays usage",
   "opt.WATER_INCLUDED": "Included",
+  "opt.FLY_ALL": "On all windows",
+  "opt.FLY_SOME": "On some windows",
+  "opt.FLY_NONE": "None",
   "sev.check": "Check before signing",
   "sev.caution": "Caution",
   "sev.info": "FYI",
@@ -957,6 +962,8 @@ const en = {
   "ck.issueNotePh": "What did you see? (optional)",
   "ck.whyTitle": "Why? (optional)",
   "ck.textPh": "Type here",
+  "ck.datePick": "Pick a date",
+  "ck.dateNow": "Available now",
   "ck.photos": "Photos {n}/{min}",
   "ck.photoReason": "Fewer than {min} photos? Tell the client why",
   "ck.pros": "Good points (optional)",
@@ -1581,6 +1588,7 @@ const ko: Record<Key, string> = {
   'video.uploadingPhotos': '사진 올리는 중…',
   'video.needed': '워크스루 영상을 추가해야 제출할 수 있어요',
   'video.demo': '워크스루 영상 · {len} (데모라 재생 안 됨)',
+  "video.tapPlay": "눌러서 재생 · {len}",
   'video.unavailable': '영상을 불러오지 못했어요. 화면을 새로고침하거나 채팅으로 Mate에게 문의해 주세요.',
   'video.permission': '영상을 찍으려면 카메라와 마이크 권한을 허용해 주세요.',
   'call.title': '라이브 영상통화',
@@ -1713,6 +1721,7 @@ const ko: Record<Key, string> = {
   "item.smoke": "연기 감지기",
   "item.available": "입주 가능일",
   "item.deadline": "신청 마감일",
+  "item.flyscreens": "방충망",
   "item.pets": "반려동물",
   "item.water": "수도 요금",
   "item.lease": "계약 기간",
@@ -1808,6 +1817,9 @@ const ko: Record<Key, string> = {
   "opt.PETS_NO": "불가",
   "opt.WATER_TENANT": "사용량 세입자 부담",
   "opt.WATER_INCLUDED": "포함",
+  "opt.FLY_ALL": "모든 창문에 있음",
+  "opt.FLY_SOME": "일부 창문만 있음",
+  "opt.FLY_NONE": "없음",
   "sev.check": "계약 전 확인",
   "sev.caution": "주의",
   "sev.info": "참고",
@@ -1901,6 +1913,8 @@ const ko: Record<Key, string> = {
   "ck.issueNotePh": "무엇을 봤나요? (선택)",
   "ck.whyTitle": "이유 (선택)",
   "ck.textPh": "입력",
+  "ck.datePick": "날짜 선택",
+  "ck.dateNow": "바로 입주 가능",
   "ck.photos": "사진 {n}/{min}장",
   "ck.photoReason": "사진이 {min}장보다 적다면 이유를 골라 주세요",
   "ck.pros": "좋은 점 (선택)",
@@ -1987,4 +2001,19 @@ export function formatDate(s: string, lang: Lang) {
   if (diff === 0) return `${today} · ${base}`;
   if (diff === 1) return `${tomorrow} · ${base}`;
   return base;
+}
+
+/** 달력 화면용: 요일 머리글(일요일부터)과 "2027년 1월" 같은 달 제목 */
+export function calendarText(lang: Lang) {
+  const weekdays = (WD[lang] ?? WD.en).map(w => (lang === 'zh' ? w.slice(1) : w));
+  const monthTitle = (y: number, m: number) => {
+    switch (lang) {
+      case 'ko': return `${y}년 ${m + 1}월`;
+      case 'ja':
+      case 'zh': return `${y}年${m + 1}月`;
+      case 'es': return `${MON_ES[m]} ${y}`;
+      default: return `${MON[m]} ${y}`;
+    }
+  };
+  return { weekdays, monthTitle };
 }

@@ -11,7 +11,8 @@ import type { TierId } from './domain';
 export const CHECKLIST_VERSION = 2;
 
 /* ---------- 항목 정의 ---------- */
-export type ItemType = 'cond' | 'issue' | 'has' | 'works' | 'level' | 'choice' | 'text';
+/** date: 달력에서 날짜 고르기. 답은 text처럼 a='TEXT', v='YYYY-MM-DD'로 저장 (2026-12-18 YC) */
+export type ItemType = 'cond' | 'issue' | 'has' | 'works' | 'level' | 'choice' | 'text' | 'date';
 /** level 항목의 3단계 이름표 종류 */
 export type Scale = 'light' | 'noise' | 'pressure' | 'size' | 'signal' | 'clean' | 'airflow' | 'privacy' | 'ease';
 export interface ItemDef {
@@ -29,6 +30,9 @@ export interface ItemDef {
   detail?: boolean;
 }
 
+/** 'YYYY-MM-DD'인지 (date 항목 값) */
+export const isIsoDate = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
 /** 이 단계가 "문제"인 scale (예: 채광 LOW = 어두움) */
 const SCALE_BAD: Partial<Record<Scale, 'LOW' | 'HIGH'>> = {
   light: 'LOW', noise: 'HIGH', pressure: 'LOW', signal: 'LOW', clean: 'LOW', airflow: 'LOW', privacy: 'LOW',
@@ -41,6 +45,7 @@ const works = (id: string, core = false): ItemDef => ({ id, type: 'works', core,
 const level = (id: string, scale: Scale, core = false): ItemDef => ({ id, type: 'level', scale, core, noPhoto: true });
 const choice = (id: string, opts: string[], core = false): ItemDef => ({ id, type: 'choice', opts, core });
 const text = (id: string, core = false): ItemDef => ({ id, type: 'text', core });
+const date = (id: string, core = false): ItemDef => ({ id, type: 'date', core });
 /** Premium 전용 세부 항목으로 표시 */
 const P = (d: ItemDef): ItemDef => ({ ...d, detail: true });
 
@@ -95,13 +100,15 @@ export const TEMPLATES: Record<SectionKind, ItemDef[]> = {
   ],
   property: [
     level('streetNoise', 'noise', true), level('signal', 'signal', true), choice('nbn', ['FTTP', 'FTTC', 'FTTN', 'HFC', 'NBN_WIRELESS', 'NBN_NONE'], true),
-    choice('furnished', ['UNFURNISHED', 'PARTLY', 'FURNISHED'], true), issue('smell', true, { noPhoto: true }), choice('visitors', ['V1_5', 'V6_15', 'V16'], true),
+    choice('furnished', ['UNFURNISHED', 'PARTLY', 'FURNISHED'], true),
+    // 방충망 유무 (2026-12-18 YC)
+    choice('flyscreens', ['FLY_ALL', 'FLY_SOME', 'FLY_NONE'], true), issue('smell', true, { noPhoto: true }), choice('visitors', ['V1_5', 'V6_15', 'V16'], true),
     text('transport'), issue('listing', false, { noPhoto: true }),
     P(text('shops')), P(level('streetParking', 'ease')), P(issue('construction')), P(has('smoke')),
   ],
   agent: [
-    text('available', true),
-    text('deadline'), choice('pets', ['PETS_OK', 'PETS_ASK', 'PETS_NO']), text('bond'),
+    date('available', true),
+    date('deadline'), choice('pets', ['PETS_OK', 'PETS_ASK', 'PETS_NO']), text('bond'),
     P(choice('water', ['WATER_TENANT', 'WATER_INCLUDED'])), P(text('lease')), P(has('applyUnseen')),
   ],
 };
@@ -149,7 +156,8 @@ export function optionsOf(def: ItemDef): string[] {
     case 'works': return ['WORKS', 'NOT_WORKING'];
     case 'level': return ['LOW', 'MID', 'HIGH'];
     case 'choice': return def.opts ?? [];
-    case 'text': return [];
+    case 'text':
+    case 'date': return [];
   }
 }
 
@@ -230,7 +238,7 @@ export const PRIORITY_ITEMS: Record<Priority, string[]> = {
   pressure: ['kitchen.pressure', 'bathroom.pressure'],
   internet: ['property.nbn', 'property.signal'],
   privacy: ['bedroom.privacy', 'outdoor.privacy'],
-  screens: ['living.windows', 'bedroom.windows'],
+  screens: ['property.flyscreens', 'living.windows', 'bedroom.windows'],
   balcony: ['outdoor.type', 'outdoor.cond'],
 };
 export const isPriority = (p: string): p is Priority => (PRIORITIES as readonly string[]).includes(p);

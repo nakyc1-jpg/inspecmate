@@ -9,7 +9,7 @@ import { C } from '@/constants/theme';
 import { confirmRedirectUrl, looksLikeCode, looksLikeEmail, resetRedirectUrl } from '@/lib/auth-redirect';
 import { LANGS, type Key } from '@/lib/i18n';
 import { LEGAL_IDS, LEGAL_VERSION, type LegalId } from '@/lib/legal';
-import { useStore } from '@/lib/store';
+import { useStore, type Role } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { hasWebIntent } from '@/lib/web-intent';
 
@@ -38,8 +38,10 @@ export function SignIn() {
   const [found, setFound] = useState<string[] | null>(null); // 이메일 찾기 결과 (가려진 주소)
   const [resetSent, setResetSent] = useState(false);
   const [code, setCode] = useState(''); // 메일 속 숫자 코드 (링크가 안 열릴 때)
+  // 가입 때 고르는 이용 방식: 의뢰인 / Mate (홈페이지에서 의뢰하러 온 사람은 의뢰인)
+  const [role, setRole] = useState<Role | null>(hasWebIntent() ? 'client' : null);
   const mismatch = up && password2.length > 0 && password !== password2;
-  const valid = looksLikeEmail(email) && password.length >= 8 && (!up || (name.trim().length > 0 && agreed && password === password2));
+  const valid = looksLikeEmail(email) && password.length >= 8 && (!up || (!!role && name.trim().length > 0 && agreed && password === password2));
 
   function setMode(m: Mode) { setModeRaw(m); setErr(null); setNotice(null); setFound(null); setResetSent(false); setCode(''); setPassword2(''); }
 
@@ -47,7 +49,7 @@ export function SignIn() {
     setBusy(true); setErr(null); setNotice(null);
     const creds = { email: email.trim(), password };
     if (up) {
-      const { data, error } = await supabase!.auth.signUp({ ...creds, options: { emailRedirectTo: confirmRedirectUrl(), data: { full_name: name.trim(), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() } } });
+      const { data, error } = await supabase!.auth.signUp({ ...creds, options: { emailRedirectTo: confirmRedirectUrl(), data: { roles: [role], full_name: name.trim(), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() } } });
       if (error) setErr(error.message);
       // 이메일 확인이 켜져 있으면 세션 없이 돌아옴 → 인증 기다리기 화면 (인증하면 자동 로그인)
       else if (!data.session) setModeRaw('wait');
@@ -219,6 +221,27 @@ export function SignIn() {
               <T v="h2">{t(up ? 'auth.titleUp' : 'auth.title')}</T>
               <T v="muted">{t(up ? 'auth.bodyUp' : 'auth.body')}</T>
               {!!notice && <T v="small" style={{ color: C.green }}>{notice}</T>}
+              {up && (
+                <View style={{ gap: 8 }} accessibilityRole="radiogroup">
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: C.fg }}>{t('auth.roleQ')}</Text>
+                  {(['client', 'mate'] as Role[]).map(r => {
+                    const on = role === r;
+                    return (
+                      <Pressable key={r} onPress={() => setRole(r)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+                        style={{ flexDirection: 'row', gap: 12, alignItems: 'center', borderWidth: on ? 2 : 1, borderColor: on ? C.primary : C.line, backgroundColor: on ? C.tint : C.surface, borderRadius: 12, padding: on ? 13 : 14 }}>
+                        <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? C.primary : C.line, alignItems: 'center', justifyContent: 'center' }}>
+                          {on && <View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: C.primary }} />}
+                        </View>
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <Text style={{ fontSize: 15, fontWeight: '700', color: C.fg }}>{t(r === 'client' ? 'auth.roleClient' : 'auth.roleMate')}</Text>
+                          <Text style={{ fontSize: 13, color: C.muted, lineHeight: 18 }}>{t(r === 'client' ? 'auth.roleClientSub' : 'auth.roleMateSub')}</Text>
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                  <T v="xs">{t('auth.roleLater')}</T>
+                </View>
+              )}
               {up && <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" />}
               <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
               <PasswordField label={t('auth.password')} value={password} onChangeText={setPassword}

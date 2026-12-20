@@ -1,0 +1,83 @@
+// 달력에서 날짜 고르기 (리포트의 입주 가능일·신청 마감일, 2026-12-18 YC)
+// 휴대폰·웹 모두 같은 화면이 나오도록 다른 라이브러리 없이 직접 그립니다.
+// 값은 'YYYY-MM-DD' 문자열입니다.
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { C, R } from '@/constants/theme';
+import { calendarText, formatFullDate } from '@/lib/i18n';
+import { useStore } from '@/lib/store';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+export const isoOf = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const todayIso = () => { const d = new Date(); return isoOf(d.getFullYear(), d.getMonth(), d.getDate()); };
+
+/** 날짜 칸: 누르면 아래에 달력이 열리고, 날짜를 누르면 닫힘 */
+export function DateField({ value, onChange }: { value?: string; onChange: (iso: string) => void }) {
+  const { t, lang } = useStore();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ gap: 6, flex: 1 }}>
+      <Pressable onPress={() => setOpen(o => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }}
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: open ? C.primary : C.line, borderRadius: R.input, backgroundColor: C.surface, paddingHorizontal: 12, paddingVertical: 9 }}>
+        <Text style={{ fontSize: 14, color: value ? C.fg : C.muted }}>{value ? formatFullDate(value, lang) : t('ck.datePick')}</Text>
+        <Text style={{ fontSize: 14 }}>📅</Text>
+      </Pressable>
+      {open && <Calendar value={value} onPick={d => { onChange(d); setOpen(false); }} />}
+    </View>
+  );
+}
+
+function Calendar({ value, onPick }: { value?: string; onPick: (iso: string) => void }) {
+  const { lang } = useStore();
+  const { weekdays, monthTitle } = calendarText(lang);
+  const start = value ? new Date(value + 'T00:00') : new Date();
+  const [ym, setYm] = useState({ y: start.getFullYear(), m: start.getMonth() });
+  const first = new Date(ym.y, ym.m, 1).getDay();
+  const days = new Date(ym.y, ym.m + 1, 0).getDate();
+  const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+  const today = todayIso();
+  const move = (n: number) => setYm(({ y, m }) => { const d = new Date(y, m + n, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
+
+  return (
+    <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: 12, backgroundColor: C.surface, padding: 10, gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <NavBtn label="‹" onPress={() => move(-1)} />
+        <Text style={{ fontSize: 15, fontWeight: '700', color: C.fg }}>{monthTitle(ym.y, ym.m)}</Text>
+        <NavBtn label="›" onPress={() => move(1)} />
+      </View>
+      <View style={{ flexDirection: 'row' }}>
+        {weekdays.map((w, i) => (
+          <Text key={i} style={{ flex: 1, textAlign: 'center', fontSize: 12, color: i === 0 ? C.red : C.muted }}>{w}</Text>
+        ))}
+      </View>
+      {Array.from({ length: cells.length / 7 }, (_, r) => (
+        <View key={r} style={{ flexDirection: 'row' }}>
+          {cells.slice(r * 7, r * 7 + 7).map((d, i) => {
+            if (!d) return <View key={i} style={{ flex: 1, height: 38 }} />;
+            const iso = isoOf(ym.y, ym.m, d);
+            const on = iso === value;
+            const isToday = iso === today;
+            return (
+              <Pressable key={i} onPress={() => onPick(iso)} accessibilityRole="button" accessibilityState={{ selected: on }}
+                style={{ flex: 1, height: 38, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.primary : 'transparent', borderWidth: isToday && !on ? 1 : 0, borderColor: C.primary }}>
+                  <Text style={{ fontSize: 14, fontWeight: on || isToday ? '700' : '400', color: on ? '#fff' : i === 0 ? C.red : C.fg }}>{d}</Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function NavBtn({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={8} style={{ width: 36, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: C.bg }}>
+      <Text style={{ fontSize: 20, color: C.fg, lineHeight: 22 }}>{label}</Text>
+    </Pressable>
+  );
+}

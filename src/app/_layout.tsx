@@ -52,22 +52,29 @@ const CLIENT_TABS = ['/', '/new', '/trust'];
  * - 그 밖에는 주소를 따라감 (예: 정산 설정 후 /earnings로 돌아오면 Mate)
  */
 function ModeSync({ fromSignIn }: { fromSignIn: { current: boolean } }) {
-  const { setMode } = useStore();
+  const { setMode, roles } = useStore();
   const path = usePathname();
+  const clientOk = roles.includes('client');
+  const mateOk = roles.includes('mate');
   // 주소가 바뀔 때만 맞춥니다 (선택 칸을 누르면 화면 이동이 따라오므로 그 사이에는 건드리지 않음)
   useEffect(() => {
     if (fromSignIn.current) {
       fromSignIn.current = false;
+      // Mate로만 가입했으면 일감 찾기, 아니면 의뢰인 홈에서 시작
+      if (!clientOk) { setMode('mate'); if (path !== '/jobs') router.replace('/jobs'); return; }
       setMode('requester');
       // 홈페이지에서 매물 링크를 들고 왔으면 바로 새 의뢰 화면으로
       const to = hasWebIntent() ? '/new' : '/';
       if (path !== to) router.replace(to);
       return;
     }
+    // 가입 때 고르지 않은 역할의 탭 화면이면 내 역할 첫 화면으로
+    if (CLIENT_TABS.includes(path) && !clientOk) { setMode('mate'); router.replace('/jobs'); return; }
+    if (MATE_TABS.includes(path) && !mateOk) { setMode('requester'); router.replace('/'); return; }
     if (path === '/' && hasWebIntent()) { setMode('requester'); router.replace('/new'); return; }
     if (MATE_TABS.includes(path)) setMode('mate');
     else if (CLIENT_TABS.includes(path)) setMode('requester');
-  }, [path, setMode, fromSignIn]);
+  }, [path, setMode, fromSignIn, clientOk, mateOk]);
   return null;
 }
 

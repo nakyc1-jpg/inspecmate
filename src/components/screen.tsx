@@ -17,7 +17,7 @@ import { Text } from './text';
 export function Screen({ children, back, footer, stickToBottom }: { children: ReactNode; back?: string; footer?: ReactNode; stickToBottom?: boolean }) {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
-  const { mode, setMode, t } = useStore();
+  const { mode, setMode, roles, t } = useStore();
   const path = usePathname();
 
   /** 해당 모드의 첫 화면(의뢰인 = 내 의뢰, Mate = 일감 찾기)으로 이동. 쌓인 화면(내 정보 등)은 정리해요 */
@@ -42,13 +42,14 @@ export function Screen({ children, back, footer, stickToBottom }: { children: Re
             <Icon name={ICONS.person} color="#fff" size={24} />
           </Pressable>
         </View>
-        <View style={styles.seg} accessibilityRole="tablist">
+        {/* 의뢰인·Mate 둘 다 쓰는 계정만 전환 칸을 보여 줘요 (가입 때 하나만 골랐으면 숨김) */}
+        {roles.length > 1 && <View style={styles.seg} accessibilityRole="tablist">
           {(['requester', 'mate'] as Mode[]).map(m => (
             <Pressable key={m} onPress={() => goHome(m)} style={[styles.segBtn, mode === m && styles.segOn]} accessibilityRole="tab" accessibilityState={{ selected: mode === m }}>
               <Text style={[styles.segText, mode === m && { color: C.fg }]}>{t(m === 'requester' ? 'mode.requester' : 'mode.mate')}</Text>
             </Pressable>
           ))}
-        </View>
+        </View>}
       </View>
       <ScrollView
         ref={scroll}

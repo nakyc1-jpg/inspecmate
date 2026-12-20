@@ -9,7 +9,7 @@ import { C } from '@/constants/theme';
 import { confirmRedirectUrl, looksLikeCode, looksLikeEmail, resetRedirectUrl } from '@/lib/auth-redirect';
 import { LANGS, type Key } from '@/lib/i18n';
 import { LEGAL_IDS, LEGAL_VERSION, type LegalId } from '@/lib/legal';
-import { useStore } from '@/lib/store';
+import { useStore, type Role } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { hasWebIntent } from '@/lib/web-intent';
 
@@ -19,6 +19,11 @@ import { Button, T } from './ui';
 import { Text } from './text';
 
 type Mode = 'in' | 'up' | 'wait' | 'find' | 'reset';
+
+// 가입 때 고르는 역할 그림 (원본 SVG: assets/brand/roles/)
+// 한국어가 글자 중간에서 줄바꿈되지 않게 (웹)
+const KEEP_WORDS = (Platform.OS === 'web' ? { wordBreak: 'keep-all' } : {}) as object;
+const ROLE_IMG = { client: require('@/assets/images/role-client.png'), mate: require('@/assets/images/role-mate.png') };
 
 export function SignIn() {
   const insets = useSafeAreaInsets();
@@ -38,8 +43,10 @@ export function SignIn() {
   const [found, setFound] = useState<string[] | null>(null); // 이메일 찾기 결과 (가려진 주소)
   const [resetSent, setResetSent] = useState(false);
   const [code, setCode] = useState(''); // 메일 속 숫자 코드 (링크가 안 열릴 때)
+  // 가입 때 고르는 이용 방식: 의뢰인 / Mate (홈페이지에서 의뢰하러 온 사람은 의뢰인)
+  const [role, setRole] = useState<Role | null>(hasWebIntent() ? 'client' : null);
   const mismatch = up && password2.length > 0 && password !== password2;
-  const valid = looksLikeEmail(email) && password.length >= 8 && (!up || (name.trim().length > 0 && agreed && password === password2));
+  const valid = looksLikeEmail(email) && password.length >= 8 && (!up || (!!role && name.trim().length > 0 && agreed && password === password2));
 
   function setMode(m: Mode) { setModeRaw(m); setErr(null); setNotice(null); setFound(null); setResetSent(false); setCode(''); setPassword2(''); }
 
@@ -47,7 +54,7 @@ export function SignIn() {
     setBusy(true); setErr(null); setNotice(null);
     const creds = { email: email.trim(), password };
     if (up) {
-      const { data, error } = await supabase!.auth.signUp({ ...creds, options: { emailRedirectTo: confirmRedirectUrl(), data: { full_name: name.trim(), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() } } });
+      const { data, error } = await supabase!.auth.signUp({ ...creds, options: { emailRedirectTo: confirmRedirectUrl(), data: { roles: [role], full_name: name.trim(), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() } } });
       if (error) setErr(error.message);
       // 이메일 확인이 켜져 있으면 세션 없이 돌아옴 → 인증 기다리기 화면 (인증하면 자동 로그인)
       else if (!data.session) setModeRaw('wait');
@@ -214,11 +221,39 @@ export function SignIn() {
               <Button kind="ghost" label={t('auth.forgotEmail')} onPress={() => setMode('find')} />
               <Button kind="ghost" label={t('confirm.backToSignIn')} onPress={() => setMode('in')} />
             </>
+          ) : up && !role ? (
+            // 가입 1단계: 의뢰인 / 인스펙터(Mate) 중 고르기 (크몽 가입 화면 참고)
+            <>
+              <T v="h2" style={{ textAlign: 'center', marginVertical: 6 }}>{t('auth.roleQ')}</T>
+              <View style={{ flexDirection: 'row', gap: 10 }} accessibilityRole="radiogroup">
+                {(['client', 'mate'] as Role[]).map(r => (
+                  <Pressable key={r} onPress={() => setRole(r)} accessibilityRole="radio" accessibilityState={{ checked: false }}
+                    style={({ pressed }) => [{ flex: 1, gap: 6, borderWidth: 1, borderColor: pressed ? C.primary : C.line, backgroundColor: pressed ? C.tint : '#FAFAF8', borderRadius: 14, padding: 12, paddingTop: 10 }]}>
+                    <Image source={ROLE_IMG[r]} style={{ width: 96, height: 96, alignSelf: 'center' }} contentFit="contain" accessibilityIgnoresInvertColors />
+                    <Text style={[{ fontSize: 16, fontWeight: '700', color: C.fg, lineHeight: 22 }, KEEP_WORDS]} lineBreakStrategyIOS="hangul-word">{t(r === 'client' ? 'auth.roleClient' : 'auth.roleMate')}</Text>
+                    <Text style={[{ fontSize: 13, color: C.muted, lineHeight: 18 }, KEEP_WORDS]} lineBreakStrategyIOS="hangul-word">{t(r === 'client' ? 'auth.roleClientSub' : 'auth.roleMateSub')}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <View style={{ backgroundColor: C.tint, borderRadius: 10, padding: 12 }}>
+                <Text style={[{ textAlign: 'center', color: C.primary, fontSize: 13, fontWeight: '600' }, KEEP_WORDS]} lineBreakStrategyIOS="hangul-word">{t('auth.roleLater')}</Text>
+              </View>
+              <Button kind="ghost" label={t('auth.toSignIn')} onPress={() => setMode('in')} />
+            </>
           ) : (
             <>
               <T v="h2">{t(up ? 'auth.titleUp' : 'auth.title')}</T>
               <T v="muted">{t(up ? 'auth.bodyUp' : 'auth.body')}</T>
               {!!notice && <T v="small" style={{ color: C.green }}>{notice}</T>}
+              {up && !!role && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.tint, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10 }}>
+                  <Image source={role === 'client' ? ROLE_IMG.client : ROLE_IMG.mate} style={{ width: 36, height: 36 }} contentFit="contain" />
+                  <Text style={{ flex: 1, fontSize: 14, fontWeight: '700', color: C.fg }}>{t(role === 'client' ? 'auth.roleClient' : 'auth.roleMate').replace(/\n/g, ' ')}</Text>
+                  <Pressable onPress={() => setRole(null)} accessibilityRole="button" hitSlop={8}>
+                    <Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>{t('auth.roleChange')}</Text>
+                  </Pressable>
+                </View>
+              )}
               {up && <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" />}
               <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
               <PasswordField label={t('auth.password')} value={password} onChangeText={setPassword}

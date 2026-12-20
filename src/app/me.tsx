@@ -17,7 +17,18 @@ import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 
 export default function Me() {
-  const { t, lang, setLang, live, session, profile, mates, meId, isMate, signOut, mode, setMateLangs, showToast } = useStore();
+  const { t, lang, setLang, live, session, profile, mates, meId, isMate, signOut, mode, setMode, roles, addRole, setMateLangs, showToast } = useStore();
+  const [adding, setAdding] = useState(false);
+  /** 가입 때 고르지 않은 역할 켜기 → 그 역할 첫 화면으로 */
+  async function startRole(r: 'client' | 'mate') {
+    setAdding(true);
+    const ok = await addRole(r);
+    setAdding(false);
+    if (!ok) return;
+    showToast(t('role.added'));
+    setMode(r === 'mate' ? 'mate' : 'requester');
+    router.replace(r === 'mate' ? '/jobs' : '/');
+  }
   const st = useSpokenT();
   const myLangs: SpokenId[] = (live ? profile?.mateLangs : mates[meId]?.langs) ?? [];
   const [saving, setSaving] = useState(false);
@@ -59,10 +70,25 @@ export default function Me() {
           <View style={{ flex: 1, gap: 2 }}>
             <T v="title" numberOfLines={1}>{name}</T>
             <T v="muted" numberOfLines={1}>{email}</T>
-            <T v="xs">{t(isMate ? 'me.roleMate' : 'me.roleClient')}{mateName ? ` · Mate: ${mateName}` : ''}</T>
+            <T v="xs">{t(roles.length > 1 ? 'me.roleMate' : roles[0] === 'mate' ? 'me.roleMateOnly' : 'me.roleClient')}{mateName ? ` · Mate: ${mateName}` : ''}</T>
           </View>
         </Row>
       </Card>
+
+      {live && !roles.includes('mate') && (
+        <Card>
+          <T v="title">{t('role.addMateTitle')}</T>
+          <T v="muted">{t('role.addMateBody')}</T>
+          <Button label={t('role.addMateBtn')} disabled={adding} onPress={() => startRole('mate')} />
+        </Card>
+      )}
+      {live && !roles.includes('client') && (
+        <Card>
+          <T v="title">{t('role.addClientTitle')}</T>
+          <T v="muted">{t('role.addClientBody')}</T>
+          <Button label={t('role.addClientBtn')} disabled={adding} onPress={() => startRole('client')} />
+        </Card>
+      )}
 
       <T v="sec">{t('me.language')}</T>
       <View style={styles.langs} accessibilityRole="radiogroup">

@@ -20,6 +20,11 @@ import { Text } from './text';
 
 type Mode = 'in' | 'up' | 'wait' | 'find' | 'reset';
 
+// 가입 때 고르는 역할 그림 (원본 SVG: assets/brand/roles/)
+// 한국어가 글자 중간에서 줄바꿈되지 않게 (웹)
+const KEEP_WORDS = (Platform.OS === 'web' ? { wordBreak: 'keep-all' } : {}) as object;
+const ROLE_IMG = { client: require('@/assets/images/role-client.png'), mate: require('@/assets/images/role-mate.png') };
+
 export function SignIn() {
   const insets = useSafeAreaInsets();
   const { t, lang, setLang, showToast } = useStore();
@@ -216,30 +221,37 @@ export function SignIn() {
               <Button kind="ghost" label={t('auth.forgotEmail')} onPress={() => setMode('find')} />
               <Button kind="ghost" label={t('confirm.backToSignIn')} onPress={() => setMode('in')} />
             </>
+          ) : up && !role ? (
+            // 가입 1단계: 의뢰인 / 인스펙터(Mate) 중 고르기 (크몽 가입 화면 참고)
+            <>
+              <T v="h2" style={{ textAlign: 'center', marginVertical: 6 }}>{t('auth.roleQ')}</T>
+              <View style={{ flexDirection: 'row', gap: 10 }} accessibilityRole="radiogroup">
+                {(['client', 'mate'] as Role[]).map(r => (
+                  <Pressable key={r} onPress={() => setRole(r)} accessibilityRole="radio" accessibilityState={{ checked: false }}
+                    style={({ pressed }) => [{ flex: 1, gap: 6, borderWidth: 1, borderColor: pressed ? C.primary : C.line, backgroundColor: pressed ? C.tint : '#FAFAF8', borderRadius: 14, padding: 12, paddingTop: 10 }]}>
+                    <Image source={ROLE_IMG[r]} style={{ width: 96, height: 96, alignSelf: 'center' }} contentFit="contain" accessibilityIgnoresInvertColors />
+                    <Text style={[{ fontSize: 16, fontWeight: '700', color: C.fg, lineHeight: 22 }, KEEP_WORDS]} lineBreakStrategyIOS="hangul-word">{t(r === 'client' ? 'auth.roleClient' : 'auth.roleMate')}</Text>
+                    <Text style={[{ fontSize: 13, color: C.muted, lineHeight: 18 }, KEEP_WORDS]} lineBreakStrategyIOS="hangul-word">{t(r === 'client' ? 'auth.roleClientSub' : 'auth.roleMateSub')}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <View style={{ backgroundColor: C.tint, borderRadius: 10, padding: 12 }}>
+                <Text style={[{ textAlign: 'center', color: C.primary, fontSize: 13, fontWeight: '600' }, KEEP_WORDS]} lineBreakStrategyIOS="hangul-word">{t('auth.roleLater')}</Text>
+              </View>
+              <Button kind="ghost" label={t('auth.toSignIn')} onPress={() => setMode('in')} />
+            </>
           ) : (
             <>
               <T v="h2">{t(up ? 'auth.titleUp' : 'auth.title')}</T>
               <T v="muted">{t(up ? 'auth.bodyUp' : 'auth.body')}</T>
               {!!notice && <T v="small" style={{ color: C.green }}>{notice}</T>}
-              {up && (
-                <View style={{ gap: 8 }} accessibilityRole="radiogroup">
-                  <Text style={{ fontSize: 13, fontWeight: '600', color: C.fg }}>{t('auth.roleQ')}</Text>
-                  {(['client', 'mate'] as Role[]).map(r => {
-                    const on = role === r;
-                    return (
-                      <Pressable key={r} onPress={() => setRole(r)} accessibilityRole="radio" accessibilityState={{ checked: on }}
-                        style={{ flexDirection: 'row', gap: 12, alignItems: 'center', borderWidth: on ? 2 : 1, borderColor: on ? C.primary : C.line, backgroundColor: on ? C.tint : C.surface, borderRadius: 12, padding: on ? 13 : 14 }}>
-                        <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? C.primary : C.line, alignItems: 'center', justifyContent: 'center' }}>
-                          {on && <View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: C.primary }} />}
-                        </View>
-                        <View style={{ flex: 1, gap: 2 }}>
-                          <Text style={{ fontSize: 15, fontWeight: '700', color: C.fg }}>{t(r === 'client' ? 'auth.roleClient' : 'auth.roleMate')}</Text>
-                          <Text style={{ fontSize: 13, color: C.muted, lineHeight: 18 }}>{t(r === 'client' ? 'auth.roleClientSub' : 'auth.roleMateSub')}</Text>
-                        </View>
-                      </Pressable>
-                    );
-                  })}
-                  <T v="xs">{t('auth.roleLater')}</T>
+              {up && !!role && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.tint, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10 }}>
+                  <Image source={role === 'client' ? ROLE_IMG.client : ROLE_IMG.mate} style={{ width: 36, height: 36 }} contentFit="contain" />
+                  <Text style={{ flex: 1, fontSize: 14, fontWeight: '700', color: C.fg }}>{t(role === 'client' ? 'auth.roleClient' : 'auth.roleMate').replace(/\n/g, ' ')}</Text>
+                  <Pressable onPress={() => setRole(null)} accessibilityRole="button" hitSlop={8}>
+                    <Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>{t('auth.roleChange')}</Text>
+                  </Pressable>
                 </View>
               )}
               {up && <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" />}

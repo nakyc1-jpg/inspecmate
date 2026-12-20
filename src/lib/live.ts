@@ -8,7 +8,7 @@ import { parseSpoken, type SpokenId } from './domain';
 import type { BadgeId, CallApp, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
 import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
-export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; /** Mate가 할 수 있는 언어 */ mateLangs: SpokenId[]; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean }
+export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; /** Mate가 할 수 있는 언어 */ mateLangs: SpokenId[]; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean; /** Mate: 새 의뢰 알림을 이메일로도 받기 (supabase_mate_alerts.sql 실행 뒤 생기는 칸, 없으면 undefined) */ jobEmail?: boolean }
 
 const db = (): SupabaseClient => {
   if (!supabase) throw new Error('Supabase is not configured');
@@ -55,7 +55,7 @@ export async function getProfile(userId: string): Promise<Profile | null> {
   ]);
   const row = ok(p) as (Omit<Profile, 'payouts_enabled' | 'mateLangs'> & { mate_langs?: string }) | null;
   // lang 열은 채팅·푸시 SQL을 실행한 뒤에 생깁니다. 없어도 동작하도록 select('*')로 읽습니다.
-  return row && { id: row.id, full_name: row.full_name, is_mate: row.is_mate, lang: row.lang, mateLangs: parseSpoken(row.mate_langs), is_admin: !!row.is_admin, suspended: !!row.suspended, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
+  return row && { id: row.id, full_name: row.full_name, is_mate: row.is_mate, lang: row.lang, mateLangs: parseSpoken(row.mate_langs), is_admin: !!row.is_admin, suspended: !!row.suspended, jobEmail: (row as { job_email?: boolean }).job_email, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
 }
 
 /** 내가 볼 수 있는 의뢰 전체 + 관련 Mate 프로필 (권한은 DB의 RLS가 걸러줌) */
@@ -399,6 +399,21 @@ export function subscribe(onChange: () => void) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'call_contacts' }, onChange)
     .subscribe();
   return () => { db().removeChannel(ch); db().removeChannel(calls); };
+}
+
+/** 앱 안 알림: 나에게 온 알림(새 의뢰·채팅·배정 등)이 생기면 바로 받기. 웹·Expo Go처럼 푸시가 안 되는 곳에서도 앱을 열어 두면 보여요 */
+export interface AppAlert { id: string; kind: string; title: string; body: string; url: string }
+export function subscribeAlerts(userId: string, onAlert: (a: AppAlert) => void) {
+  const ch = db().channel(`alerts-${userId}`)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
+      p => { const r = p.new as AppAlert; onAlert({ id: r.id, kind: r.kind, title: r.title, body: r.body, url: r.url }); })
+    .subscribe();
+  return () => { db().removeChannel(ch); };
+}
+
+/** Mate: 새 의뢰 이메일 알림 켜기/끄기 */
+export async function saveJobEmail(userId: string, on: boolean) {
+  ok(await db().from('profiles').update({ job_email: on }).eq('id', userId));
 }
 
 /** Mate가 할 수 있는 언어 저장 (예: 'en,ko') */

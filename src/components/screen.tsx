@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router, usePathname } from 'expo-router';
+import { router, usePathname, type Href } from 'expo-router';
 import { useRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -66,6 +66,7 @@ export function Screen({ children, back, footer, stickToBottom }: { children: Re
       </ScrollView>
       {footer && <View style={[styles.footer, { paddingBottom: insets.bottom + 10 }]}>{footer}</View>}
       <Toast />
+      <AlertBanner />
     </KeyboardAvoidingView>
   );
 }
@@ -76,6 +77,25 @@ function Toast() {
   return (
     <View style={styles.toast} pointerEvents="none" accessibilityLiveRegion="polite">
       <Text style={{ color: '#fff', fontSize: 14 }}>{toast}</Text>
+    </View>
+  );
+}
+
+/** 앱 안 알림 배너 (새 의뢰·채팅 등). 누르면 그 화면으로, ✕ 로 닫기. 이미 그 화면을 보고 있으면 안 띄워요 */
+function AlertBanner() {
+  const { alert, dismissAlert } = useStore();
+  const path = usePathname();
+  const insets = useSafeAreaInsets();
+  if (!alert || path === alert.url) return null;
+  return (
+    <View style={[styles.alert, { top: insets.top + 8 }]} accessibilityLiveRegion="polite">
+      <Pressable style={{ flex: 1, gap: 2 }} accessibilityRole="button" onPress={() => { dismissAlert(); if (alert.url.startsWith('/')) router.push(alert.url as Href); }}>
+        <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }} numberOfLines={1}>🔔 {alert.title}</Text>
+        <Text style={{ color: '#fff', fontSize: 13 }} numberOfLines={2}>{alert.body}</Text>
+      </Pressable>
+      <Pressable onPress={dismissAlert} hitSlop={10} accessibilityLabel="Close" style={{ paddingHorizontal: 4 }}>
+        <Text style={{ color: '#fff', fontSize: 18 }}>✕</Text>
+      </Pressable>
     </View>
   );
 }
@@ -96,5 +116,7 @@ const styles = StyleSheet.create({
   segOn: { backgroundColor: '#fff' },
   segText: { color: C.navyMuted, fontWeight: '600', fontSize: 17 },
   footer: { borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.surface, paddingHorizontal: 12, paddingTop: 10 },
+  alert: { position: 'absolute', left: 12, right: 12, backgroundColor: C.primary, borderRadius: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10,
+    shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 24, backgroundColor: C.navy, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, maxWidth: '90%' },
 });

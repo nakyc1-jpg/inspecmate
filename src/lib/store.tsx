@@ -78,9 +78,9 @@ interface Store {
 
   /** 의뢰 등록. 결제는 하지 않고 Mate 모집만 시작합니다. 실패하면 null */
   create: (job: NewJob) => Promise<string | null>;
-  cancel: (jobId: string) => Promise<boolean>;
+  cancel: (jobId: string, why?: string, note?: string) => Promise<boolean>;
   /** 예약(결제) 뒤 취소. 결과 이유를 돌려줘요 (실패하면 null) */
-  cancelBooking: (jobId: string, kind: 'client' | 'mate' | 'no_show') => Promise<CancelReason | null>;
+  cancelBooking: (jobId: string, kind: 'client' | 'mate' | 'no_show', why?: string, note?: string) => Promise<CancelReason | null>;
   /** 의뢰인: 등록한 의뢰 고치기. 바뀐 내용은 담당 Mate(또는 지원한 Mate)에게 알림으로 가요 */
   update: (jobId: string, edit: live.JobEdit) => Promise<boolean>;
   apply: (jobId: string) => Promise<boolean>;
@@ -297,16 +297,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return id;
   }, [run, userId]);
 
-  const cancel = useCallback(async (jobId: string) => {
-    if (LIVE) return run(() => live.rpc('cancel_job', { p_job: jobId }));
-    patch(jobId, { status: 'cancelled' });
+  const cancel = useCallback(async (jobId: string, why?: string, note?: string) => {
+    if (LIVE) {
+      return run(async () => {
+        try { await live.rpc('cancel_job', { p_job: jobId, p_why: why ?? null, p_note: note ?? null }); }
+        catch (e) {
+          // 서버에 supabase_cancel_reasons.sql 을 아직 안 돌렸으면 예전 방식(이유 없이)으로 취소
+          if (/cancel_job|schema cache|function/i.test((e as Error).message)) await live.rpc('cancel_job', { p_job: jobId });
+          else throw e;
+        }
+      });
+    }
+    patch(jobId, { status: 'cancelled', cancelReason: 'client_open' });
     return true;
   }, [run, patch]);
 
-  const cancelBooking = useCallback<Store['cancelBooking']>(async (jobId, kind) => {
+  const cancelBooking = useCallback<Store['cancelBooking']>(async (jobId, kind, why, note) => {
     if (LIVE) {
       try {
-        const r = await live.cancelBooking(jobId, kind);
+        const r = await live.cancelBooking(jobId, kind, why, note);
         await refresh();
         return r.reason;
       } catch (e) {

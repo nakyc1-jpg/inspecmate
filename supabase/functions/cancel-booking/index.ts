@@ -1,5 +1,5 @@
 // 결제(예약) 뒤 취소 (2026-12-23 YC). 체크인 전(assigned)에만 가능해요.
-// 요청: { job_id, kind: 'client' | 'mate' | 'no_show' }
+// 요청: { job_id, kind: 'client' | 'mate' | 'no_show', why?, note? }  (why·note = 취소 이유, 관리자 취소 내역에 보여요)
 //  - client  : 의뢰인 취소. 인스펙션 24시간 전보다 이르면 전액 환불,
 //              24시간 안이면 75% 환불 + 25%는 Mate 보상(수수료 없음). (약관의 환불 규칙)
 //  - mate    : 담당 Mate 취소 → 의뢰인 전액 환불 (묶음권 쿠폰은 복구)
@@ -120,10 +120,17 @@ async function refundAll(pay: Record<string, any>) {
   return pay.amount_cents as number;
 }
 
+const CLIENT_WHY = ['found_home', 'not_interested', 'self', 'agent_changed', 'schedule', 'mistake', 'other'];
+const MATE_WHY = ['sick', 'schedule', 'far', 'agent', 'other'];
+
 Deno.serve(handler(async req => {
   const user = await requireUser(req);
-  const { job_id, kind } = await req.json() as { job_id: string; kind: Kind };
+  const { job_id, kind, why, note } = await req.json() as { job_id: string; kind: Kind; why?: string | null; note?: string | null };
   if (kind !== 'client' && kind !== 'mate' && kind !== 'no_show') throw new HttpError(400, 'Unknown kind');
+  // 취소 이유 (2026-12-23 YC). 모르는 값은 버리고, 메모는 300자까지
+  const okWhy = kind === 'mate' ? MATE_WHY : kind === 'client' ? CLIENT_WHY : [];
+  const cancelWhy = why && okWhy.includes(why) ? why : null;
+  const cancelNote = typeof note === 'string' && note.trim() ? note.trim().slice(0, 300) : null;
 
   const { data: job } = await admin.from('jobs')
     .select('id, status, requester_id, mate_id, address, suburb, inspect_date, inspect_time').eq('id', job_id).maybeSingle();
@@ -182,6 +189,14 @@ Deno.serve(handler(async req => {
     await admin.from('payments').update({ payout_cents: pay.payout_cents, fee_cents: pay.fee_cents, extra_payout_cents: pay.extra_payout_cents ?? 0 }).eq('id', pay.id);
     await admin.from('jobs').update({ status: 'assigned', cancel_reason: null, cancelled_at: null }).eq('id', job.id).eq('status', 'cancelled');
     throw e;
+  }
+
+  // 취소 이유 기록 (관리자만 봐요). 표가 아직 없어도 취소는 그대로 진행해요
+  if (kind !== 'no_show') {
+    const { error } = await admin.from('cancel_feedback').upsert({
+      job_id: job.id, user_id: user.id, role: kind, why: cancelWhy, note: cancelNote,
+    });
+    if (error) console.error('cancel_feedback insert failed', error.message);
   }
 
   // Mate 보상 지급 (정산 계정이 준비 안 됐으면 준비되면 자동 지급)

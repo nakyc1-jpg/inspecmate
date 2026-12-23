@@ -378,8 +378,8 @@ export const bookWithCredit = (jobId: string, mateId: string) => rpc('book_with_
 export const boostJob = (jobId: string, cents: number) => rpc('boost_job', { p_job: jobId, p_cents: cents });
 
 /** 예약 뒤 취소: client(의뢰인) / mate(담당 Mate) / no_show(의뢰인이 노쇼 신고) */
-export const cancelBooking = (jobId: string, kind: 'client' | 'mate' | 'no_show') =>
-  callFunction<{ status: 'cancelled'; reason: CancelReason; refund_cents: number; mate_cents: number }>('cancel-booking', { job_id: jobId, kind });
+export const cancelBooking = (jobId: string, kind: 'client' | 'mate' | 'no_show', why?: string, note?: string) =>
+  callFunction<{ status: 'cancelled'; reason: CancelReason; refund_cents: number; mate_cents: number }>('cancel-booking', { job_id: jobId, kind, why: why ?? null, note: note ?? null });
 
 export const releasePayment = (jobId: string) =>
   callFunction<{ status: 'released' | 'release_pending' }>('release-payment', { job_id: jobId });
@@ -579,6 +579,22 @@ export async function getMateArea(userId: string): Promise<MateArea | null> {
 }
 export const setMateArea = (a: MateArea) => rpc('set_mate_area', { p_lat: a.lat, p_lng: a.lng, p_label: a.label });
 export const clearMateArea = () => rpc('clear_mate_area', {});
+
+/** 관리자: 취소 내역 (supabase_cancel_reasons.sql) */
+export interface AdminCancel {
+  id: string; cancelledAt: string; address: string; suburb: string; date: string; time: string;
+  tier: string; priceCents: number; reason: string; why: string | null; note: string;
+  requesterName: string; mateName: string; payStatus: string | null; amountCents: number; payoutCents: number;
+}
+export async function adminCancellations(days = 90): Promise<AdminCancel[]> {
+  const rows = (ok(await db().rpc('admin_cancellations', { p_days: days })) as any[]) ?? [];
+  return rows.map(r => ({
+    id: r.id, cancelledAt: r.cancelled_at, address: r.address ?? '', suburb: r.suburb ?? '', date: r.inspect_date, time: r.inspect_time ?? '',
+    tier: r.tier, priceCents: r.price_cents ?? 0, reason: r.reason ?? 'client_open', why: r.why ?? null, note: r.note ?? '',
+    requesterName: r.requester_name ?? '', mateName: r.mate_name ?? '', payStatus: r.pay_status ?? null,
+    amountCents: r.amount_cents ?? 0, payoutCents: r.payout_cents ?? 0,
+  }));
+}
 
 /** 관리자: 아직 Mate가 정해지지 않은 의뢰 (supabase_admin_open_jobs.sql) */
 export interface AdminOpenJob {

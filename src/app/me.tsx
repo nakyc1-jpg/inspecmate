@@ -151,6 +151,10 @@ export default function Me() {
               <T v="body" style={{ flex: 1 }}>{t('adminO.menu')}</T>
               <Icon name={ICONS.chevron} color={C.muted} size={16} />
             </Pressable>
+            <Pressable onPress={() => router.push('/admin-cancels')} accessibilityRole="link" style={[styles.link, { borderTopWidth: 1, borderTopColor: C.line }]}>
+              <T v="body" style={{ flex: 1 }}>{t('adminC.menu')}</T>
+              <Icon name={ICONS.chevron} color={C.muted} size={16} />
+            </Pressable>
           </Card>
         </>
       )}

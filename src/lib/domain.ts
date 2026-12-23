@@ -28,6 +28,17 @@ export const canEdit = (j: { status: string; mine?: boolean }) => j.status === '
 /** ISO 시각 → 이 기기 기준 날짜 'YYYY-MM-DD' */
 export const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** 거주 인원 최대값 (성인·아이 각각) */
+/** 예약 뒤 취소 이유: 의뢰인(24시간 전) / 의뢰인(24시간 안) / Mate / 노쇼 */
+export type CancelReason = 'client' | 'client_late' | 'mate' | 'no_show';
+/** 24시간 안 의뢰인 취소: 75% 환불, 25%는 Mate 보상 (약관) */
+export const LATE_CANCEL_HOURS = 24;
+export const NO_SHOW_AFTER_MIN = 60;
+/** 인스펙션 시작 시각(ms). 브리즈번 시간(UTC+10)으로 저장돼 있어요 */
+export const inspectStartMs = (j: Pick<Job, 'date' | 'time'>) => new Date(`${j.date}T${/^\d{2}:\d{2}$/.test(j.time) ? j.time : '00:00'}:00+10:00`).getTime();
+export const isLateCancel = (j: Pick<Job, 'date' | 'time'>, now = Date.now()) => inspectStartMs(j) - now < LATE_CANCEL_HOURS * 3600e3;
+export const canReportNoShow = (j: Pick<Job, 'date' | 'time' | 'status'>, now = Date.now()) =>
+  j.status === 'assigned' && now >= inspectStartMs(j) + NO_SHOW_AFTER_MIN * 60e3;
+
 /** Top Mate 배지: 별점 4.8 이상 + 완료 10건 이상 (2026-12-23 YC) */
 export const TOP_MATE = { rating: 4.8, done: 10 };
 export const isTopMate = (m: Pick<Mate, 'rating' | 'done'>) => m.rating >= TOP_MATE.rating && m.done >= TOP_MATE.done;
@@ -118,6 +129,8 @@ export interface Job {
   children?: number;
   /** 의뢰인이 등록 뒤 내용을 고친 시각 (ISO) */
   editedAt?: string;
+  /** 예약(결제) 뒤 취소된 이유 (supabase_booking_cancel.sql 실행 뒤) */
+  cancelReason?: CancelReason;
   /** 의뢰인의 문제 제기 (의뢰인 본인과 담당 Mate만). supabase_disputes.sql 실행 전이면 없음 */
   dispute?: Dispute;
   /** 큰 집 추가 요금(A$). 서버가 침실 수로 계산 (supabase_price_extras.sql 실행 뒤) */

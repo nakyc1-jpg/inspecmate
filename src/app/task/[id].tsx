@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 
 import { Field, ScorePicker } from '@/components/form';
+import { CancelledNote, MateCancel } from '@/components/cancel-booking';
 import { ReportForm } from '@/components/report-form';
 import { Screen } from '@/components/screen';
 import { DisputeInfo } from '@/components/dispute';
@@ -82,8 +83,10 @@ export default function MateTask() {
         <>
           <Callout icon={ICONS.pin}>{t('task.checkinNote')}</Callout>
           <Button label={locating ? t('checkin.locating') : t('task.checkin')} onPress={checkIn} disabled={locating} />
+          <MateCancel job={job} />
         </>
       )}
+      {mine && <CancelledNote job={job} />}
       {mine && job.status === 'checked_in' && job.checkIn && (
         <>
           <Callout tone="green" icon={ICONS.pin}>{t('task.checkedInAt', { time: job.checkIn.time, note: checkinText(job.checkIn, t) })}</Callout>

@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
 import { parseSpoken, type SpokenId } from './domain';
-import type { BadgeId, CallApp, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, MateReview, Photo, Promos, Report, Status, TierId } from './domain';
+import type { BadgeId, CallApp, CancelReason, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, MateReview, Photo, Promos, Report, Status, TierId } from './domain';
 import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
 export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; /** Mate가 할 수 있는 언어 */ mateLangs: SpokenId[]; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean; /** Mate: 새 의뢰 알림을 이메일로도 받기 (supabase_mate_alerts.sql 실행 뒤 생기는 칸, 없으면 undefined) */ jobEmail?: boolean }
@@ -163,6 +163,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       adults: r.adults ?? undefined,
       children: r.children ?? undefined,
       editedAt: r.edited_at ?? undefined,
+      cancelReason: r.cancel_reason ?? undefined,
       dispute: disputes[r.id],
       surcharge: r.surcharge_cents ? r.surcharge_cents / 100 : undefined,
       boost: r.boost_cents ? r.boost_cents / 100 : undefined,
@@ -375,6 +376,10 @@ export const bookWithCredit = (jobId: string, mateId: string) => rpc('book_with_
 
 /** 부스트: cents = 올린 뒤 합계 (1000 또는 2000) */
 export const boostJob = (jobId: string, cents: number) => rpc('boost_job', { p_job: jobId, p_cents: cents });
+
+/** 예약 뒤 취소: client(의뢰인) / mate(담당 Mate) / no_show(의뢰인이 노쇼 신고) */
+export const cancelBooking = (jobId: string, kind: 'client' | 'mate' | 'no_show') =>
+  callFunction<{ status: 'cancelled'; reason: CancelReason; refund_cents: number; mate_cents: number }>('cancel-booking', { job_id: jobId, kind });
 
 export const releasePayment = (jobId: string) =>
   callFunction<{ status: 'released' | 'release_pending' }>('release-payment', { job_id: jobId });

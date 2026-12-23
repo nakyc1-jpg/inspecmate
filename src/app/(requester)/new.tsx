@@ -5,7 +5,7 @@ import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 
 import { Checkbox, Field } from '@/components/form';
 import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
-import { DateField } from '@/components/date-field';
+import { DateField, TimeField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { Button, Callout, HouseThumb, ICONS, Row, T } from '@/components/ui';
 import { C, F } from '@/constants/theme';
@@ -209,9 +209,10 @@ export default function NewRequest() {
         <T v="small" style={{ fontWeight: '600' }}>{t('new.date')}</T>
         <DateField value={f.date} onChange={set('date')} min="today" />
       </View>
-      <Row style={{ alignItems: 'flex-start' }}>
-        <Field label={t('new.time')} value={f.time} onChangeText={set('time')} />
-      </Row>
+      <View style={{ gap: 6 }}>
+        <T v="small" style={{ fontWeight: '600' }}>{t('new.time')}</T>
+        <TimeField value={f.time} onChange={set('time')} />
+      </View>
       {times.length > 1 && (
         <View style={{ gap: 6 }}>
           <T v="small" style={{ fontWeight: '600' }}>{t('new.times')}</T>

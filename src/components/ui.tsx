@@ -160,13 +160,25 @@ export function HouseThumb({ uri, size = 76 }: { uri?: string; size?: number }) 
   );
 }
 
+/** 별 5개. 0.5 단위로 반 별까지 보여요 (4.7 → ★★★★½, 2026-12-23 YC). 글자 안에 넣지 말고 Row 안에 두세요. */
 export function Stars({ n, size = 13 }: { n: number; size?: number }) {
-  const r = Math.round(n);
+  const half = Math.round(n * 2) / 2;
   return (
-    <Text style={{ fontSize: size, letterSpacing: 1 }}>
-      <Text style={{ color: C.star }}>{'★'.repeat(r)}</Text>
-      <Text style={{ color: C.line }}>{'★'.repeat(5 - r)}</Text>
-    </Text>
+    <View style={{ flexDirection: 'row' }} accessibilityLabel={`${n} / 5`}>
+      {[0, 1, 2, 3, 4].map(i => {
+        const fill = half >= i + 1 ? 1 : half >= i + 0.5 ? 0.5 : 0;
+        return (
+          <View key={i} style={{ marginRight: 1 }}>
+            <Text style={{ fontSize: size, color: C.line }}>★</Text>
+            {fill > 0 && (
+              <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: fill === 1 ? '100%' : '50%', overflow: 'hidden' }}>
+                <Text style={{ fontSize: size, color: C.star }}>★</Text>
+              </View>
+            )}
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
@@ -215,7 +227,10 @@ export function MateCard({ m, action, pref }: { m: Mate; action?: ReactNode; pre
         <View style={{ flex: 1, gap: 2 }}>
           <T v="title">{m.name}</T>
           {/* 언어는 아래 줄에 따로 보여서 {langs} 자리는 비웁니다 */}
-          <T v="muted"><Stars n={m.rating} /> {t('mate.stats', { rating: m.rating, done: m.done, langs: '' }).replace(/[\s·]+$/, '')}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Stars n={m.rating} />
+            <T v="muted">{t('mate.stats', { rating: m.rating, done: m.done, langs: '' }).replace(/[\s·]+$/, '')}</T>
+          </View>
           {m.langs.length > 0 && <T v="small">🗣 {spokenList(m.langs)}</T>}
         </View>
       </Row>

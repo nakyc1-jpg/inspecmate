@@ -82,3 +82,47 @@ function NavBtn({ label, onPress }: { label: string; onPress: () => void }) {
     </Pressable>
   );
 }
+
+/** 시간 칸: 누르면 시(6~21시)와 분(10분 단위)을 골라요. 값은 'HH:MM' (2026-12-23 YC) */
+const HOURS = Array.from({ length: 16 }, (_, i) => i + 6);
+const MINUTES = [0, 10, 20, 30, 40, 50];
+export function TimeField({ value, onChange }: { value?: string; onChange: (hhmm: string) => void }) {
+  const { t } = useStore();
+  const [open, setOpen] = useState(false);
+  const [h, m] = /^\d{2}:\d{2}$/.test(value ?? '') ? value!.split(':').map(Number) : [NaN, NaN];
+  const set = (hh: number, mm: number) => onChange(`${pad(hh)}:${pad(mm)}`);
+  return (
+    <View style={{ gap: 6, flex: 1 }}>
+      <Pressable onPress={() => setOpen(o => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }}
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: open ? C.primary : C.line, borderRadius: R.input, backgroundColor: C.surface, paddingHorizontal: 12, paddingVertical: 9 }}>
+        <Text style={{ fontSize: 14, color: value ? C.fg : C.muted }}>{value || t('time.pick')}</Text>
+        <Text style={{ fontSize: 14 }}>🕒</Text>
+      </Pressable>
+      {open && (
+        <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: 12, backgroundColor: C.surface, padding: 10, gap: 8 }}>
+          <Text style={{ fontSize: 12, color: C.muted }}>{t('time.hour')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {HOURS.map(hh => (
+              <Cell key={hh} label={pad(hh)} on={hh === h} onPress={() => set(hh, Number.isNaN(m) ? 0 : m)} />
+            ))}
+          </View>
+          <Text style={{ fontSize: 12, color: C.muted }}>{t('time.minute')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {MINUTES.map(mm => (
+              <Cell key={mm} label={`:${pad(mm)}`} on={mm === m} onPress={() => { set(Number.isNaN(h) ? 10 : h, mm); setOpen(false); }} />
+            ))}
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Cell({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
+      style={{ minWidth: 46, paddingVertical: 8, alignItems: 'center', borderRadius: 8, borderWidth: 1, borderColor: on ? C.primary : C.line, backgroundColor: on ? C.primary : C.bg }}>
+      <Text style={{ fontSize: 14, fontWeight: on ? '700' : '400', color: on ? '#fff' : C.fg }}>{label}</Text>
+    </Pressable>
+  );
+}

@@ -213,6 +213,12 @@ export const ja: Record<Key, string> = {
   'room.hint.outdoor': 'フェンス、排水、プライバシー',
 
   // 배지
+  'badge.top': 'Top Mate',
+  'rev.show': 'レビューを見る',
+  'rev.hide': 'レビューを閉じる',
+  'rev.loading': 'レビューを読み込んでいます…',
+  'rev.none': 'まだ文章のレビューはありません。',
+  'rev.failed': 'レビューを読み込めませんでした。少し後でもう一度お試しください。',
   'badge.id': '本人確認済み',
   'badge.police': '犯罪経歴確認',
   'badge.abn': 'ABN',

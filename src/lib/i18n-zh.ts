@@ -213,6 +213,12 @@ export const zh: Record<Key, string> = {
   'room.hint.outdoor': '围栏、排水、隐私',
 
   // 배지
+  'badge.top': 'Top Mate',
+  'rev.show': '查看评价',
+  'rev.hide': '收起评价',
+  'rev.loading': '正在加载评价…',
+  'rev.none': '还没有文字评价。',
+  'rev.failed': '评价加载失败，请稍后再试。',
   'badge.id': '身份已验证',
   'badge.police': '无犯罪记录',
   'badge.abn': 'ABN',

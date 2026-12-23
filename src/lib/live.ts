@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
 import { parseSpoken, type SpokenId } from './domain';
-import type { BadgeId, CallApp, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, Photo, Promos, Report, Status, TierId } from './domain';
+import type { BadgeId, CallApp, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, MateReview, Photo, Promos, Report, Status, TierId } from './domain';
 import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
 export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; /** Mate가 할 수 있는 언어 */ mateLangs: SpokenId[]; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean; /** Mate: 새 의뢰 알림을 이메일로도 받기 (supabase_mate_alerts.sql 실행 뒤 생기는 칸, 없으면 undefined) */ jobEmail?: boolean }
@@ -412,6 +412,13 @@ export function subscribeAlerts(userId: string, onAlert: (a: AppAlert) => void) 
 }
 
 /** Mate: 새 의뢰 이메일 알림 켜기/끄기 */
+/** Mate가 받은 최근 리뷰 (글이 있는 것만, 최신 5개). 의뢰인 이름은 안 보여요 */
+export async function loadMateReviews(mateId: string): Promise<MateReview[]> {
+  const rows = ok(await db().from('reviews').select('stars, body, created_at').eq('mate_id', mateId).neq('body', '')
+    .order('created_at', { ascending: false }).limit(5)) as { stars: number; body: string; created_at: string }[];
+  return rows.map(r => ({ stars: r.stars, text: r.body, at: r.created_at.slice(0, 10) }));
+}
+
 export async function saveJobEmail(userId: string, on: boolean) {
   ok(await db().from('profiles').update({ job_email: on }).eq('id', userId));
 }

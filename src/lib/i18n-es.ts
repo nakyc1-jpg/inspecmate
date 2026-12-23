@@ -213,6 +213,12 @@ export const es: Record<Key, string> = {
   'room.hint.outdoor': 'Cercas, desagüe, privacidad',
 
   // 배지
+  'badge.top': 'Top Mate',
+  'rev.show': 'Ver reseñas',
+  'rev.hide': 'Ocultar reseñas',
+  'rev.loading': 'Cargando reseñas…',
+  'rev.none': 'Aún no hay reseñas escritas.',
+  'rev.failed': 'No pudimos cargar las reseñas. Inténtalo más tarde.',
   'badge.id': 'ID verificada',
   'badge.police': 'Antecedentes penales',
   'badge.abn': 'ABN',

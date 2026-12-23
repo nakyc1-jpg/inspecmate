@@ -597,8 +597,6 @@ export const zh: Record<Key, string> = {
   'form.linkGot': '我拿到了链接',
   'report.linkDirectTitle': '申请链接：中介会直接发给你',
   'report.linkDirect': '中介会把申请链接直接发给你。请查看邮箱（包括垃圾邮件）。',
-  'new.registerTip': '在 realestate.com.au 或 Domain 上用你自己的姓名和邮箱登记看房，中介就会把申请链接直接发给你。',
-  'task.nameTip': '到现场后告诉中介你是代{name}来的，签到表上写{name}的名字。这样申请链接会直接发给委托人。',
   'form.link': '中介提供的申请链接',
   'form.linkPh': '例如:apply.example.com/...',
   'form.summary': '总结',

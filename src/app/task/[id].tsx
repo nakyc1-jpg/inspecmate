@@ -81,7 +81,6 @@ export default function MateTask() {
       {mine && job.status === 'assigned' && (
         <>
           <Callout icon={ICONS.pin}>{t('task.checkinNote')}</Callout>
-          <Callout icon={ICONS.info}>{t('task.nameTip', { name: job.requester || t('task.client') })}</Callout>
           <Button label={locating ? t('checkin.locating') : t('task.checkin')} onPress={checkIn} disabled={locating} />
         </>
       )}

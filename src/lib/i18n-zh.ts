@@ -540,6 +540,7 @@ export const zh: Record<Key, string> = {
   'alertArea.saved': '通知范围已保存。',
   'alertArea.cleared': '通知范围已删除。你仍会收到第二轮通知。',
   'alertArea.noPermission': '请允许访问位置以保存通知范围。你可以在手机设置中开启。',
+  'me.alerts': '通知',
   'alertArea.email': '附近有新委托时也发邮件给我',
   'alertArea.emailHint': '会发到你注册的邮箱。打开应用时，屏幕上方也会弹出提醒。',
   'alertArea.emailOn': '已开启邮件提醒',

@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Chip } from '@/components/form';
+import { Checkbox, Chip } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/text';
 import { Button, Card, ICONS, Icon, Row, T } from '@/components/ui';
@@ -17,7 +17,7 @@ import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 
 export default function Me() {
-  const { t, lang, setLang, live, session, profile, mates, meId, isMate, signOut, mode, setMode, roles, addRole, setMateLangs, showToast } = useStore();
+  const { t, lang, setLang, live, session, profile, mates, meId, isMate, signOut, mode, setMode, roles, addRole, setMateLangs, showToast, setJobEmail } = useStore();
   const [adding, setAdding] = useState(false);
   /** 가입 때 고르지 않은 역할 켜기 → 그 역할 첫 화면으로 */
   async function startRole(r: 'client' | 'mate') {
@@ -109,6 +109,18 @@ export default function Me() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, opacity: saving ? 0.6 : 1 }} pointerEvents={saving ? 'none' : 'auto'}>
             {SPOKEN.map(l => <Chip key={l} label={SPOKEN_NATIVE[l]} on={myLangs.includes(l)} onPress={() => toggleSpoken(l)} />)}
           </View>
+        </View>
+      )}
+
+      {/* 새 의뢰 이메일 알림 (일감 찾기 > 알림 위치와 같은 설정) */}
+      {isMate && profile?.jobEmail !== undefined && (
+        <View style={{ gap: 8 }}>
+          <T v="sec">{t('me.alerts')}</T>
+          <Card style={{ gap: 4 }}>
+            <Checkbox checked={!!profile.jobEmail} label={t('alertArea.email')}
+              onChange={async on => { if (await setJobEmail(on)) showToast(t(on ? 'alertArea.emailOn' : 'alertArea.emailOff')); }} />
+            <T v="xs">{t('alertArea.emailHint')}</T>
+          </Card>
         </View>
       )}
 

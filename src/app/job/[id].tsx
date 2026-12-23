@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
-import { CancelledNote, ClientCancel } from '@/components/cancel-booking';
+import { CancelledNote, ClientCancel, OpenCancel } from '@/components/cancel-booking';
 import { MateReviews } from '@/components/mate-reviews';
 import { Screen } from '@/components/screen';
 import { DisputeForm, DisputeInfo } from '@/components/dispute';
@@ -22,7 +22,7 @@ import { Text } from '@/components/text';
 export default function RequesterJob() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { live, mates, hasUnread, bookAndPay, bookWithCredit, promos, cancel, confirm, review, showToast, t, fmtDate, lang } = useStore();
+  const { live, mates, hasUnread, bookAndPay, bookWithCredit, promos, confirm, review, showToast, t, fmtDate, lang } = useStore();
   const st = useSpokenT();
   const [busy, setBusy] = useState(false);
   const [payFor, setPayFor] = useState<string | null>(null); // 결제 확인 중인 Mate
@@ -150,7 +150,7 @@ export default function RequesterJob() {
           {applicants.map(mid => (
             <MateCard key={mid} m={mates[mid]} pref={pref} action={<><MateReviews mateId={mid} /><Button label={t('job.choose')} onPress={() => setPayFor(mid)} /></>} />
           ))}
-          <Button kind="danger" label={t('job.cancel')} onPress={async () => { if (await cancel(job.id)) showToast(t('job.cancelled')); }} />
+          <OpenCancel job={job} />
         </>
       )}
 

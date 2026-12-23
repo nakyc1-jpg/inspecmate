@@ -29,7 +29,12 @@ export const canEdit = (j: { status: string; mine?: boolean }) => j.status === '
 export const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** 거주 인원 최대값 (성인·아이 각각) */
 /** 예약 뒤 취소 이유: 의뢰인(24시간 전) / 의뢰인(24시간 안) / Mate / 노쇼 */
-export type CancelReason = 'client' | 'client_late' | 'mate' | 'no_show';
+export type CancelReason = 'client' | 'client_late' | 'mate' | 'no_show' | 'client_open';
+/** 왜 취소했는지 (2026-12-23 YC: 취소 이유 모으기). 관리자 화면 '취소 내역'에서 봐요 */
+export const CLIENT_CANCEL_WHY = ['found_home', 'not_interested', 'self', 'agent_changed', 'schedule', 'no_mate', 'mistake', 'other'] as const;
+export const MATE_CANCEL_WHY = ['sick', 'schedule', 'far', 'agent', 'other'] as const;
+export type CancelWhy = typeof CLIENT_CANCEL_WHY[number] | typeof MATE_CANCEL_WHY[number];
+export const CANCEL_NOTE_MAX = 300;
 /** 24시간 안 의뢰인 취소: 75% 환불, 25%는 Mate 보상 (약관) */
 export const LATE_CANCEL_HOURS = 24;
 export const NO_SHOW_AFTER_MIN = 60;

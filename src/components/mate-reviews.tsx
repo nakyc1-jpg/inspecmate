@@ -34,7 +34,10 @@ export function MateReviews({ mateId }: { mateId: string }) {
         : list.length === 0 ? <T v="xs">{failed ? t('rev.failed') : t('rev.none')}</T>
         : list.map((r, i) => (
           <View key={i} style={{ gap: 2, borderLeftWidth: 3, borderLeftColor: C.line, paddingLeft: 10 }}>
-            <T v="xs"><Stars n={r.stars} /> · {fmtDate(r.at)}</T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Stars n={r.stars} size={12} />
+              <T v="xs">· {fmtDate(r.at)}</T>
+            </View>
             <T v="small">{r.text}</T>
           </View>
         ))

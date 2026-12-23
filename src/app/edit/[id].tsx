@@ -8,7 +8,7 @@ import { View } from 'react-native';
 
 import { Field } from '@/components/form';
 import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
-import { DateField } from '@/components/date-field';
+import { DateField, TimeField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { Button, Callout, Card, ICONS, KV, Row, T } from '@/components/ui';
 import { allowsPriorities } from '@/lib/checklist';
@@ -109,9 +109,10 @@ function EditForm({ job }: { job: Job }) {
         <T v="small" style={{ fontWeight: '600' }}>{t('new.date')}</T>
         <DateField value={f.date} onChange={set('date')} min="today" />
       </View>
-      <Row style={{ alignItems: 'flex-start' }}>
-        <Field label={t('new.time')} value={f.time} onChangeText={set('time')} />
-      </Row>
+      <View style={{ gap: 6 }}>
+        <T v="small" style={{ fontWeight: '600' }}>{t('new.time')}</T>
+        <TimeField value={f.time} onChange={set('time')} />
+      </View>
       <Row style={{ alignItems: 'flex-start' }}>
         <Field label={t('new.rent')} value={f.rent} onChangeText={set('rent')} keyboardType="number-pad" />
         <Field label={t('new.agent')} value={f.agent} onChangeText={set('agent')} />

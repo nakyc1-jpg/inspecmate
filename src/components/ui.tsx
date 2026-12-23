@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { C, F, R, S } from '@/constants/theme';
-import { MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, jobPrice, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type SpokenId, type Status, type Tone } from '@/lib/domain';
+import { APP_LINK_DIRECT, MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, jobPrice, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type SpokenId, type Status, type Tone } from '@/lib/domain';
 import type { Key, TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { prefList, spokenList, useSpokenT } from '@/lib/spoken';
@@ -363,7 +363,12 @@ export function LegacyReportView({ job }: { job: Job }) {
           <VideoBox video={r.video} />
         </View>
       )}
-      {!!r.appLink && (
+      {r.appLink === APP_LINK_DIRECT ? (
+        <Callout tone="green" icon={ICONS.shield}>
+          <T v="small" style={{ fontWeight: '700' }}>{t('report.linkDirectTitle')}</T>
+          <T v="small">{t('report.linkDirect')}</T>
+        </Callout>
+      ) : !!r.appLink && (
         <Callout tone="green" icon={ICONS.shield}>
           <T v="small" style={{ fontWeight: '700' }}>{t('report.link')}</T>
           <T v="small">{r.appLink}</T>

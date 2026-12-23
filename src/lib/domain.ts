@@ -28,6 +28,8 @@ export const canEdit = (j: { status: string; mine?: boolean }) => j.status === '
 /** ISO 시각 → 이 기기 기준 날짜 'YYYY-MM-DD' */
 export const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** 거주 인원 최대값 (성인·아이 각각) */
+/** 리포트 신청 링크 칸: 중개인이 의뢰인에게 직접 보낸다는 표시 */
+export const APP_LINK_DIRECT = 'DIRECT';
 export const MAX_OCCUPANTS = 10;
 
 export interface Tier { id: TierId; price: number; popular?: boolean }

@@ -15,7 +15,7 @@ import {
   okAnswer, optionsOf, prioritiesFor, priorityItemSet, sectionStatus, sortSections,
   type Answer, type Checklist, type ItemDef, type ReqStatus, type SectionKind,
 } from '@/lib/checklist';
-import { VIDEO, hasVideo, nowTime, type Job, type Photo, type ReportVideo } from '@/lib/domain';
+import { APP_LINK_DIRECT, VIDEO, hasVideo, nowTime, type Job, type Photo, type ReportVideo } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { Chip, Field, ScorePicker } from './form';
@@ -47,7 +47,7 @@ function loadDraft(jobId: string): Draft | null {
   } catch { return null; }
 }
 const newDraft = (job: Job): Draft => ({
-  rooms: defaultRooms(job), scores: {}, notes: {}, items: {}, photos: [], summary: '', pros: '', appLink: '', request: { answer: '' },
+  rooms: defaultRooms(job), scores: {}, notes: {}, items: {}, photos: [], summary: '', pros: '', appLink: APP_LINK_DIRECT, request: { answer: '' },
 });
 
 export function ReportForm({ job }: { job: Job }) {
@@ -376,7 +376,17 @@ export function ReportForm({ job }: { job: Job }) {
           )}
         </View>
       )}
-      <Field label={t('form.link')} placeholder={t('form.linkPh')} value={d.appLink} onChangeText={v => up(x => ({ ...x, appLink: v }))} autoCapitalize="none" />
+      {/* 신청 링크: 보통 중개인이 의뢰인에게 직접 보내요 (2026-12-23 YC). 'DIRECT'로 저장 */}
+      <View style={{ gap: 6 }}>
+        <T v="small" style={{ fontWeight: '600' }}>{t('form.linkHow')}</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <Chip small label={t('form.linkDirect')} on={d.appLink === APP_LINK_DIRECT} onPress={() => up(x => ({ ...x, appLink: APP_LINK_DIRECT }))} />
+          <Chip small label={t('form.linkGot')} on={d.appLink !== APP_LINK_DIRECT} onPress={() => up(x => ({ ...x, appLink: x.appLink === APP_LINK_DIRECT ? '' : x.appLink }))} />
+        </View>
+        {d.appLink !== APP_LINK_DIRECT && (
+          <Field label={t('form.link')} placeholder={t('form.linkPh')} value={d.appLink} onChangeText={v => up(x => ({ ...x, appLink: v }))} autoCapitalize="none" />
+        )}
+      </View>
       <Field label={t('ck.pros')} placeholder={t('ck.prosPh')} value={d.pros} onChangeText={v => up(x => ({ ...x, pros: v }))} />
       <Field label={t('form.summary')} placeholder={t('form.summaryPh')} value={d.summary} onChangeText={v => up(x => ({ ...x, summary: v }))} multiline />
 

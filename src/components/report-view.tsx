@@ -8,7 +8,7 @@ import {
   NA, NOT_CHECKED, isIsoDate, PRIORITY_ITEMS, TEMPLATES, allSections, autoNA, checkRate, isBad, issuesOf, prioritiesFor, keyOf, kindOf, roomNo,
   type Answer, type ItemDef, type Sev,
 } from '@/lib/checklist';
-import type { Job } from '@/lib/domain';
+import { APP_LINK_DIRECT, type Job } from '@/lib/domain';
 import { formatFullDate, type Key, type Lang, type TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { Callout, Card, ICONS, LegacyReportView, PhotoGrid, Pill, Row, T } from './ui';
@@ -210,7 +210,12 @@ function ChecklistReport({ job }: { job: Job }) {
           <VideoBox video={r.video} />
         </View>
       )}
-      {!!r.appLink && (
+      {r.appLink === APP_LINK_DIRECT ? (
+        <Callout tone="green" icon={ICONS.shield}>
+          <T v="small" style={{ fontWeight: '700' }}>{t('report.linkDirectTitle')}</T>
+          <T v="small">{t('report.linkDirect')}</T>
+        </Callout>
+      ) : !!r.appLink && (
         <Callout tone="green" icon={ICONS.shield}>
           <T v="small" style={{ fontWeight: '700' }}>{t('report.link')}</T>
           <T v="small">{r.appLink}</T>

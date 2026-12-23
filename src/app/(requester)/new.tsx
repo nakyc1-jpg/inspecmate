@@ -5,6 +5,7 @@ import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 
 import { Checkbox, Field } from '@/components/form';
 import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
+import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { Button, Callout, HouseThumb, ICONS, Row, T } from '@/components/ui';
 import { C, F } from '@/constants/theme';
@@ -204,9 +205,11 @@ export default function NewRequest() {
         <Field label={t('new.address')} value={f.address} onChangeText={set('address')} />
         <Field label={t('new.suburb')} value={f.suburb} onChangeText={set('suburb')} />
       </Row>
+      <View style={{ gap: 6 }}>
+        <T v="small" style={{ fontWeight: '600' }}>{t('new.date')}</T>
+        <DateField value={f.date} onChange={set('date')} min="today" />
+      </View>
       <Row style={{ alignItems: 'flex-start' }}>
-        {/* TODO: 네이티브 날짜/시간 선택기로 교체 */}
-        <Field label={t('new.date')} value={f.date} onChangeText={set('date')} />
         <Field label={t('new.time')} value={f.time} onChangeText={set('time')} />
       </Row>
       {times.length > 1 && (

@@ -248,7 +248,7 @@ export const zh: Record<Key, string> = {
   'new.times': '开放看房时间(点击选择)',
   'new.address': '地址',
   'new.suburb': '区(Suburb)',
-  'new.date': '日期(YYYY-MM-DD)',
+  'new.date': '日期',
   'new.time': '时间(HH:MM)',
   'new.rent': '周租金(A$)',
   'new.agent': '中介公司和经纪人',

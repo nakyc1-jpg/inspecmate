@@ -248,7 +248,7 @@ export const ja: Record<Key, string> = {
   'new.times': 'オープンインスペクションの日時(タップして選択)',
   'new.address': '住所',
   'new.suburb': '地域(Suburb)',
-  'new.date': '日付(YYYY-MM-DD)',
+  'new.date': '日付',
   'new.time': '時刻(HH:MM)',
   'new.rent': '週家賃(A$)',
   'new.agent': '不動産会社・担当者',

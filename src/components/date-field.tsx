@@ -12,8 +12,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const isoOf = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 const todayIso = () => { const d = new Date(); return isoOf(d.getFullYear(), d.getMonth(), d.getDate()); };
 
-/** 날짜 칸: 누르면 아래에 달력이 열리고, 날짜를 누르면 닫힘 */
-export function DateField({ value, onChange }: { value?: string; onChange: (iso: string) => void }) {
+/** 날짜 칸: 누르면 아래에 달력이 열리고, 날짜를 누르면 닫힘. min: 이 날짜('YYYY-MM-DD', 'today' 가능)보다 앞은 못 고름 */
+export function DateField({ value, onChange, min }: { value?: string; onChange: (iso: string) => void; min?: string }) {
   const { t, lang } = useStore();
   const [open, setOpen] = useState(false);
   return (
@@ -23,12 +23,12 @@ export function DateField({ value, onChange }: { value?: string; onChange: (iso:
         <Text style={{ fontSize: 14, color: value ? C.fg : C.muted }}>{value ? formatFullDate(value, lang) : t('ck.datePick')}</Text>
         <Text style={{ fontSize: 14 }}>📅</Text>
       </Pressable>
-      {open && <Calendar value={value} onPick={d => { onChange(d); setOpen(false); }} />}
+      {open && <Calendar value={value} min={min === 'today' ? todayIso() : min} onPick={d => { onChange(d); setOpen(false); }} />}
     </View>
   );
 }
 
-function Calendar({ value, onPick }: { value?: string; onPick: (iso: string) => void }) {
+function Calendar({ value, onPick, min }: { value?: string; onPick: (iso: string) => void; min?: string }) {
   const { lang } = useStore();
   const { weekdays, monthTitle } = calendarText(lang);
   const start = value ? new Date(value + 'T00:00') : new Date();
@@ -59,11 +59,12 @@ function Calendar({ value, onPick }: { value?: string; onPick: (iso: string) => 
             const iso = isoOf(ym.y, ym.m, d);
             const on = iso === value;
             const isToday = iso === today;
+            const off = !!min && iso < min; // 지난 날짜 등 고를 수 없는 날
             return (
-              <Pressable key={i} onPress={() => onPick(iso)} accessibilityRole="button" accessibilityState={{ selected: on }}
+              <Pressable key={i} onPress={() => onPick(iso)} disabled={off} accessibilityRole="button" accessibilityState={{ selected: on, disabled: off }}
                 style={{ flex: 1, height: 38, alignItems: 'center', justifyContent: 'center' }}>
                 <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.primary : 'transparent', borderWidth: isToday && !on ? 1 : 0, borderColor: C.primary }}>
-                  <Text style={{ fontSize: 14, fontWeight: on || isToday ? '700' : '400', color: on ? '#fff' : i === 0 ? C.red : C.fg }}>{d}</Text>
+                  <Text style={{ fontSize: 14, fontWeight: on || isToday ? '700' : '400', color: on ? '#fff' : off ? C.line : i === 0 ? C.red : C.fg }}>{d}</Text>
                 </View>
               </Pressable>
             );

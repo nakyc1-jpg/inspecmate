@@ -248,7 +248,7 @@ export const es: Record<Key, string> = {
   'new.times': 'Horarios de inspección abierta (toca para elegir)',
   'new.address': 'Dirección',
   'new.suburb': 'Barrio (suburb)',
-  'new.date': 'Fecha (AAAA-MM-DD)',
+  'new.date': 'Fecha',
   'new.time': 'Hora (HH:MM)',
   'new.rent': 'Alquiler semanal (A$)',
   'new.agent': 'Inmobiliaria y agente',

@@ -540,6 +540,7 @@ export const es: Record<Key, string> = {
   'alertArea.saved': 'Zona de avisos guardada.',
   'alertArea.cleared': 'Zona de avisos quitada. Seguirás recibiendo avisos en la segunda ronda.',
   'alertArea.noPermission': 'Permite el acceso a la ubicación para guardar tu zona de avisos. Puedes activarlo en los ajustes del teléfono.',
+  'me.alerts': 'Notificaciones',
   'alertArea.email': 'Avisarme también por correo de trabajos cercanos',
   'alertArea.emailHint': 'Lo enviamos al correo de tu cuenta. Con la app abierta, los avisos también aparecen arriba de la pantalla.',
   'alertArea.emailOn': 'Avisos por correo activados',

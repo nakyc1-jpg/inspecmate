@@ -123,7 +123,9 @@ const en: Record<LegalId, LegalDoc> = {
       ] },
       { h: 'How to cancel', p: [
         'Before you select a Mate, tap “Cancel request” on the request.',
-        `After you have booked a Mate, email ${B.email} with the property address and inspection time. The time we receive your email is used for the 24-hour rule.`,
+        'After you have booked a Mate, tap “Cancel booking” on the request before the Mate checks in. The time you tap is used for the 24-hour rule.',
+        'If your Mate has not checked in 1 hour after the inspection time, tap “My Mate didn’t show” for a full refund.',
+        `If you can’t use the app, email ${B.email} with the property address and inspection time.`,
       ] },
       { h: 'Problems with a report', p: [
         '1. Fix first: if the problem can be fixed without another visit (missing photos, notes or must-check items the Mate saw), we ask the Mate to add it, usually within 48 hours. If it is fixed, no refund is made.',
@@ -284,7 +286,9 @@ const ko: Record<LegalId, LegalDoc> = {
       ] },
       { h: '취소하는 방법', p: [
         'Mate를 선택하기 전이라면 의뢰 화면에서 "의뢰 취소"를 누르세요.',
-        `Mate를 예약한 뒤라면 매물 주소와 인스펙션 시간을 적어 ${B.email}(으)로 이메일을 보내 주세요. 24시간 기준은 이메일이 도착한 시각으로 판단해요.`,
+        'Mate를 예약한 뒤라면 Mate가 체크인하기 전에 의뢰 화면에서 “예약 취소하기”를 눌러 주세요. 24시간 기준은 버튼을 누른 시각으로 판단해요.',
+        '인스펙션 시간에서 1시간이 지나도 Mate가 체크인하지 않았다면 “Mate가 오지 않았어요”를 눌러 주세요. 전액 환불돼요.',
+        `앱을 쓸 수 없다면 매물 주소와 인스펙션 시간을 적어 ${B.email}(으)로 이메일을 보내 주세요.`,
       ] },
       { h: '리포트에 문제가 있을 때', p: [
         '1. 먼저 보완: 다시 방문하지 않고 고칠 수 있으면(빠진 사진·메모, Mate가 현장에서 본 꼭 확인 항목) Mate에게 보통 48시간 안에 보완을 요청해요. 보완되면 환불은 없어요.',
@@ -449,7 +453,9 @@ const ja: Record<LegalId, LegalDoc> = {
       ] },
       { h: 'キャンセルの方法', p: [
         'Mateを選ぶ前は、依頼画面で「依頼をキャンセル」をタップしてください。',
-        `Mateを予約した後は、物件の住所と内見日時を書いて ${B.email} にメールしてください。24時間ルールには、当社がメールを受信した時刻を使います。`,
+        'Mateを予約した後は、Mateがチェックインする前に依頼画面の「予約をキャンセル」を押してください。24時間ルールには、ボタンを押した時刻を使います。',
+        '内見時刻から1時間たってもMateがチェックインしていない場合は「Mateが来ませんでした」を押してください。全額返金されます。',
+        `アプリを使えない場合は、物件の住所と内見日時を書いて ${B.email} にメールしてください。`,
       ] },
       { h: 'レポートの問題', p: [
         '1. まず補完: 再訪問なしで直せる問題(Mateが見た内容の写真・メモ・必ず確認してほしい項目の不足)は、通常48時間以内にMateに追加を依頼します。補完されれば返金はありません。',
@@ -614,7 +620,9 @@ const zh: Record<LegalId, LegalDoc> = {
       ] },
       { h: '如何取消', p: [
         '选择 Mate 前,在委托页面点击“取消委托”。',
-        `预约 Mate 后,请写明房源地址和看房时间发邮件至 ${B.email}。24小时规则以我们收到邮件的时间为准。`,
+        '预约 Mate 后，请在 Mate 签到前在委托页面点击「取消预约」。24小时规则以点击的时间为准。',
+        '如果看房时间过了1小时 Mate 仍未签到，请点击「Mate 没有来」，将全额退款。',
+        `如果无法使用 App，请写明房源地址和看房时间发邮件至 ${B.email}。`,
       ] },
       { h: '报告的问题', p: [
         '1. 先补充:如果问题无需再次到场即可解决(缺少 Mate 看到内容的照片、备注或必查项目),我们会要求 Mate 补充,通常在48小时内。补充完成则不退款。',
@@ -779,7 +787,9 @@ const es: Record<LegalId, LegalDoc> = {
       ] },
       { h: 'Cómo cancelar', p: [
         'Antes de elegir un Mate, toca “Cancelar solicitud” en la solicitud.',
-        `Después de reservar un Mate, escribe a ${B.email} con la dirección de la propiedad y la hora de la inspección. Para la regla de las 24 horas se usa la hora en que recibimos tu correo.`,
+        'Después de reservar un Mate, toca “Cancelar reserva” en la solicitud antes de que el Mate haga check-in. Para la regla de las 24 horas se usa la hora en que lo tocas.',
+        'Si tu Mate no hizo check-in 1 hora después de la hora de inspección, toca “Mi Mate no llegó” para un reembolso total.',
+        `Si no puedes usar la app, escribe a ${B.email} con la dirección de la propiedad y la hora de la inspección.`,
       ] },
       { h: 'Problemas con un informe', p: [
         '1. Primero, corrección: si el problema se puede corregir sin otra visita (faltan fotos, notas o puntos imprescindibles que el Mate vio), pedimos al Mate que lo añada, normalmente en 48 horas. Si se corrige, no hay reembolso.',

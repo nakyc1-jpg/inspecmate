@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
+import { CancelledNote, ClientCancel } from '@/components/cancel-booking';
 import { MateReviews } from '@/components/mate-reviews';
 import { Screen } from '@/components/screen';
 import { DisputeForm, DisputeInfo } from '@/components/dispute';
@@ -156,6 +157,7 @@ export default function RequesterJob() {
       {mate && job.status !== 'open' && (<><T v="sec">{t('job.yourMate')}</T><MateCard m={mate} /></>)}
       {mate && canChat(job) && <Button kind="ghost" label={t('chat.open', { name: mate.name }) + (hasUnread(job) ? ` · ${t('chat.new')}` : '')} onPress={() => router.push(`/chat/${job.id}`)} />}
       {job.status === 'assigned' && <Callout icon={ICONS.pin}>{t('job.assignedNote')}</Callout>}
+      <CancelledNote job={job} />
       {hasCall(job.tier) && job.paid && (job.status === 'assigned' || job.status === 'checked_in') && <CallSetup job={job} />}
       {job.status === 'checked_in' && job.checkIn && (
         <Callout tone="green" icon={ICONS.pin}>{t('job.onSite', { time: job.checkIn.time, note: checkinText(job.checkIn, t) })}</Callout>
@@ -184,6 +186,7 @@ export default function RequesterJob() {
           <Button label={t('job.reviewSubmit')} onPress={async () => { if (await review(job.id, stars, text)) showToast(t('job.reviewed')); }} />
         </Card>
       )}
+      <ClientCancel job={job} />
       {job.review && (
         <Card>
           <T v="sec">{t('job.myReview')}</T>

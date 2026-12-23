@@ -10,7 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { MATES, ME_MATE, VIDEO, addDays, nowTime, surchargeFor, seedJobs, type CallContact, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
+import { MATES, ME_MATE, VIDEO, addDays, nowTime, surchargeFor, seedJobs, isLateCancel, type CallContact, type CancelReason, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
@@ -79,6 +79,8 @@ interface Store {
   /** 의뢰 등록. 결제는 하지 않고 Mate 모집만 시작합니다. 실패하면 null */
   create: (job: NewJob) => Promise<string | null>;
   cancel: (jobId: string) => Promise<boolean>;
+  /** 예약(결제) 뒤 취소. 결과 이유를 돌려줘요 (실패하면 null) */
+  cancelBooking: (jobId: string, kind: 'client' | 'mate' | 'no_show') => Promise<CancelReason | null>;
   /** 의뢰인: 등록한 의뢰 고치기. 바뀐 내용은 담당 Mate(또는 지원한 Mate)에게 알림으로 가요 */
   update: (jobId: string, edit: live.JobEdit) => Promise<boolean>;
   apply: (jobId: string) => Promise<boolean>;
@@ -300,6 +302,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     patch(jobId, { status: 'cancelled' });
     return true;
   }, [run, patch]);
+
+  const cancelBooking = useCallback<Store['cancelBooking']>(async (jobId, kind) => {
+    if (LIVE) {
+      try {
+        const r = await live.cancelBooking(jobId, kind);
+        await refresh();
+        return r.reason;
+      } catch (e) {
+        const msg = (e as Error).message;
+        const known = /CANCEL_LOCKED/.test(msg) ? 'cb.locked' : /NO_SHOW_TOO_EARLY/.test(msg) ? 'cb.tooEarly'
+          : /cancel-booking|Failed to send|404/i.test(msg) ? 'cb.needDeploy' : null;
+        setToast(known ? tRef.current(known) : tRef.current('error', { msg }));
+        return null;
+      }
+    }
+    const j = jobs.find(x => x.id === jobId);
+    const reason: CancelReason = kind === 'client' ? (j && isLateCancel(j) ? 'client_late' : 'client') : kind;
+    patch(jobId, { status: 'cancelled', cancelReason: reason });
+    return reason;
+  }, [jobs, patch, refresh]);
 
   const update = useCallback(async (jobId: string, edit: live.JobEdit) => {
     if (LIVE) {
@@ -543,10 +565,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, roles, addRole, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast, alert, dismissAlert, setJobEmail,
-    create, cancel, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
+    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, roles, addRole, lang, setLang, t, toast, alert, dismissAlert, setJobEmail,
-    create, cancel, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
+    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

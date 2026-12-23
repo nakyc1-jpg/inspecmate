@@ -38,3 +38,7 @@ verify_jwt = true
 
 [functions.delete-account]
 verify_jwt = true
+
+# 예약(결제) 뒤 취소·노쇼 환불. 함수 안에서 의뢰인/담당 Mate 확인
+[functions.cancel-booking]
+verify_jwt = true

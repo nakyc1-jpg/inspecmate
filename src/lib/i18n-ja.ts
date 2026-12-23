@@ -597,8 +597,6 @@ export const ja: Record<Key, string> = {
   'form.linkGot': '自分がリンクを受け取りました',
   'report.linkDirectTitle': '申込リンク：不動産会社から直接届きます',
   'report.linkDirect': '不動産会社が申込リンクを依頼者に直接送ります。メール（迷惑メールも）を確認してくださいね。',
-  'new.registerTip': 'realestate.com.au や Domain で、ご自身の名前とメールで内見を登録しておいてくださいね。申込リンクが直接届きます。',
-  'task.nameTip': '現地では不動産会社に{name}さんの代わりに来たと伝えて、名簿には{name}さんの名前を書いてくださいね。申込リンクが依頼者に直接届きます。',
   'form.link': '不動産会社からの申込リンク',
   'form.linkPh': '例: apply.example.com/...',
   'form.summary': 'まとめ',

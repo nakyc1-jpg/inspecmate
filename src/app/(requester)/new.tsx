@@ -232,7 +232,6 @@ export default function NewRequest() {
         <Field label={t('new.rent')} value={f.rent} onChangeText={set('rent')} keyboardType="number-pad" />
         <Field label={t('new.agent')} value={f.agent} onChangeText={set('agent')} />
       </Row>
-      <Callout icon={ICONS.info}>{t('new.registerTip')}</Callout>
 
       <PropertyFields propertyType={f.propertyType} bedrooms={f.bedrooms} bathrooms={f.bathrooms} parking={f.parking}
         onChange={p => { Object.keys(p).forEach(k => touched.current.add(k)); setF(x => ({ ...x, ...p })); }} />

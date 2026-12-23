@@ -597,8 +597,6 @@ export const es: Record<Key, string> = {
   'form.linkGot': 'Yo recibí el enlace',
   'report.linkDirectTitle': 'Enlace de postulación: te lo envía el agente',
   'report.linkDirect': 'El agente te envía el enlace de postulación directamente. Revisa tu correo (y spam).',
-  'new.registerTip': 'Regístrate para la inspección en realestate.com.au o Domain con tu propio nombre y correo, así el agente te envía el enlace de postulación directamente.',
-  'task.nameTip': 'En la inspección, dile al agente que vienes por {name} y firma con el nombre de {name}. Así el enlace de postulación le llega directamente.',
   'form.link': 'Enlace de postulación del agente',
   'form.linkPh': 'p. ej. apply.example.com/...',
   'form.summary': 'Resumen',

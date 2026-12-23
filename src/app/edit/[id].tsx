@@ -8,6 +8,7 @@ import { View } from 'react-native';
 
 import { Field } from '@/components/form';
 import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
+import { DateField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
 import { Button, Callout, Card, ICONS, KV, Row, T } from '@/components/ui';
 import { allowsPriorities } from '@/lib/checklist';
@@ -32,7 +33,7 @@ export default function EditRequest() {
 }
 
 function EditForm({ job }: { job: Job }) {
-  const { update, showToast, t, fmtDate } = useStore();
+  const { update, showToast, t } = useStore();
   const [f, setF] = useState(() => formOf(job));
   const [busy, setBusy] = useState(false);
   const paid = !!job.paid || job.status === 'assigned';
@@ -104,8 +105,11 @@ function EditForm({ job }: { job: Job }) {
           <Field label={t('new.suburb')} value={f.suburb} onChangeText={set('suburb')} />
         </Row>
       )}
+      <View style={{ gap: 6 }}>
+        <T v="small" style={{ fontWeight: '600' }}>{t('new.date')}</T>
+        <DateField value={f.date} onChange={set('date')} min="today" />
+      </View>
       <Row style={{ alignItems: 'flex-start' }}>
-        <Field label={t('new.date')} value={f.date} onChangeText={set('date')} hint={/^\d{4}-\d{2}-\d{2}$/.test(f.date) ? fmtDate(f.date) : undefined} />
         <Field label={t('new.time')} value={f.time} onChangeText={set('time')} />
       </Row>
       <Row style={{ alignItems: 'flex-start' }}>

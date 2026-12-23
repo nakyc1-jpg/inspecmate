@@ -233,6 +233,12 @@ const en = {
   'room.hint.outdoor': 'Fences, drainage, privacy',
 
   // 배지
+  'badge.top': 'Top Mate',
+  'rev.show': 'See reviews',
+  'rev.hide': 'Hide reviews',
+  'rev.loading': 'Loading reviews…',
+  'rev.none': 'No written reviews yet.',
+  'rev.failed': 'Couldn’t load reviews. Try again later.',
   'badge.id': 'ID verified',
   'badge.police': 'Police check',
   'badge.abn': 'ABN',
@@ -1222,6 +1228,12 @@ const ko: Record<Key, string> = {
   'room.hint.laundry': '수도꼭지, 세탁기 자리',
   'room.hint.outdoor': '펜스, 배수, 사생활 보호',
 
+  'badge.top': 'Top Mate',
+  'rev.show': '리뷰 보기',
+  'rev.hide': '리뷰 접기',
+  'rev.loading': '리뷰를 불러오고 있어요…',
+  'rev.none': '아직 글로 남긴 리뷰가 없어요.',
+  'rev.failed': '리뷰를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.',
   'badge.id': '신원 인증',
   'badge.police': '신원조회',
   'badge.abn': 'ABN',

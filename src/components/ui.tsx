@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { C, F, R, S } from '@/constants/theme';
-import { APP_LINK_DIRECT, MULTI_ROOMS, STATUS, STEP_COUNT, isPropertyCheck, jobPrice, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type SpokenId, type Status, type Tone } from '@/lib/domain';
+import { APP_LINK_DIRECT, MULTI_ROOMS, isTopMate, STATUS, STEP_COUNT, isPropertyCheck, jobPrice, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type SpokenId, type Status, type Tone } from '@/lib/domain';
 import type { Key, TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { prefList, spokenList, useSpokenT } from '@/lib/spoken';
@@ -220,6 +220,9 @@ export function MateCard({ m, action, pref }: { m: Mate; action?: ReactNode; pre
         </View>
       </Row>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {isTopMate(m) && (
+          <View style={[styles.badge, { backgroundColor: C.star }]}><Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>🏅 {t('badge.top')}</Text></View>
+        )}
         {match.length > 0 && (
           <View style={[styles.badge, { backgroundColor: C.primary }]}><Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>{st('speaks', { lang: prefList(match) })}</Text></View>
         )}

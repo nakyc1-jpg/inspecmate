@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Field, StarPicker } from '@/components/form';
+import { MateReviews } from '@/components/mate-reviews';
 import { Screen } from '@/components/screen';
 import { DisputeForm, DisputeInfo } from '@/components/dispute';
 import { ReportView, factsLine, occupantsLine, prioLine } from '@/components/report-view';
@@ -32,11 +33,12 @@ export default function RequesterJob() {
   if (!job) return <Screen back={t('back.myRequests')}><T v="muted">{t('job.notFound')}</T></Screen>;
   const mate = job.mateId ? mates[job.mateId] : undefined;
   const tier = tierOf(job.tier);
-  // 원하는 언어를 하는 Mate를 먼저 보여줍니다 (나머지 순서는 그대로)
+  // 지원자 순서: 원하는 언어를 하는 Mate 먼저 → 별점 높은 순 → 완료 건수 많은 순 → 지원한 순 (2026-12-23 YC)
   const pref = job.prefLangs ?? [];
   const applicants = job.applicants.filter(mid => mates[mid])
-    .map((mid, i) => ({ mid, k: (speaksAny(mates[mid].langs, pref) ? 0 : 1) * 1000 + i }))
-    .sort((a, b) => a.k - b.k).map(x => x.mid);
+    .map((mid, i) => ({ mid, i, lang: speaksAny(mates[mid].langs, pref) ? 0 : 1, m: mates[mid] }))
+    .sort((a, b) => a.lang - b.lang || b.m.rating - a.m.rating || b.m.done - a.m.done || a.i - b.i)
+    .map(x => x.mid);
   const tierName = t(`tier.${tier.id}` as Key);
   const where = `${job.address}, ${job.suburb}`;
 
@@ -145,7 +147,7 @@ export default function RequesterJob() {
             <Callout>{st('noneMatch', { lang: prefList(pref) })}</Callout>
           )}
           {applicants.map(mid => (
-            <MateCard key={mid} m={mates[mid]} pref={pref} action={<Button label={t('job.choose')} onPress={() => setPayFor(mid)} />} />
+            <MateCard key={mid} m={mates[mid]} pref={pref} action={<><MateReviews mateId={mid} /><Button label={t('job.choose')} onPress={() => setPayFor(mid)} /></>} />
           ))}
           <Button kind="danger" label={t('job.cancel')} onPress={async () => { if (await cancel(job.id)) showToast(t('job.cancelled')); }} />
         </>

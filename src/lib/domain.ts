@@ -28,6 +28,19 @@ export const canEdit = (j: { status: string; mine?: boolean }) => j.status === '
 /** ISO 시각 → 이 기기 기준 날짜 'YYYY-MM-DD' */
 export const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** 거주 인원 최대값 (성인·아이 각각) */
+/** Top Mate 배지: 별점 4.8 이상 + 완료 10건 이상 (2026-12-23 YC) */
+export const TOP_MATE = { rating: 4.8, done: 10 };
+export const isTopMate = (m: Pick<Mate, 'rating' | 'done'>) => m.rating >= TOP_MATE.rating && m.done >= TOP_MATE.done;
+export interface MateReview { stars: number; text: string; at: string }
+/** 데모용 리뷰 */
+export const DEMO_REVIEWS: Record<string, MateReview[]> = {
+  m1: [
+    { stars: 5, text: 'Super detailed photos of every room. Felt like I was there.', at: '2026-12-02' },
+    { stars: 5, text: '곰팡이 있는 곳까지 꼼꼼하게 찍어 줘서 결정하기 쉬웠어요.', at: '2026-11-21' },
+  ],
+  m2: [{ stars: 5, text: 'Quick and clear report. Asked the agent all my questions.', at: '2026-11-28' }],
+  m3: [],
+};
 /** 리포트 신청 링크 칸: 중개인이 의뢰인에게 직접 보낸다는 표시 */
 export const APP_LINK_DIRECT = 'DIRECT';
 export const MAX_OCCUPANTS = 10;

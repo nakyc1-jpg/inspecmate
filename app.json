@@ -2,6 +2,7 @@
   "expo": {
     "name": "Inspecto",
     "slug": "inspecmate",
+    "owner": "inspecto-rentals",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -65,6 +66,14 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8a2be91d-6091-4b14-9c77-1582e0f807a1"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8a2be91d-6091-4b14-9c77-1582e0f807a1"
     }
   }
 }

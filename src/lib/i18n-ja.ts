@@ -367,6 +367,8 @@ export const ja: Record<Key, string> = {
   'authz.nameHint': "身分証と同じローマ字表記で入力してください。不動産会社が見る確認書に記載されます。",
   'authz.namePh': "例: Minji Kim",
   'authz.agree': "選んだMateが私の代わりにこの物件を見て、写真・動画を撮ることに同意します。Mateは入居申込・契約・支払いはできません。",
+  'authz.agreeAs': "{name} の名前で代理確認書に署名します。Mateは私の代わりに物件を見て写真・動画を撮るだけです。",
+  'authz.changeName': "名前を変更",
   'authz.signTitle': "代理確認書に署名してください",
   'authz.signBody': "Mateが現地で不動産会社に見せる確認書です。ないと入れてもらえないことがあります。",
   'authz.sign': "署名する",

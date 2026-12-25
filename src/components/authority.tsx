@@ -4,7 +4,7 @@
 // 확인서 문구는 영어가 기준이고, 변호사 검토 전 초안이에요. 바뀌면 SQL의 wording_version도 올려 주세요.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { C, F } from '@/constants/theme';
 import type { Job } from '@/lib/domain';
@@ -20,27 +20,33 @@ export const canSignAuthority = (job: Job) => job.status === 'open' || job.statu
 /** 확인서 이름은 2~100자 */
 export const validAuthorityName = (s: string) => s.trim().length >= 2 && s.trim().length <= 100;
 
-/** 이름 + 동의 체크 (의뢰 등록 화면과 서명 카드가 같이 써요) */
+/**
+ * 이름 + 동의 체크 (의뢰 등록 화면과 서명 카드가 같이 써요).
+ * 신청을 쉽게 (2026-12-25 YC): 가입한 이름으로 체크 한 번이면 서명. 이름은 "이름 바꾸기"를 눌렀거나 비어 있을 때만 칸을 보여요.
+ */
 export function AuthorityFields({ name, agreed, onName, onAgreed }: { name: string; agreed: boolean; onName: (v: string) => void; onAgreed: (v: boolean) => void }) {
   const { t } = useStore();
+  const [editName, setEditName] = useState(false); // 한 번 고치기 시작하면 칸을 계속 보여요
+  const showField = editName || !validAuthorityName(name);
   return (
-    <View style={{ gap: 10 }}>
-      <Field label={t('authz.name')} hint={t('authz.nameHint')} placeholder={t('authz.namePh')} value={name} onChangeText={onName} autoCapitalize="words" autoCorrect={false} />
-      <Checkbox checked={agreed} onChange={onAgreed} label={t('authz.agree')} />
+    <View style={{ gap: 6 }}>
+      {showField && (
+        <Field label={t('authz.name')} hint={t('authz.nameHint')} placeholder={t('authz.namePh')} value={name} onChangeText={v => { setEditName(true); onName(v); }} autoCapitalize="words" autoCorrect={false} />
+      )}
+      <Checkbox checked={agreed} onChange={onAgreed}
+        label={validAuthorityName(name) ? t('authz.agreeAs', { name: name.trim() }) : t('authz.agree')} />
+      {!showField && (
+        <Pressable onPress={() => setEditName(true)} accessibilityRole="button" hitSlop={6} style={{ alignSelf: 'flex-start', marginLeft: 30 }}>
+          <T v="xs" style={{ color: C.primary, fontWeight: '600' }}>{t('authz.changeName')}</T>
+        </Pressable>
+      )}
     </View>
   );
 }
 
-/** 의뢰 등록 화면의 확인서 칸 */
-export function AuthorityNew({ name, agreed, onName, onAgreed }: { name: string; agreed: boolean; onName: (v: string) => void; onAgreed: (v: boolean) => void }) {
-  const { t } = useStore();
-  return (
-    <Card>
-      <T v="title">{t('authz.title')}</T>
-      <T v="small">{t('authz.intro')}</T>
-      <AuthorityFields name={name} agreed={agreed} onName={onName} onAgreed={onAgreed} />
-    </Card>
-  );
+/** 의뢰 등록 화면의 확인서 칸: 카드 없이 체크 한 줄 */
+export function AuthorityNew(props: { name: string; agreed: boolean; onName: (v: string) => void; onAgreed: (v: boolean) => void }) {
+  return <AuthorityFields {...props} />;
 }
 
 /** 의뢰인 의뢰 화면: 서명 전이면 서명 카드, 서명했으면 확인서 보기 */

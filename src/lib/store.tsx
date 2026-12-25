@@ -10,7 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { MATES, ME_MATE, VIDEO, addDays, nowTime, surchargeFor, seedJobs, isLateCancel, type CallContact, type CancelReason, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
+import { MATES, ME_MATE, VIDEO, addDays, nowTime, surchargeFor, seedJobs, isLateCancel, type CallContact, type CancelReason, type RefusalKind, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
@@ -101,6 +101,8 @@ interface Store {
   submitReport: (jobId: string, report: ReportInput, onProgress?: (p: number) => void) => Promise<boolean>;
   /** Premium: 의뢰인이 영상통화 받을 앱과 번호/이메일 저장 */
   setCallContact: (jobId: string, c: CallContact) => Promise<boolean>;
+  /** Mate: 중개인이 입장·촬영을 거부했다고 신고 (체크인 뒤). 관리자가 승인하면 환불·지급 */
+  reportRefusal: (jobId: string, kind: RefusalKind, agentName: string, agency: string, reason: string) => Promise<boolean>;
   /** 의뢰인: 인스펙션 대리 확인서 서명 (이름 적고 동의) */
   signAuthority: (jobId: string, name: string) => Promise<boolean>;
   /** 리포트 확인 → 의뢰 완료, Mate에게 지급 */
@@ -502,6 +504,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   }, [run, patch]);
 
+  const reportRefusal = useCallback(async (jobId: string, kind: RefusalKind, agentName: string, agency: string, reason: string) => {
+    if (LIVE) {
+      try {
+        await live.reportRefusal(jobId, kind, agentName, agency, reason);
+        await refresh();
+        return true;
+      } catch (e) {
+        const msg = (e as Error).message;
+        const known = /REFUSAL_NEEDS_CHECKIN/.test(msg) ? 'rf.needCheckin' : /REFUSAL_EXISTS/.test(msg) ? 'rf.exists'
+          : /report_agent_refusal|schema cache/i.test(msg) ? 'rf.needSql' : null;
+        setToast(known ? tRef.current(known) : tRef.current('error', { msg }));
+        return false;
+      }
+    }
+    patch(jobId, { refusal: { kind, status: 'pending', agentName, agency, reason, at: new Date().toISOString() } });
+    return true;
+  }, [refresh, patch]);
+
   const signAuthority = useCallback(async (jobId: string, name: string) => {
     if (LIVE) return run(() => live.signAuthority(jobId, name));
     patch(jobId, { authority: { name: name.trim(), signedAt: new Date().toISOString() } });
@@ -594,10 +614,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, roles, addRole, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast, alert, dismissAlert, setJobEmail,
-    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
+    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, reportRefusal, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, roles, addRole, lang, setLang, t, toast, alert, dismissAlert, setJobEmail,
-    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
+    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, reportRefusal, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

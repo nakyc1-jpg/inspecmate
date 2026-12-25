@@ -11,7 +11,7 @@ export const BUSINESS = {
 };
 
 /** 문서가 바뀌면 날짜를 올려 주세요. 가입 시 사용자 정보(user metadata)에 함께 저장됩니다. */
-export const LEGAL_VERSION = '2026-12-13';
+export const LEGAL_VERSION = '2026-12-25';
 
 /** 점검 24시간 이내 의뢰인 취소 시 환불 비율 (%) */
 export const LATE_CANCEL_REFUND_PCT = 75;
@@ -126,6 +126,12 @@ const en: Record<LegalId, LegalDoc> = {
         'After you have booked a Mate, tap “Cancel booking” on the request before the Mate checks in. The time you tap is used for the 24-hour rule.',
         'If your Mate has not checked in 1 hour after the inspection time, tap “My Mate didn’t show” for a full refund.',
         `If you can’t use the app, email ${B.email} with the property address and inspection time.`,
+      ] },
+      { h: "If the agent refuses entry or filming", p: [
+        "Your Mate shows the agent the inspection authority you sign when you post the request. Agents can still refuse.",
+        "• The agent lets the Mate in but doesn't allow photos or video: the Mate completes the report with the checklist and notes, and we refund 25% of what you paid.",
+        "• The agent doesn't let the Mate in: full refund. Inspecto pays the Mate for the trip, not you.",
+        "The Mate must check in at the property and tell us the agent's name, the agency and what they said. We review every report and may contact the agency before refunding. Compensation for a refused entry is limited to once every 90 days for each client and each Mate, unless the agency confirms it. False reports can lead to account suspension.",
       ] },
       { h: 'Problems with a report', p: [
         '1. Fix first: if the problem can be fixed without another visit (missing photos, notes or must-check items the Mate saw), we ask the Mate to add it, usually within 48 hours. If it is fixed, no refund is made.',
@@ -289,6 +295,12 @@ const ko: Record<LegalId, LegalDoc> = {
         'Mate를 예약한 뒤라면 Mate가 체크인하기 전에 의뢰 화면에서 “예약 취소하기”를 눌러 주세요. 24시간 기준은 버튼을 누른 시각으로 판단해요.',
         '인스펙션 시간에서 1시간이 지나도 Mate가 체크인하지 않았다면 “Mate가 오지 않았어요”를 눌러 주세요. 전액 환불돼요.',
         `앱을 쓸 수 없다면 매물 주소와 인스펙션 시간을 적어 ${B.email}(으)로 이메일을 보내 주세요.`,
+      ] },
+      { h: "중개인이 입장이나 촬영을 거부하면", p: [
+        "Mate는 의뢰할 때 서명하신 인스펙션 대리 확인서를 중개인에게 보여 드려요. 그래도 중개인이 거부할 수 있어요.",
+        "• 들어갔지만 사진·영상 촬영만 거부: Mate가 체크리스트와 메모로 리포트를 완성하고, 결제 금액의 25%를 환불해 드려요.",
+        "• 입장까지 거부: 전액 환불해 드려요. Mate의 헛걸음 보상은 의뢰인이 아니라 Inspecto가 내요.",
+        "Mate는 집 앞에서 체크인하고, 거부한 중개인 이름·부동산 회사·이유를 알려야 해요. 모든 신고는 저희가 확인하고, 환불 전에 부동산 회사에 연락할 수 있어요. 입장 거부 보상은 부동산 회사가 확인해 주지 않는 한 의뢰인과 Mate 각각 90일에 1번까지예요. 거짓 신고는 계정이 정지될 수 있어요.",
       ] },
       { h: '리포트에 문제가 있을 때', p: [
         '1. 먼저 보완: 다시 방문하지 않고 고칠 수 있으면(빠진 사진·메모, Mate가 현장에서 본 꼭 확인 항목) Mate에게 보통 48시간 안에 보완을 요청해요. 보완되면 환불은 없어요.',
@@ -457,6 +469,12 @@ const ja: Record<LegalId, LegalDoc> = {
         '内見時刻から1時間たってもMateがチェックインしていない場合は「Mateが来ませんでした」を押してください。全額返金されます。',
         `アプリを使えない場合は、物件の住所と内見日時を書いて ${B.email} にメールしてください。`,
       ] },
+      { h: "不動産会社が入室や撮影を断った場合", p: [
+        "Mateは、依頼時に署名いただいた内見代理確認書を不動産会社に見せます。それでも断られることがあります。",
+        "• 入室はできたが写真・動画の撮影を断られた場合: Mateがチェックリストとメモでレポートを仕上げ、お支払い金額の25%を返金します。",
+        "• 入室を断られた場合: 全額返金します。Mateへの移動の補償は依頼者ではなくInspectoが負担します。",
+        "Mateは物件でチェックインし、断った担当者の名前・不動産会社・理由を報告する必要があります。すべての報告を確認し、返金前に不動産会社へ連絡することがあります。入室拒否の補償は、不動産会社の確認がない限り、依頼者とMateそれぞれ90日に1回までです。虚偽の報告はアカウント停止になることがあります。",
+      ] },
       { h: 'レポートの問題', p: [
         '1. まず補完: 再訪問なしで直せる問題(Mateが見た内容の写真・メモ・必ず確認してほしい項目の不足)は、通常48時間以内にMateに追加を依頼します。補完されれば返金はありません。',
         '2. 一部返金: 補完されない場合、依頼した項目の一部が不足していれば25%、重要な項目が多く不足していれば50%を返金します。',
@@ -624,6 +642,12 @@ const zh: Record<LegalId, LegalDoc> = {
         '如果看房时间过了1小时 Mate 仍未签到，请点击「Mate 没有来」，将全额退款。',
         `如果无法使用 App，请写明房源地址和看房时间发邮件至 ${B.email}。`,
       ] },
+      { h: "如果中介拒绝进入或拍摄", p: [
+        "Mate 会向中介出示你在发布委托时签署的代看房授权书。中介仍可能拒绝。",
+        "• 能进入但不允许拍照或录像:Mate 用清单和备注完成报告,我们退还你所付金额的25%。",
+        "• 不让 Mate 进入:全额退款。Mate 的路程补偿由 Inspecto 承担,不由你承担。",
+        "Mate 必须在房子门口签到,并告诉我们拒绝的中介姓名、中介公司和原因。我们会核实每份报告,退款前可能联系中介公司。除非中介公司确认,拒绝进入的补偿每位委托人和每位 Mate 每90天限一次。虚假报告可能导致账户被停用。",
+      ] },
       { h: '报告的问题', p: [
         '1. 先补充:如果问题无需再次到场即可解决(缺少 Mate 看到内容的照片、备注或必查项目),我们会要求 Mate 补充,通常在48小时内。补充完成则不退款。',
         '2. 部分退款:如未补充,缺少部分要求的项目退25%,缺少很多重要项目退50%。',
@@ -790,6 +814,12 @@ const es: Record<LegalId, LegalDoc> = {
         'Después de reservar un Mate, toca “Cancelar reserva” en la solicitud antes de que el Mate haga check-in. Para la regla de las 24 horas se usa la hora en que lo tocas.',
         'Si tu Mate no hizo check-in 1 hora después de la hora de inspección, toca “Mi Mate no llegó” para un reembolso total.',
         `Si no puedes usar la app, escribe a ${B.email} con la dirección de la propiedad y la hora de la inspección.`,
+      ] },
+      { h: "Si el agente no deja entrar o grabar", p: [
+        "Tu Mate le muestra al agente la autorización de inspección que firmas al publicar la solicitud. Aun así, el agente puede negarse.",
+        "• El agente deja entrar al Mate pero no permite fotos ni video: el Mate completa el informe con la lista y notas, y te reembolsamos el 25% de lo que pagaste.",
+        "• El agente no deja entrar al Mate: reembolso total. Inspecto, no tú, le paga al Mate por el viaje.",
+        "El Mate debe hacer check-in en la propiedad y decirnos el nombre del agente, la inmobiliaria y lo que dijo. Revisamos cada reporte y podemos contactar a la inmobiliaria antes de reembolsar. La compensación por entrada negada se limita a una vez cada 90 días por cliente y por Mate, salvo que la inmobiliaria lo confirme. Los reportes falsos pueden suspender la cuenta.",
       ] },
       { h: 'Problemas con un informe', p: [
         '1. Primero, corrección: si el problema se puede corregir sin otra visita (faltan fotos, notas o puntos imprescindibles que el Mate vio), pedimos al Mate que lo añada, normalmente en 48 horas. Si se corrige, no hay reembolso.',

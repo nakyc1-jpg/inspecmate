@@ -15,7 +15,7 @@ import {
   okAnswer, optionsOf, prioritiesFor, priorityItemSet, sectionStatus, sortSections,
   type Answer, type Checklist, type ItemDef, type ReqStatus, type SectionKind,
 } from '@/lib/checklist';
-import { APP_LINK_DIRECT, VIDEO, hasVideo, nowTime, type Job, type Photo, type ReportVideo } from '@/lib/domain';
+import { APP_LINK_DIRECT, VIDEO, filmingRefused, hasVideo, nowTime, type Job, type Photo, type ReportVideo } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { Chip, Field, ScorePicker } from './form';
@@ -63,7 +63,9 @@ export function ReportForm({ job }: { job: Job }) {
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
-  const needVideo = hasVideo(tier);
+  // 중개인이 촬영을 거부했으면 사진·영상 없이 체크리스트와 메모로 제출할 수 있어요
+  const noFilming = filmingRefused(job);
+  const needVideo = hasVideo(tier) && !noFilming;
   const sections = allSections(d.rooms);
   const firstSave = useRef(true);
 
@@ -157,9 +159,9 @@ export function ReportForm({ job }: { job: Job }) {
   const reqDone = sections.reduce((n, id) => n + status[id].done, 0) + d.rooms.filter(id => d.scores[id]).length;
   const issues = issuesOf(d.items, d.rooms);
   const noSev = issues.filter(i => !i.answer.sev).length;
-  const noPhoto = issues.filter(i => needsPhoto(i.def) && !d.photos.some(p => p.item === i.key)).length;
+  const noPhoto = noFilming ? 0 : issues.filter(i => needsPhoto(i.def) && !d.photos.some(p => p.item === i.key)).length;
   const photoCount = d.photos.length;
-  const photoShort = photoCount < MIN_PHOTOS && !d.photoReason;
+  const photoShort = photoCount < MIN_PHOTOS && !d.photoReason && !noFilming;
   const missing: string[] = [
     ...sections.filter(id => status[id].missing.length).map(id => t('ck.missingRoom', { room: sectionLabel(id, t), n: status[id].missing.length })),
     ...d.rooms.filter(id => !d.scores[id]).map(id => t('ck.missingScore', { room: sectionLabel(id, t) })),

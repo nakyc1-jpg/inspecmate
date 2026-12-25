@@ -46,3 +46,7 @@ verify_jwt = true
 # Stripe 결제창에서 휴대폰 앱으로 돌아올 때 거치는 https 중계 주소 (로그인 없이 열림, 앱 주소로만 보냄)
 [functions.app-return]
 verify_jwt = false
+
+# 관리자: 중개인 거부 신고 승인·거절 (로그인한 관리자만)
+[functions.resolve-refusal]
+verify_jwt = true

@@ -29,7 +29,19 @@ export const canEdit = (j: { status: string; mine?: boolean }) => j.status === '
 export const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** 거주 인원 최대값 (성인·아이 각각) */
 /** 예약 뒤 취소 이유: 의뢰인(24시간 전) / 의뢰인(24시간 안) / Mate / 노쇼 */
-export type CancelReason = 'client' | 'client_late' | 'mate' | 'no_show' | 'client_open';
+export type CancelReason = 'client' | 'client_late' | 'mate' | 'no_show' | 'client_open' | 'agent_refused';
+/** 중개인 거부 신고: 촬영만 거부(filming) / 입장까지 거부(entry). 관리자가 승인하면 환불·지급 (2026-12-25 YC) */
+export type RefusalKind = 'filming' | 'entry';
+export interface Refusal {
+  kind: RefusalKind; status: 'pending' | 'approved' | 'rejected'; agentName: string; agency: string; reason: string; at: string;
+  refundCents?: number; mateCents?: number; adminNote?: string;
+}
+/** 촬영만 거부: 의뢰인 25% 환불, Mate는 나머지의 80%. 입장 거부: 의뢰인 100% 환불, Mate에게 가격의 50% (Inspecto 부담) */
+export const REFUSAL = { FILMING_REFUND: 0.25, ENTRY_MATE_SHARE: 0.5 } as const;
+/** 사진·영상 없이 리포트를 낼 수 있는지 (촬영 거부 신고가 검토 중이거나 승인됨) */
+export const filmingRefused = (j: Job) => j.refusal?.kind === 'filming' && j.refusal.status !== 'rejected';
+/** 입장 거부 신고가 검토 중이거나 승인됨 → 리포트 없음 */
+export const entryRefused = (j: Job) => j.refusal?.kind === 'entry' && j.refusal.status !== 'rejected';
 /** 왜 취소했는지 (2026-12-23 YC: 취소 이유 모으기). 관리자 화면 '취소 내역'에서 봐요 */
 export const CLIENT_CANCEL_WHY = ['found_home', 'not_interested', 'self', 'agent_changed', 'schedule', 'no_mate', 'mistake', 'other'] as const;
 export const MATE_CANCEL_WHY = ['sick', 'schedule', 'far', 'agent', 'other'] as const;
@@ -136,6 +148,8 @@ export interface Job {
   callContact?: CallContact;
   /** 인스펙션 대리 확인서 서명 (의뢰인이 적은 이름·시각). 의뢰인 본인과 결제 뒤 담당 Mate에게만 옵니다. 없으면 아직 서명 전 */
   authority?: { name: string; signedAt: string };
+  /** 중개인 거부 신고 (Mate가 현장에서). 의뢰인·담당 Mate에게만 옵니다 */
+  refusal?: Refusal;
   /** 매물 유형·방 개수 (의뢰 등록 때 입력. 예전 의뢰는 없음) */
   propertyType?: string;
   bedrooms?: number;

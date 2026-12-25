@@ -136,6 +136,11 @@ export async function completeAndRelease(jobId: string, fromStatus: 'reported' |
   const { data: payment } = await admin.from('payments').select('id')
     .eq('job_id', jobId).in('status', ['held', 'release_pending', 'released']).maybeSingle();
   if (!payment) throw new HttpError(409, 'No held payment for this job');
+  // 중개인 거부 신고를 관리자가 검토 중이면 아직 지급하지 않아요 (승인되면 금액이 바뀌어요). 표가 없으면 건너뜀
+  if (fromStatus === 'reported') {
+    const { data: refusal } = await admin.from('agent_refusals').select('status').eq('job_id', jobId).maybeSingle();
+    if (refusal?.status === 'pending') throw new HttpError(409, 'REFUSAL_PENDING');
+  }
 
   // 상태를 먼저 완료로 바꿔 중복 확정을 막고, 지급은 멱등 키로 한 번만
   const { data: done } = await admin.from('jobs').update({ status: 'completed' })

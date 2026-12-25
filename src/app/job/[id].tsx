@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { ClientAuthority } from '@/components/authority';
+import { ClientRefusal } from '@/components/refusal';
 import { Field, StarPicker } from '@/components/form';
 import { CancelledNote, ClientCancel, OpenCancel } from '@/components/cancel-booking';
 import { MateReviews } from '@/components/mate-reviews';
@@ -175,10 +176,11 @@ export default function RequesterJob() {
       {job.status === 'checked_in' && job.checkIn && (
         <Callout tone="green" icon={ICONS.pin}>{t('job.onSite', { time: job.checkIn.time, note: checkinText(job.checkIn, t) })}</Callout>
       )}
+      <ClientRefusal job={job} />
       {job.report && <ReportView job={job} />}
 
       {job.status === 'reported' && disputing && <DisputeForm job={job} onClose={() => setDisputing(false)} />}
-      {job.status === 'reported' && !disputing && (
+      {job.status === 'reported' && !disputing && job.refusal?.status !== 'pending' && (
         <>
           <Callout icon={ICONS.lock}>
             {job.report?.autoConfirm

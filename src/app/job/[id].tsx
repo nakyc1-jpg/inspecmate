@@ -49,6 +49,11 @@ export default function RequesterJob() {
     if (!m) return null;
     // 같은 등급 묶음권 쿠폰이 있으면 기본으로 쿠폰 사용. 신규 쿠폰은 카드 결제에만 자동 적용.
     const credits = promos.credits.filter(c => c.tier === job.tier);
+    // 다른 등급 쿠폰만 있으면 왜 못 쓰는지 알려 줘요 (쿠폰은 같은 등급 의뢰에만)
+    const otherCredits = (['basic', 'standard', 'premium'] as const)
+      .filter(id => id !== job.tier)
+      .map(id => ({ id, n: promos.credits.filter(c => c.tier === id).length }))
+      .filter(x => x.n > 0);
     const withCredit = credits.length > 0 && !payByCard;
     const welcome = !withCredit && promos.welcome;
     // 큰 집 추가 요금·부스트는 할인 없이 더해요. 묶음권 쿠폰은 기본 가격만 대신해요.
@@ -109,6 +114,12 @@ export default function RequesterJob() {
             if (paid) { setPayFor(null); showToast(t(withCredit ? 'pay.creditDone' : 'pay.done', { name: m.name })); }
             else if (viaCard && paid === false) showToast(t('pay.notYet')); // null: 오류 안내가 이미 떠 있음
           }} />
+        {credits.length === 0 && otherCredits.length > 0 && (
+          <Callout>{t('pay.otherCredits', {
+            list: otherCredits.map(x => t('pay.creditCount', { tier: t(`tier.${x.id}` as Key), n: x.n })).join(' · '),
+            tier: tierName,
+          })}</Callout>
+        )}
         {credits.length === 0 && <Button kind="ghost" small label={t('pay.bundleTip')} onPress={() => router.push('/bundles')} />}
         <Button kind="ghost" label={t('pay.cancel')} onPress={() => setPayFor(null)} />
       </Screen>

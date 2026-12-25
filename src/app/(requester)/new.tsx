@@ -17,6 +17,7 @@ import { allowsPriorities } from '@/lib/checklist';
 import { addDays, type SpokenId, type TierId } from '@/lib/domain';
 import { formatDate } from '@/lib/i18n';
 import { agentLine, extractListingUrl, listingFromText, lookupListing, mergeListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
+import { missingUnit } from '@/lib/address';
 import { useStore } from '@/lib/store';
 import { matchSuburb } from '@/lib/suburbs';
 import { bookmarkletCode, takeWebIntent } from '@/lib/web-intent';
@@ -215,6 +216,7 @@ export default function NewRequest() {
           setF(prev => ({ ...prev, address: p.address, ...(m ? { suburb: m.name, postcode: m.postcode } : {}) }));
           if (p.state && p.state !== 'QLD') showToast(t('addr.notQld'));
         }} />
+      {missingUnit(f.address, f.propertyType) && <T v="xs" style={{ color: C.amber, marginTop: -8 }}>{t('addr.unitHint')}</T>}
       <SuburbField suburb={f.suburb} postcode={f.postcode}
         onChange={v => { touched.current.add('suburb'); auto.current.delete('suburb'); setF(p => ({ ...p, ...v })); }} />
       <View style={{ gap: 6 }}>

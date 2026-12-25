@@ -11,12 +11,14 @@ import { Field } from '@/components/form';
 import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
 import { DateField, TimeField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
+import { C } from '@/constants/theme';
 import { SuburbField } from '@/components/suburb-field';
 import { Button, Callout, Card, ICONS, KV, T } from '@/components/ui';
 import { allowsPriorities } from '@/lib/checklist';
 import { canEdit, jobPrice, money, type Job, type SpokenId } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import type { JobEdit } from '@/lib/live';
+import { missingUnit } from '@/lib/address';
 import { useJob, useStore } from '@/lib/store';
 import { matchSuburb } from '@/lib/suburbs';
 
@@ -122,6 +124,7 @@ function EditForm({ job }: { job: Job }) {
               const m = matchSuburb(p.suburb, p.postcode);
               setF(prev => ({ ...prev, address: p.address, ...(m ? { suburb: m.name, postcode: m.postcode } : {}) }));
             }} />
+          {missingUnit(f.address, f.propertyType) && <T v="xs" style={{ color: C.amber, marginTop: -8 }}>{t('addr.unitHint')}</T>}
           <SuburbField suburb={f.suburb} postcode={f.postcode} onChange={v => setF(p => ({ ...p, ...v }))} />
         </View>
       )}

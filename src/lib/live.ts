@@ -150,6 +150,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       requester: one(r.requester as { full_name: string } | null)?.full_name ?? '',
       address: r.address,
       suburb: r.suburb,
+      postcode: r.postcode ?? undefined,
       rent: r.rent,
       date: r.inspect_date,
       time: r.inspect_time,
@@ -205,7 +206,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
 
 /** photo: 매물 링크에서 가져온 사진 주소(https), photoUri: 의뢰인이 고른 사진(기기 안 파일). 둘 다 있으면 고른 사진 우선 */
 export interface NewJobInput {
-  address: string; suburb: string; rent: number; date: string; time: string; agent: string; tier: TierId; notes: string; url?: string; photo?: string; photoUri?: string;
+  address: string; suburb: string; /** 목록에서 고른 Suburb의 우편번호 */ postcode?: string; rent: number; date: string; time: string; agent: string; tier: TierId; notes: string; url?: string; photo?: string; photoUri?: string;
   /** 리포트 v2: 매물 유형·방 개수·"꼭 봐 줬으면 하는 것" (supabase_report_checklist.sql 실행 뒤 저장됨) */
   propertyType?: string; bedrooms?: number; bathrooms?: number; parking?: number; priorities?: string[];
   /** 원하는 Mate 언어, 여러 개 가능 (supabase_request_edit.sql 실행 전에는 한 개만 저장돼요) */
@@ -239,6 +240,11 @@ export async function updateJob(jobId: string, e: JobEdit) {
   if (e.adults !== undefined) p.adults = e.adults;
   if (e.children !== undefined) p.children = e.children;
   ok(await db().rpc('update_job', { p_job: jobId, p }));
+  // 우편번호는 따로 저장 (supabase_suburb_postcode.sql). SQL 전이면 건너뛰어요
+  if (e.postcode !== undefined) {
+    const r = await db().rpc('set_job_postcode', { p_job: jobId, p_postcode: e.postcode || null });
+    if (r.error && !/set_job_postcode|schema cache|function/i.test(r.error.message)) throw r.error;
+  }
 }
 
 const HOUSE_BUCKET = 'property-photos';
@@ -261,7 +267,11 @@ export async function createJob(j: NewJobInput, userId: string): Promise<string>
   const langs = j.prefLangs ?? [];
   const pref = langs.length ? { pref_lang: langs.join(',') } : {};
   const people = j.adults || j.children ? { adults: j.adults || null, children: j.children || null } : {};
-  let res = await db().from('jobs').insert({ ...base, ...photo, ...facts, ...pref, ...people }).select('id').single();
+  let res = await db().from('jobs').insert({ ...base, ...(j.postcode ? { postcode: j.postcode } : {}), ...photo, ...facts, ...pref, ...people }).select('id').single();
+  // 우편번호 SQL(supabase_suburb_postcode.sql)을 아직 실행하지 않았으면 우편번호 없이 등록
+  if (res.error && j.postcode && /postcode|schema cache/i.test(res.error.message)) {
+    res = await db().from('jobs').insert({ ...base, ...photo, ...facts, ...pref, ...people }).select('id').single();
+  }
   // 의뢰 수정 SQL을 아직 실행하지 않았으면(거주 인원 열이 없음) 인원 없이 등록
   if (res.error && Object.keys(people).length && /adults|children|schema cache/i.test(res.error.message)) {
     res = await db().from('jobs').insert({ ...base, ...photo, ...facts, ...pref }).select('id').single();

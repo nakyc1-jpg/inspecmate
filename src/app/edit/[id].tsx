@@ -10,15 +10,23 @@ import { Field } from '@/components/form';
 import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
 import { DateField, TimeField } from '@/components/date-field';
 import { Screen } from '@/components/screen';
-import { Button, Callout, Card, ICONS, KV, Row, T } from '@/components/ui';
+import { SuburbField } from '@/components/suburb-field';
+import { Button, Callout, Card, ICONS, KV, T } from '@/components/ui';
 import { allowsPriorities } from '@/lib/checklist';
 import { canEdit, jobPrice, money, type Job, type SpokenId } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import type { JobEdit } from '@/lib/live';
 import { useJob, useStore } from '@/lib/store';
+import { matchSuburb } from '@/lib/suburbs';
 
+/** 예전 의뢰(우편번호 없음)는 Suburb 글자로 목록에서 찾아 맞춰요 */
+const suburbOf = (j: Job) => {
+  if (j.postcode) return { suburb: j.suburb, postcode: j.postcode };
+  const m = matchSuburb(j.suburb);
+  return m ? { suburb: m.name, postcode: m.postcode } : { suburb: j.suburb, postcode: '' };
+};
 const formOf = (j: Job) => ({
-  address: j.address, suburb: j.suburb, rent: j.rent ? String(j.rent) : '', date: j.date, time: j.time, agent: j.agent,
+  address: j.address, ...suburbOf(j), rent: j.rent ? String(j.rent) : '', date: j.date, time: j.time, agent: j.agent,
   tier: j.tier, notes: j.notes, propertyType: j.propertyType ?? '', bedrooms: j.bedrooms ?? 1, bathrooms: j.bathrooms ?? 1,
   parking: j.parking ?? 1, priorities: j.priorities ?? [], prefLangs: j.prefLangs ?? ([] as SpokenId[]),
   adults: j.adults ?? 0, children: j.children ?? 0,
@@ -48,7 +56,9 @@ function EditForm({ job }: { job: Job }) {
     );
   }
 
-  const valid = !!(f.address.trim() && f.suburb.trim() && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{2}:\d{2}$/.test(f.time)
+  // Suburb를 바꿨으면 목록에서 골라야 해요 (안 바꾼 예전 의뢰는 그대로 저장 가능)
+  const suburbOk = /^\d{4}$/.test(f.postcode) || (f.suburb.trim() === job.suburb && !job.postcode);
+  const valid = !!(f.address.trim() && f.suburb.trim() && suburbOk && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{2}:\d{2}$/.test(f.time)
     && (!!f.propertyType || !job.propertyType)); // 예전 의뢰(매물 유형 없음)도 고칠 수 있게
 
   /** 처음 값과 달라진 칸만 보내요 */
@@ -73,6 +83,8 @@ function EditForm({ job }: { job: Job }) {
     if (!same(f.prefLangs, o.prefLangs)) e.prefLangs = f.prefLangs;
     if (f.adults !== o.adults) e.adults = f.adults;
     if (f.children !== o.children) e.children = f.children;
+    // 우편번호: Suburb를 바꿨거나, 다른 걸 고치면서 예전 의뢰에 우편번호를 채울 수 있을 때
+    if (!paid && Object.keys(e).length && f.postcode && f.postcode !== (job.postcode ?? '')) { e.postcode = f.postcode; if (f.suburb.trim() !== job.suburb) e.suburb = f.suburb.trim(); }
     return e;
   }
 
@@ -92,7 +104,7 @@ function EditForm({ job }: { job: Job }) {
       <T v="h2">{t('edit.title')}</T>
       <Callout icon={paid ? ICONS.lock : ICONS.people}>{t(paid ? 'edit.paidNote' : 'edit.openNote')}</Callout>
 
-      {!paid && !!job.authority && (f.address.trim() !== job.address || f.suburb.trim() !== job.suburb) && (
+      {!paid && !!job.authority && (f.address.trim() !== job.address || f.suburb.trim() !== suburbOf(job).suburb) && (
         <Callout tone="amber" icon={ICONS.info}>{t('edit.authorityReset')}</Callout>
       )}
       {paid ? (
@@ -103,10 +115,10 @@ function EditForm({ job }: { job: Job }) {
           ]} />
         </Card>
       ) : (
-        <Row style={{ alignItems: 'flex-start' }}>
-          <Field label={t('new.address')} value={f.address} onChangeText={set('address')} />
-          <Field label={t('new.suburb')} value={f.suburb} onChangeText={set('suburb')} />
-        </Row>
+        <View style={{ gap: 14 }}>
+          <View><Field label={t('new.address')} value={f.address} onChangeText={set('address')} /></View>
+          <SuburbField suburb={f.suburb} postcode={f.postcode} onChange={v => setF(p => ({ ...p, ...v }))} />
+        </View>
       )}
       <View style={{ gap: 6 }}>
         <T v="small" style={{ fontWeight: '600' }}>{t('new.date')}</T>
@@ -116,10 +128,7 @@ function EditForm({ job }: { job: Job }) {
         <T v="small" style={{ fontWeight: '600' }}>{t('new.time')}</T>
         <TimeField value={f.time} onChange={set('time')} />
       </View>
-      <Row style={{ alignItems: 'flex-start' }}>
-        <Field label={t('new.rent')} value={f.rent} onChangeText={set('rent')} keyboardType="number-pad" />
-        <Field label={t('new.agent')} value={f.agent} onChangeText={set('agent')} />
-      </Row>
+      <View><Field label={t('new.agent')} value={f.agent} onChangeText={set('agent')} placeholder={t('new.agentPh')} /></View>
 
       <PropertyFields propertyType={f.propertyType} bedrooms={f.bedrooms} bathrooms={f.bathrooms} parking={f.parking} lockBeds={paid}
         onChange={p => setF(x => ({ ...x, ...p }))} />

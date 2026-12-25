@@ -16,7 +16,7 @@ Deno.serve(handler(async req => {
   if (!allowed) throw new HttpError(401, 'Not allowed');
 
   const body = await req.json().catch(() => ({})) as { job_id?: string };
-  let q = admin.from('jobs').select('id, address, suburb, lat, geo_precision')
+  let q = admin.from('jobs').select('*') // postcode 칸은 supabase_suburb_postcode.sql 뒤에 생겨요
     .eq('status', 'open').lt('alert_stage', 2);
   q = body.job_id
     ? q.eq('id', body.job_id)
@@ -32,7 +32,7 @@ Deno.serve(handler(async req => {
         // OpenStreetMap은 초당 1건까지만
         if (geocoded++ > 0) await sleep(1100);
         try {
-          const geo = await geocode(job.address, job.suburb);
+          const geo = await geocode(job.address, job.suburb, job.postcode);
           const { error: upErr } = await admin.from('jobs')
             .update(geo ? { lat: geo.lat, lng: geo.lng, geo_precision: geo.precision } : { geo_precision: 'none' })
             .eq('id', job.id);

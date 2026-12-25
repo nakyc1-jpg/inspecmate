@@ -40,7 +40,7 @@ Deno.serve(handler(async req => {
   let plat = job.lat as number | null;
   let plng = job.lng as number | null;
   if (!precision || precision === 'none') { // 못 찾았던 주소도 체크인 때 한 번 더 찾아봅니다
-    const geo = await geocode(job.address, job.suburb);
+    const geo = await geocode(job.address, job.suburb, job.postcode);
     precision = geo?.precision ?? 'none';
     plat = geo?.lat ?? null;
     plng = geo?.lng ?? null;

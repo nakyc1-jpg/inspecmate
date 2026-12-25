@@ -7,7 +7,9 @@ import { AuthorityNew, validAuthorityName } from '@/components/authority';
 import { Checkbox, Field } from '@/components/form';
 import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
 import { DateField, TimeField } from '@/components/date-field';
+import { MoreInfo } from '@/components/more-info';
 import { Screen } from '@/components/screen';
+import { SuburbField } from '@/components/suburb-field';
 import { Button, Callout, HouseThumb, ICONS, Row, T } from '@/components/ui';
 import { C, F } from '@/constants/theme';
 import { allowsPriorities } from '@/lib/checklist';
@@ -15,6 +17,7 @@ import { addDays, type SpokenId, type TierId } from '@/lib/domain';
 import { formatDate } from '@/lib/i18n';
 import { agentLine, extractListingUrl, listingFromText, lookupListing, mergeListing, parseListingUrl, type Inspection, type ListingInfo } from '@/lib/listing';
 import { useStore } from '@/lib/store';
+import { matchSuburb } from '@/lib/suburbs';
 import { bookmarkletCode, takeWebIntent } from '@/lib/web-intent';
 
 // 데모용 예시 값. 실서비스에서는 빈 폼 (매물 링크를 붙여넣으면 자동으로 채움)
@@ -22,6 +25,7 @@ const initial = () => ({
   url: 'https://www.realestate.com.au/property-unit-qld-woolloongabba-0000',
   address: '9/120 Logan Rd',
   suburb: 'Woolloongabba',
+  postcode: '4102',
   rent: '595',
   date: addDays(3),
   time: '11:00',
@@ -41,7 +45,7 @@ const initial = () => ({
 
 // 실서비스 모드: 빈 폼 (날짜는 3일 뒤 기본값)
 const empty = () => ({
-  url: '', address: '', suburb: '', rent: '', date: addDays(3), time: '11:00', agent: '', tier: 'standard' as TierId, notes: '', consent: false,
+  url: '', address: '', suburb: '', postcode: '', rent: '', date: addDays(3), time: '11:00', agent: '', tier: 'standard' as TierId, notes: '', consent: false,
   propertyType: '', bedrooms: 1, bathrooms: 1, parking: 1, priorities: [] as string[], prefLangs: [] as SpokenId[], adults: 0, children: 0,
 });
 
@@ -100,7 +104,12 @@ export default function NewRequest() {
         if (v && !touched.current.has(k)) { out[k] = v; auto.current.add(k); }
       };
       put('address', info.address);
-      put('suburb', info.suburb);
+      // Suburb는 목록에서 한 곳으로 정해지면 우편번호까지, 아니면 글자만 넣고 목록에서 고르게 해요
+      if (info.suburb && !touched.current.has('suburb')) {
+        const m = matchSuburb(info.suburb, info.postcode);
+        out.suburb = m?.name ?? info.suburb; out.postcode = m?.postcode ?? '';
+        auto.current.add('suburb');
+      }
       put('rent', info.rent ? String(info.rent) : undefined);
       put('agent', agent);
       put('date', next?.date);
@@ -126,6 +135,7 @@ export default function NewRequest() {
       setF(p => {
         const out = { ...p };
         for (const k of stale) if (k === 'address' || k === 'suburb' || k === 'rent' || k === 'agent' || k === 'date' || k === 'time') out[k] = base[k];
+        if (stale.includes('suburb')) out.postcode = '';
         return out;
       });
       auto.current.clear();
@@ -155,12 +165,12 @@ export default function NewRequest() {
     : lookup === 'none' ? t('new.lookup.none')
     : t('new.urlHint');
   const showPaste = lookup === 'partial' || lookup === 'none' || pasteMsg !== null;
-  const valid = !!(f.address && f.suburb && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{2}:\d{2}$/.test(f.time) && f.consent && !!f.propertyType
+  const valid = !!(f.address && f.suburb && /^\d{4}$/.test(f.postcode) && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{2}:\d{2}$/.test(f.time) && f.consent && !!f.propertyType
     && authOk && validAuthorityName(authName));
 
   async function submit() {
     setBusy(true);
-    const id = await create({ address: f.address, suburb: f.suburb, rent: Number(f.rent) || 0, date: f.date, time: f.time, agent: f.agent, tier: f.tier, notes: f.notes, url: f.url, photo: listingPhoto, photoUri: picked,
+    const id = await create({ address: f.address, suburb: f.suburb, postcode: f.postcode, rent: Number(f.rent) || 0, date: f.date, time: f.time, agent: f.agent, tier: f.tier, notes: f.notes, url: f.url, photo: listingPhoto, photoUri: picked,
       propertyType: f.propertyType, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: f.parking, priorities: allowsPriorities(f.tier) ? f.priorities : [], prefLangs: f.prefLangs, adults: f.adults, children: f.children, authorityName: authName.trim() });
     setBusy(false);
     if (!id) return;
@@ -196,23 +206,11 @@ export default function NewRequest() {
           </View>
         </Callout>
       )}
-      <View style={{ gap: 8 }}>
-        <T v="small" style={{ fontWeight: '600' }}>{t('new.photo')}</T>
-        <Row style={{ gap: 12, alignItems: 'center' }}>
-          <HouseThumb uri={photo} size={88} />
-          <View style={{ flex: 1, gap: 6 }}>
-            <T v="xs">{photo && !picked ? t('new.photoFromListing') : t('new.photoHint')}</T>
-            <Row style={{ flexWrap: 'wrap' }}>
-              <Button small kind="ghost" label={t(photo ? 'new.photoChange' : 'new.photoPick')} onPress={pickPhoto} />
-              {!!photo && <Button small kind="ghost" label={t('new.photoRemove')} onPress={() => { if (picked) setPicked(undefined); else setListingPhoto(undefined); }} />}
-            </Row>
-          </View>
-        </Row>
+      <View>{/* Field는 flex:1이라 감싸야 Suburb와 사이가 벌어지지 않아요 */}
+        <Field label={t('new.address')} value={f.address} onChangeText={set('address')} placeholder={t('new.addressPh')} />
       </View>
-      <Row style={{ alignItems: 'flex-start' }}>
-        <Field label={t('new.address')} value={f.address} onChangeText={set('address')} />
-        <Field label={t('new.suburb')} value={f.suburb} onChangeText={set('suburb')} />
-      </Row>
+      <SuburbField suburb={f.suburb} postcode={f.postcode}
+        onChange={v => { touched.current.add('suburb'); auto.current.delete('suburb'); setF(p => ({ ...p, ...v })); }} />
       <View style={{ gap: 6 }}>
         <T v="small" style={{ fontWeight: '600' }}>{t('new.date')}</T>
         <DateField value={f.date} onChange={set('date')} min="today" />
@@ -237,18 +235,29 @@ export default function NewRequest() {
           </View>
         </View>
       )}
-      <Row style={{ alignItems: 'flex-start' }}>
-        <Field label={t('new.rent')} value={f.rent} onChangeText={set('rent')} keyboardType="number-pad" />
-        <Field label={t('new.agent')} value={f.agent} onChangeText={set('agent')} />
-      </Row>
-
       <PropertyFields propertyType={f.propertyType} bedrooms={f.bedrooms} bathrooms={f.bathrooms} parking={f.parking}
         onChange={p => { Object.keys(p).forEach(k => touched.current.add(k)); setF(x => ({ ...x, ...p })); }} />
-      <OccupantsPicker adults={f.adults} children={f.children} onChange={p => setF(x => ({ ...x, ...p }))} />
       <TierPicker tier={f.tier} bedrooms={f.bedrooms} onChange={set('tier')} />
       <PriorityPicker tier={f.tier} value={f.priorities} onChange={set('priorities')} onUpgrade={() => set('tier')('standard')} />
-      <LangPicker value={f.prefLangs} onChange={set('prefLangs')} />
-      <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
+      <MoreInfo filled={[!!photo, !!f.agent.trim(), f.adults + f.children > 0, f.prefLangs.length > 0, !!f.notes.trim()].filter(Boolean).length}>
+        <View style={{ gap: 8 }}>
+          <T v="small" style={{ fontWeight: '600' }}>{t('new.photo')}</T>
+          <Row style={{ gap: 12, alignItems: 'center' }}>
+            <HouseThumb uri={photo} size={88} />
+            <View style={{ flex: 1, gap: 6 }}>
+              <T v="xs">{photo && !picked ? t('new.photoFromListing') : t('new.photoHint')}</T>
+              <Row style={{ flexWrap: 'wrap' }}>
+                <Button small kind="ghost" label={t(photo ? 'new.photoChange' : 'new.photoPick')} onPress={pickPhoto} />
+                {!!photo && <Button small kind="ghost" label={t('new.photoRemove')} onPress={() => { if (picked) setPicked(undefined); else setListingPhoto(undefined); }} />}
+              </Row>
+            </View>
+          </Row>
+        </View>
+        <View><Field label={t('new.agent')} value={f.agent} onChangeText={set('agent')} placeholder={t('new.agentPh')} /></View>
+        <OccupantsPicker adults={f.adults} children={f.children} onChange={p => setF(x => ({ ...x, ...p }))} />
+        <LangPicker value={f.prefLangs} onChange={set('prefLangs')} />
+        <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
+      </MoreInfo>
       <AuthorityNew name={authName} agreed={authOk} onName={setAuthEdit} onAgreed={setAuthOk} />
       <Checkbox checked={f.consent} onChange={set('consent')} label={t('new.consent')} />
       <Callout icon={ICONS.lock}>{t('new.payLater')}</Callout>

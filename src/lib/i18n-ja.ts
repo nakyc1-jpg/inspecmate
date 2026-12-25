@@ -530,6 +530,8 @@ export const ja: Record<Key, string> = {
   'pay.creditDone': "3回券で予約できました! {name}さんが内見を担当します。",
   'pay.creditNote': '回数券も通常のお支払いと同じく預かりとなり、レポートを確認した後にだけMateに支払われます。Mateが来なかった場合や内見が中止になった場合は回数券が戻ります。',
   'pay.bundleTip': "いくつか内見しますか? 3回券なら10%お得です",
+  'pay.otherCredits': 'お持ちの3回券({list})は同じサービスにしか使えないため、この{tier}の依頼には使えません。',
+  'pay.creditCount': '{tier} {n}枚',
   'extra.large': "広い物件",
   'extra.boost': "ブースト",
   'new.surcharge': "広い物件(寝室{n}部屋)のため、+{amount}が加算されます。広い家ほど、Mateがしっかり確認するのに時間がかかります。",

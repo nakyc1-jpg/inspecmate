@@ -530,6 +530,8 @@ export const es: Record<Key, string> = {
   'pay.creditDone': 'Reservado con un crédito del pack de 3. {name} va en camino.',
   'pay.creditNote': 'Tu crédito se retiene como un pago: tu Mate cobra solo después de que revises el informe. Si tu Mate no se presenta o se cancela la inspección, recuperas el crédito.',
   'pay.bundleTip': '¿Vas a ver más casas? Ahorra 10% con un pack de 3',
+  'pay.otherCredits': 'Tus créditos del pack de 3 ({list}) solo sirven para el mismo servicio, así que no se pueden usar en esta solicitud {tier}.',
+  'pay.creditCount': '{tier} ×{n}',
   'extra.large': "Casa grande",
   'extra.boost': "Impulso",
   'new.surcharge': "Casa grande ({n} dormitorios): se suman {amount} al precio. Revisar bien una casa más grande le lleva más tiempo a tu Mate.",

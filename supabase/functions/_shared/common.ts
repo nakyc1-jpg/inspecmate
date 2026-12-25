@@ -62,8 +62,19 @@ export function handler(fn: (req: Request) => Promise<Response>) {
 export function returnUrl(fromApp: unknown): string {
   const fallback = Deno.env.get('APP_RETURN_URL') ?? 'https://example.com';
   if (typeof fromApp !== 'string' || !fromApp) return fallback;
-  try { new URL(fromApp); return fromApp; } catch { return fallback; }
+  let u: URL;
+  try { u = new URL(fromApp); } catch { return fallback; }
+  if (u.protocol === 'https:' || u.protocol === 'http:') return fromApp;
+  // 휴대폰 앱 주소(inspecmate://, Expo Go의 exp://)는 Stripe가 "Not a valid URL"로 거절해요.
+  // 그래서 https 중계 주소(app-return 함수)를 넘기고, 그 함수가 앱 주소로 다시 보내 줘요.
+  if (APP_SCHEMES.includes(u.protocol)) {
+    return `${env('SUPABASE_URL')}/functions/v1/app-return?to=${encodeURIComponent(fromApp)}`;
+  }
+  return fallback;
 }
+
+/** app-return이 되돌려 보낼 수 있는 앱 주소 종류 (아무 주소로나 보내지 않도록) */
+export const APP_SCHEMES = ['inspecmate:', 'exp:', 'exps:'];
 
 /**
  * 보관 중인 결제를 Mate에게 지급(Stripe Transfer).

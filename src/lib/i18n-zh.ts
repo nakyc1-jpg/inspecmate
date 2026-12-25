@@ -530,6 +530,8 @@ export const zh: Record<Key, string> = {
   'pay.creditDone': "已用3次套餐预约成功!{name}会替你去看房。",
   'pay.creditNote': '套餐次数和付款一样会被暂扣:你查看报告后才支付给 Mate。如果 Mate 没来或看房被取消,次数会退还给你。',
   'pay.bundleTip': '要看好几套房?3次套餐省10%',
+  'pay.otherCredits': '你的3次套餐券({list})只能用于同一种服务,所以不能用于这个{tier}订单。',
+  'pay.creditCount': '{tier} {n}张',
   'extra.large': "大户型",
   'extra.boost': "加价",
   'new.surcharge': "大户型({n}间卧室)会加 {amount}。房子越大,Mate 仔细看完需要的时间越长。",

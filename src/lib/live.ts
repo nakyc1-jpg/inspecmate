@@ -87,9 +87,10 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
   if (!cc.error) (cc.data as { job_id: string; app: CallApp; handle: string }[]).forEach(c => { calls[c.job_id] = { app: c.app, handle: c.handle }; });
 
   // 인스펙션 대리 확인서 서명 (RLS: 의뢰인 본인, 결제 뒤 담당 Mate만). 확인서 SQL 실행 전이면 표가 없어서 건너뜀
-  const auths: Record<string, { name: string; signedAt: string }> = {};
-  const au = await db().from('job_authorities').select('job_id, signed_name, signed_at');
-  if (!au.error) (au.data as { job_id: string; signed_name: string; signed_at: string }[]).forEach(a => { auths[a.job_id] = { name: a.signed_name, signedAt: a.signed_at }; });
+  const auths: Record<string, { name: string; signedAt: string; version?: string }> = {};
+  const au = await db().from('job_authorities').select('job_id, signed_name, signed_at, wording_version');
+  if (!au.error) (au.data as { job_id: string; signed_name: string; signed_at: string; wording_version: string }[])
+    .forEach(a => { auths[a.job_id] = { name: a.signed_name, signedAt: a.signed_at, version: a.wording_version }; });
 
   // 중개인 거부 신고 (RLS: 의뢰인·담당 Mate). 표가 없으면 건너뜀
   const refusals: Record<string, Refusal> = {};

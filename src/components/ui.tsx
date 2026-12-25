@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View, type ColorValue, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { C, F, R, S } from '@/constants/theme';
-import { APP_LINK_DIRECT, MULTI_ROOMS, isTopMate, STATUS, STEP_COUNT, isPropertyCheck, jobPrice, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type SpokenId, type Status, type Tone } from '@/lib/domain';
+import { APP_LINK_DIRECT, MULTI_ROOMS, isTopMate, promiseRate, STATUS, STEP_COUNT, isPropertyCheck, jobPrice, money, payout, roomKind, roomNum, sortRooms, tierOf, type Job, type Mate, type Photo, type SpokenId, type Status, type Tone } from '@/lib/domain';
 import type { Key, TFn } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { prefList, spokenList, useSpokenT } from '@/lib/spoken';
@@ -182,8 +182,8 @@ export function Stars({ n, size = 13 }: { n: number; size?: number }) {
   );
 }
 
-export function Callout({ children, tone = 'blue', icon = ICONS.info }: { children: ReactNode; tone?: 'blue' | 'green' | 'amber'; icon?: SymbolName }) {
-  const map = { blue: [C.tint, C.primary], green: [C.greenTint, C.green], amber: [C.amberTint, C.amber] } as const;
+export function Callout({ children, tone = 'blue', icon = ICONS.info }: { children: ReactNode; tone?: 'blue' | 'green' | 'amber' | 'red'; icon?: SymbolName }) {
+  const map = { blue: [C.tint, C.primary], green: [C.greenTint, C.green], amber: [C.amberTint, C.amber], red: [C.redTint, C.red] } as const;
   const [bg, fg] = map[tone];
   return (
     <View style={[styles.callout, { backgroundColor: bg }]}>
@@ -216,6 +216,14 @@ export function Avatar({ m }: { m: Mate }) {
 }
 
 /** pref: 의뢰인이 원하는 언어들. 이 Mate가 그중 하는 언어를 강조 표시 */
+/** 약속 지킴률: "약속 지킴 98% (49/50)". 100%는 초록, 90% 아래는 빨간 글씨 */
+function PromiseLine({ m }: { m: Mate }) {
+  const { t } = useStore();
+  const r = promiseRate(m);
+  if (!r) return null;
+  return <T v="small" style={{ color: r.pct === 100 ? C.green : r.pct >= 90 ? C.muted : C.red }}>{t('rel.rate', { pct: r.pct, kept: r.kept, total: r.total })}</T>;
+}
+
 export function MateCard({ m, action, pref }: { m: Mate; action?: ReactNode; pref?: SpokenId[] }) {
   const match = (pref ?? []).filter(l => m.langs.includes(l));
   const { t, lang } = useStore();
@@ -232,6 +240,7 @@ export function MateCard({ m, action, pref }: { m: Mate; action?: ReactNode; pre
             <T v="muted">{t('mate.stats', { rating: m.rating, done: m.done, langs: '' }).replace(/[\s·]+$/, '')}</T>
           </View>
           {m.langs.length > 0 && <T v="small">🗣 {spokenList(m.langs)}</T>}
+          <PromiseLine m={m} />
         </View>
       </Row>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

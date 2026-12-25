@@ -36,7 +36,7 @@ const autoConfirmOf = (submitted?: string | null) => {
 const COLORS = ['#0F6B5C', '#127F4D', '#9A6300', '#7A3FD1', '#C2410C', '#0E7490'];
 const colorFor = (id: string) => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 
-interface ProfileRow { id: string; full_name: string; is_mate: boolean; mate_bio: string; mate_langs: string; badges: string[]; rating: number; jobs_done: number }
+interface ProfileRow { id: string; full_name: string; is_mate: boolean; mate_bio: string; mate_langs: string; badges: string[]; rating: number; jobs_done: number; broken_count?: number; last_no_show_at?: string | null }
 const toMate = (p: ProfileRow): Mate => ({
   id: p.id,
   name: p.full_name || 'Mate',
@@ -46,6 +46,8 @@ const toMate = (p: ProfileRow): Mate => ({
   badges: (p.badges ?? []) as BadgeId[],
   color: colorFor(p.id),
   bio: { en: p.mate_bio, ko: p.mate_bio },
+  broken: p.broken_count ?? 0,
+  lastNoShowAt: p.last_no_show_at ?? undefined,
 });
 
 export async function getProfile(userId: string): Promise<Profile | null> {
@@ -180,7 +182,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
   jobs.forEach(j => { j.lastMessageAt = lastMsg[j.id]; });
 
   const ids = [...new Set([userId, ...jobs.flatMap(j => [...j.applicants, ...(j.mateId ? [j.mateId] : [])])])];
-  const profs = ok(await db().from('profiles').select('id, full_name, is_mate, mate_bio, mate_langs, badges, rating, jobs_done').in('id', ids)) as ProfileRow[];
+  const profs = ok(await db().from('profiles').select('*').in('id', ids)) as ProfileRow[];
   const mates: Record<string, Mate> = {};
   profs.forEach(p => { mates[p.id] = toMate(p); });
   return { jobs, mates };
@@ -585,6 +587,8 @@ export interface AdminCancel {
   id: string; cancelledAt: string; address: string; suburb: string; date: string; time: string;
   tier: string; priceCents: number; reason: string; why: string | null; note: string;
   requesterName: string; mateName: string; payStatus: string | null; amountCents: number; payoutCents: number;
+  /** Mate 벌점 기록 (supabase_mate_reliability.sql 뒤) */
+  strikeKind: string | null; strikePoints: number; strikeCleared: boolean; matePoints90: number | null;
 }
 export async function adminCancellations(days = 90): Promise<AdminCancel[]> {
   const rows = (ok(await db().rpc('admin_cancellations', { p_days: days })) as any[]) ?? [];
@@ -593,7 +597,18 @@ export async function adminCancellations(days = 90): Promise<AdminCancel[]> {
     tier: r.tier, priceCents: r.price_cents ?? 0, reason: r.reason ?? 'client_open', why: r.why ?? null, note: r.note ?? '',
     requesterName: r.requester_name ?? '', mateName: r.mate_name ?? '', payStatus: r.pay_status ?? null,
     amountCents: r.amount_cents ?? 0, payoutCents: r.payout_cents ?? 0,
+    strikeKind: r.strike_kind ?? null, strikePoints: Number(r.strike_points ?? 0), strikeCleared: !!r.strike_cleared,
+    matePoints90: r.mate_points_90 == null ? null : Number(r.mate_points_90),
   }));
+}
+export const adminClearStrike = (jobId: string, note?: string) => rpc('admin_clear_strike', { p_job: jobId, p_note: note ?? null });
+
+/** Mate 본인: 최근 90일 노쇼·늦은 취소 기록 */
+export interface MyReliability { points: number; noShows: number; lateCancels: number; blockedUntil: string | null; suspended: boolean }
+export async function myReliability(): Promise<MyReliability | null> {
+  const rows = (ok(await db().rpc('my_reliability')) as any[]) ?? [];
+  const r = rows[0];
+  return r ? { points: Number(r.points) || 0, noShows: r.no_shows ?? 0, lateCancels: r.late_cancels ?? 0, blockedUntil: r.blocked_until ?? null, suspended: !!r.suspended } : null;
 }
 
 /** 관리자: 아직 Mate가 정해지지 않은 의뢰 (supabase_admin_open_jobs.sql) */

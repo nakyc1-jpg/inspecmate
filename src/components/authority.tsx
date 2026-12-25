@@ -113,11 +113,40 @@ export function ampm(hhmm: string) {
 /** 확인서 번호: 의뢰 id 앞 8자리 */
 export const authorityRef = (job: Job) => 'INS-' + job.id.replace(/-/g, '').slice(0, 8).toUpperCase();
 
-/** 중개인에게 보여 주는 영어 확인서. mateName이 없으면(Mate 선택 전 미리보기) 빈칸 대신 안내 문구 */
+/**
+ * 확인서 문구 버전. 문구를 바꾸면 여기와 SQL(job_authorities.wording_version 기본값)을 같이 올리고,
+ * 예전 버전으로 서명한 확인서는 그때 문구 그대로 보이게 아래 분기를 남겨 두세요.
+ * - 2026-12-25: 첫 문구
+ * - 2026-12-26: Mate 미정 문구, 중개인 안내를 따르고 사람·세입자 물건은 안 찍는다는 문장 추가
+ */
+export const WORDING_VERSION = '2026-12-26';
+
+/** 단어 첫 글자를 대문자로 ('21a phillips st' → '21A Phillips St', 'caleb ko' → 'Caleb Ko'). 나머지 글자는 그대로 (McDonald 유지) */
+export function titleCase(s: string) {
+  return s.trim().split(/\s+/).map(w => {
+    const i = w.search(/[^\d]/); // 숫자 뒤 첫 글자 (21a → 21A, Phillips → Phillips)
+    if (i < 0) return w;
+    return w.slice(0, i) + w.charAt(i).toUpperCase() + w.slice(i + 1);
+  }).join(' ');
+}
+/** '21A Phillips St, Spring Hill QLD 4000' (서비스 지역은 브리즈번이라 QLD) */
+export const letterAddress = (job: Job) => `${titleCase(job.address)}, ${titleCase(job.suburb)} QLD${job.postcode ? ' ' + job.postcode : ''}`;
+
+/** 서명 시각 (브리즈번, 서머타임 없음 UTC+10) → '25 December 2026, 2:31 pm' */
+function brisbaneStamp(iso: string) {
+  const d = new Date(new Date(iso).getTime() + 10 * 3600e3);
+  const hh = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+  return `${d.getUTCDate()} ${MONTH[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${ampm(hh)}`;
+}
+/** 손글씨 느낌 글꼴 (기기에 있는 글꼴만 써요) */
+const SCRIPT = Platform.select({ ios: 'Snell Roundhand', android: 'cursive', default: '"Segoe Script", "Brush Script MT", "Snell Roundhand", cursive' });
+
+/** 중개인에게 보여 주는 영어 확인서. mateName이 없으면(Mate 선택 전 미리보기) 'To be confirmed' */
 export function AuthorityLetter({ job, mateName }: { job: Job; mateName?: string }) {
   const a = job.authority;
-  const client = a?.name ?? '—';
-  const mate = mateName || 'the Inspecto Mate I choose';
+  const v1 = a?.version === '2026-12-25'; // 첫 문구로 서명한 확인서는 그 문구 그대로
+  const client = a ? titleCase(a.name) : '—';
+  const mate = mateName ? titleCase(mateName) : undefined;
   const line = (label: string, value: string) => (
     <View style={{ flexDirection: 'row', gap: 8 }}>
       <Text style={[L.label, { width: 112 }]}>{label}</Text>
@@ -125,6 +154,8 @@ export function AuthorityLetter({ job, mateName }: { job: Job; mateName?: string
     </View>
   );
   const bullet = (s: string) => <Text style={L.body}>{'•  ' + s}</Text>;
+  const who = v1 ? (mate || 'the Inspecto Mate I choose')
+    : mate ? `${mate}, the Inspecto Mate assigned to this booking,` : 'the Inspecto Mate assigned to this booking';
   return (
     <View style={{ backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: C.line, padding: 20, gap: 14 }}>
       <View style={{ gap: 2 }}>
@@ -134,12 +165,12 @@ export function AuthorityLetter({ job, mateName }: { job: Job; mateName?: string
       </View>
       <View style={{ gap: 6 }}>
         {line('To', job.agent ? `${job.agent} (property manager / leasing agent)` : 'The property manager / leasing agent')}
-        {line('Property', `${job.address}, ${job.suburb}`)}
+        {line('Property', letterAddress(job))}
         {line('Inspection', `${longDate(job.date)}, ${ampm(job.time)}`)}
-        {line('Representative', mate)}
+        {line('Representative', mate || (v1 ? 'the Inspecto Mate I choose' : 'To be confirmed (Inspecto Mate)'))}
       </View>
       <Text style={L.body}>
-        {`I, ${client}, am interested in renting the property above. I authorise ${mate} to attend the inspection on my behalf, including if the inspection time for this booking changes.`}
+        {`I, ${client}, am interested in renting the property above. I authorise ${who} to attend the inspection on my behalf, including if the inspection time for this booking changes.`}
       </Text>
       <View style={{ gap: 4 }}>
         <Text style={[L.body, { fontWeight: '700' }]}>My representative may:</Text>
@@ -152,9 +183,19 @@ export function AuthorityLetter({ job, mateName }: { job: Job; mateName?: string
         {bullet('apply for, sign or agree to a lease for me')}
         {bullet('pay any money, collect keys or sign any document for me')}
       </View>
+      {!v1 && (
+        <Text style={L.body}>My representative will follow your instructions at the inspection and will not photograph people or the current tenant’s personal belongings.</Text>
+      )}
       <Text style={L.body}>Please send the application link or form to me directly. My representative will show photo ID on request.</Text>
       <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12, gap: 4 }}>
-        <Text style={L.body}>{a ? `Signed electronically by ${a.name} on ${longDate(a.signedAt, false)} in the Inspecto app.` : 'Not signed yet.'}</Text>
+        {a ? (
+          <>
+            <Text style={L.label}>Signature</Text>
+            <Text style={{ fontFamily: SCRIPT, fontSize: 30, lineHeight: 40, color: '#1B2A4A' }}>{client}</Text>
+            <Text style={L.body}>{`${client} · ${brisbaneStamp(a.signedAt)} (Brisbane time)`}</Text>
+            <Text style={L.label}>Signed electronically in the Inspecto app.</Text>
+          </>
+        ) : <Text style={L.body}>Not signed yet.</Text>}
         <Text style={L.label}>{`Questions? ${BUSINESS.email} · quote Ref ${authorityRef(job)}`}</Text>
       </View>
     </View>

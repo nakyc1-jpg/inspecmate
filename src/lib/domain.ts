@@ -149,7 +149,7 @@ export interface Job {
   /** Premium 영상통화 연락처. 의뢰인 본인과, 점검 전·점검 중인 담당 Mate에게만 옵니다 */
   callContact?: CallContact;
   /** 인스펙션 대리 확인서 서명 (의뢰인이 적은 이름·시각). 의뢰인 본인과 결제 뒤 담당 Mate에게만 옵니다. 없으면 아직 서명 전 */
-  authority?: { name: string; signedAt: string };
+  authority?: { name: string; signedAt: string; /** 서명한 확인서 문구 버전 (job_authorities.wording_version) */ version?: string };
   /** 중개인 거부 신고 (Mate가 현장에서). 의뢰인·담당 Mate에게만 옵니다 */
   refusal?: Refusal;
   /** 매물 유형·방 개수 (의뢰 등록 때 입력. 예전 의뢰는 없음) */

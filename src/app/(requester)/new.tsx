@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { createElement, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 
+import { AuthorityNew, validAuthorityName } from '@/components/authority';
 import { Checkbox, Field } from '@/components/form';
 import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
 import { DateField, TimeField } from '@/components/date-field';
@@ -46,8 +47,11 @@ const empty = () => ({
 
 /** 의뢰 등록. 결제는 의뢰인이 Mate를 선택할 때 합니다. */
 export default function NewRequest() {
-  const { live, create, showToast, t, lang } = useStore();
+  const { live, create, showToast, t, lang, profile } = useStore();
   const [f, setF] = useState(live ? empty : initial);
+  // 인스펙션 대리 확인서: 이름(기본값 = 가입 이름) + 동의
+  const [authName, setAuthName] = useState(() => (live ? profile?.full_name ?? '' : 'Minji Kim'));
+  const [authOk, setAuthOk] = useState(false);
   const [busy, setBusy] = useState(false);
   // 사용자가 직접 고친 칸은 자동 채우기가 덮어쓰지 않습니다.
   const touched = useRef(new Set<string>());
@@ -149,17 +153,19 @@ export default function NewRequest() {
     : lookup === 'none' ? t('new.lookup.none')
     : t('new.urlHint');
   const showPaste = lookup === 'partial' || lookup === 'none' || pasteMsg !== null;
-  const valid = !!(f.address && f.suburb && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{2}:\d{2}$/.test(f.time) && f.consent && !!f.propertyType);
+  const valid = !!(f.address && f.suburb && /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{2}:\d{2}$/.test(f.time) && f.consent && !!f.propertyType
+    && authOk && validAuthorityName(authName));
 
   async function submit() {
     setBusy(true);
     const id = await create({ address: f.address, suburb: f.suburb, rent: Number(f.rent) || 0, date: f.date, time: f.time, agent: f.agent, tier: f.tier, notes: f.notes, url: f.url, photo: listingPhoto, photoUri: picked,
-      propertyType: f.propertyType, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: f.parking, priorities: allowsPriorities(f.tier) ? f.priorities : [], prefLangs: f.prefLangs, adults: f.adults, children: f.children });
+      propertyType: f.propertyType, bedrooms: f.bedrooms, bathrooms: f.bathrooms, parking: f.parking, priorities: allowsPriorities(f.tier) ? f.priorities : [], prefLangs: f.prefLangs, adults: f.adults, children: f.children, authorityName: authName.trim() });
     setBusy(false);
     if (!id) return;
     showToast(t('new.posted'));
     setF(live ? empty() : initial());
     touched.current.clear(); auto.current = new Set(live ? [] : ['address', 'suburb', 'rent', 'agent']); lastUrl.current = live ? '' : initial().url;
+    setAuthOk(false);
     setLookup('idle'); setTimes([]); setPaste(''); setPasteMsg(null); setListingPhoto(undefined); setPicked(undefined);
     router.push(`/job/${id}`);
   }
@@ -241,6 +247,7 @@ export default function NewRequest() {
       <PriorityPicker tier={f.tier} value={f.priorities} onChange={set('priorities')} onUpgrade={() => set('tier')('standard')} />
       <LangPicker value={f.prefLangs} onChange={set('prefLangs')} />
       <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
+      <AuthorityNew name={authName} agreed={authOk} onName={setAuthName} onAgreed={setAuthOk} />
       <Checkbox checked={f.consent} onChange={set('consent')} label={t('new.consent')} />
       <Callout icon={ICONS.lock}>{t('new.payLater')}</Callout>
       <Button label={t('new.submit')} disabled={!valid || busy} onPress={submit} />

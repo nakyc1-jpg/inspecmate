@@ -92,6 +92,9 @@ function EditForm({ job }: { job: Job }) {
       <T v="h2">{t('edit.title')}</T>
       <Callout icon={paid ? ICONS.lock : ICONS.people}>{t(paid ? 'edit.paidNote' : 'edit.openNote')}</Callout>
 
+      {!paid && !!job.authority && (f.address.trim() !== job.address || f.suburb.trim() !== job.suburb) && (
+        <Callout tone="amber" icon={ICONS.info}>{t('edit.authorityReset')}</Callout>
+      )}
       {paid ? (
         <Card>
           <KV rows={[

@@ -367,6 +367,8 @@ export const zh: Record<Key, string> = {
   'authz.nameHint': "请按证件上的英文名填写,会显示在中介看到的授权书上。",
   'authz.namePh': "例如:Minji Kim",
   'authz.agree': "我同意我选的 Mate 代我查看这套房子并拍照、录视频。Mate 不能代我申请、签租约或付款。",
+  'authz.agreeAs': "以 {name} 的名字签署代看房授权书。Mate 只能代我看房并拍照、录视频。",
+  'authz.changeName': "修改名字",
   'authz.signTitle': "请签署代看房授权书",
   'authz.signBody': "Mate 在现场向中介出示这份授权书。没有的话,中介可能不让进。",
   'authz.sign': "签署",

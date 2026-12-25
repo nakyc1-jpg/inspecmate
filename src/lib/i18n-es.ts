@@ -367,6 +367,8 @@ export const es: Record<Key, string> = {
   'authz.nameHint': "Como aparece en tu documento. Va en la carta que ve el agente.",
   'authz.namePh': "p. ej., Minji Kim",
   'authz.agree': "Autorizo al Mate que elija a ver esta casa y tomar fotos y video por mí. No puede postular, firmar un contrato ni pagar en mi nombre.",
+  'authz.agreeAs': "Firmo la autorización de inspección como {name}. Mi Mate solo puede ver la casa y tomar fotos y video por mí.",
+  'authz.changeName': "Cambiar nombre",
   'authz.signTitle': "Firma la autorización de inspección",
   'authz.signBody': "Tu Mate se la muestra al agente en la visita. Sin ella, quizá no lo dejen entrar.",
   'authz.sign': "Firmar",

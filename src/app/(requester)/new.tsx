@@ -50,7 +50,9 @@ export default function NewRequest() {
   const { live, create, showToast, t, lang, profile } = useStore();
   const [f, setF] = useState(live ? empty : initial);
   // 인스펙션 대리 확인서: 이름(기본값 = 가입 이름) + 동의
-  const [authName, setAuthName] = useState(() => (live ? profile?.full_name ?? '' : 'Minji Kim'));
+  // null = 아직 안 고침 → 가입한 이름을 그대로 써요 (프로필이 늦게 와도 맞게)
+  const [authEdit, setAuthEdit] = useState<string | null>(null);
+  const authName = authEdit ?? (live ? profile?.full_name ?? '' : 'Minji Kim');
   const [authOk, setAuthOk] = useState(false);
   const [busy, setBusy] = useState(false);
   // 사용자가 직접 고친 칸은 자동 채우기가 덮어쓰지 않습니다.
@@ -247,7 +249,7 @@ export default function NewRequest() {
       <PriorityPicker tier={f.tier} value={f.priorities} onChange={set('priorities')} onUpgrade={() => set('tier')('standard')} />
       <LangPicker value={f.prefLangs} onChange={set('prefLangs')} />
       <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
-      <AuthorityNew name={authName} agreed={authOk} onName={setAuthName} onAgreed={setAuthOk} />
+      <AuthorityNew name={authName} agreed={authOk} onName={setAuthEdit} onAgreed={setAuthOk} />
       <Checkbox checked={f.consent} onChange={set('consent')} label={t('new.consent')} />
       <Callout icon={ICONS.lock}>{t('new.payLater')}</Callout>
       <Button label={t('new.submit')} disabled={!valid || busy} onPress={submit} />

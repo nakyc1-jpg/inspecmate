@@ -354,10 +354,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [patch, refresh]);
 
   const apply = useCallback(async (jobId: string) => {
-    if (LIVE) return run(() => live.apply(jobId, meId));
+    if (LIVE) {
+      try { await live.apply(jobId, meId); await refresh(); return true; }
+      catch (e) {
+        const msg = (e as Error).message;
+        const m = /APPLY_BLOCKED (\d{4}-\d{2}-\d{2})/.exec(msg);
+        setToast(m ? tRef.current('rel.blocked', { date: formatDate(m[1], langRef.current) }) : tRef.current('error', { msg }));
+        return false;
+      }
+    }
     setJobs(js => js.map(j => (j.id === jobId ? { ...j, applicants: [...j.applicants, meId] } : j)));
     return true;
-  }, [run, meId]);
+  }, [refresh, meId]);
 
   const bookAndPay = useCallback(async (jobId: string, mateId: string, useCredit = false) => {
     if (!LIVE) {

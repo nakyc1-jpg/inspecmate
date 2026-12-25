@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { Chip } from '@/components/form';
+import { Chip, Field } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Button, Card, KV, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
@@ -97,13 +97,22 @@ export default function AdminCancels() {
       )}
 
       {rows && shown.length === 0 && <T v="muted" style={{ textAlign: 'center' }}>{t('adminC.empty')}</T>}
-      {shown.map(r => <CancelCard key={r.id} r={r} />)}
+      {shown.map(r => <CancelCard key={r.id} r={r} onChanged={load} />)}
     </Screen>
   );
 }
 
-function CancelCard({ r }: { r: live.AdminCancel }) {
-  const { t, fmtDate } = useStore();
+function CancelCard({ r, onChanged }: { r: live.AdminCancel; onChanged: () => void }) {
+  const { t, fmtDate, showToast } = useStore();
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  async function clear() {
+    setBusy(true);
+    try { await live.adminClearStrike(r.id, note.trim() || undefined); showToast(t('rel.cleared')); setAsk(false); onChanged(); }
+    catch (e) { showToast(t('error', { msg: (e as Error).message })); }
+    finally { setBusy(false); }
+  }
   const when = new Date(r.cancelledAt);
   const whenText = `${fmtDate(r.cancelledAt.slice(0, 10))} ${when.toTimeString().slice(0, 5)}`;
   const amt = (c: number) => money(c / 100);
@@ -129,7 +138,20 @@ function CancelCard({ r }: { r: live.AdminCancel }) {
         [t('adminC.money'), moneyText],
         [t('adminC.client'), r.requesterName || '—'],
         ...(r.mateName ? [[t('adminC.mate'), r.mateName] as [string, string]] : []),
+        ...(r.strikeKind ? [[t('rel.adminPoints'), r.strikeCleared ? t('rel.adminCleared')
+          : t('rel.adminPointsVal', { pts: r.strikePoints, total: r.matePoints90 ?? 0 })] as [string, string]] : []),
       ]} />
+      {r.strikeKind && !r.strikeCleared && r.strikePoints > 0 && !ask && (
+        <Button small kind="ghost" label={t('rel.clear')} onPress={() => setAsk(true)} />
+      )}
+      {ask && (
+        <View style={{ gap: 8 }}>
+          <T v="small">{t('rel.clearNote')}</T>
+          <Field value={note} onChangeText={v => setNote(v.slice(0, 300))} placeholder={t('rel.clearPh')} />
+          <Button small kind="danger" label={t('rel.clearConfirm')} disabled={busy} onPress={clear} />
+          <Button small kind="ghost" label={t('cb.back')} disabled={busy} onPress={() => setAsk(false)} />
+        </View>
+      )}
     </Card>
   );
 }

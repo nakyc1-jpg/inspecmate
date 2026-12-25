@@ -7,6 +7,7 @@ import { AuthorityNew, validAuthorityName } from '@/components/authority';
 import { Checkbox, Field } from '@/components/form';
 import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
 import { DateField, TimeField } from '@/components/date-field';
+import { AddressField } from '@/components/address-field';
 import { MoreInfo } from '@/components/more-info';
 import { Screen } from '@/components/screen';
 import { SuburbField } from '@/components/suburb-field';
@@ -206,9 +207,14 @@ export default function NewRequest() {
           </View>
         </Callout>
       )}
-      <View>{/* Field는 flex:1이라 감싸야 Suburb와 사이가 벌어지지 않아요 */}
-        <Field label={t('new.address')} value={f.address} onChangeText={set('address')} placeholder={t('new.addressPh')} />
-      </View>
+      <AddressField label={t('new.address')} value={f.address} onChangeText={set('address')} placeholder={t('new.addressPh')}
+        onPick={p => {
+          const m = matchSuburb(p.suburb, p.postcode);
+          touched.current.add('address'); auto.current.delete('address');
+          if (m) { touched.current.add('suburb'); auto.current.delete('suburb'); }
+          setF(prev => ({ ...prev, address: p.address, ...(m ? { suburb: m.name, postcode: m.postcode } : {}) }));
+          if (p.state && p.state !== 'QLD') showToast(t('addr.notQld'));
+        }} />
       <SuburbField suburb={f.suburb} postcode={f.postcode}
         onChange={v => { touched.current.add('suburb'); auto.current.delete('suburb'); setF(p => ({ ...p, ...v })); }} />
       <View style={{ gap: 6 }}>

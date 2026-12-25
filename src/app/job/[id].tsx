@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { ClientAuthority } from '@/components/authority';
 import { Field, StarPicker } from '@/components/form';
 import { CancelledNote, ClientCancel, OpenCancel } from '@/components/cancel-booking';
 import { MateReviews } from '@/components/mate-reviews';
@@ -149,6 +150,7 @@ export default function RequesterJob() {
         ]} />
       </Card>
       {job.mine && canEdit(job) && <Button kind="ghost" label={'✎ ' + t('edit.button')} onPress={() => router.push(`/edit/${job.id}`)} />}
+      <ClientAuthority job={job} />
 
       {job.status === 'open' && (
         <>

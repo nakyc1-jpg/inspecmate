@@ -134,6 +134,8 @@ export interface Job {
   completedAt?: string;
   /** Premium 영상통화 연락처. 의뢰인 본인과, 점검 전·점검 중인 담당 Mate에게만 옵니다 */
   callContact?: CallContact;
+  /** 인스펙션 대리 확인서 서명 (의뢰인이 적은 이름·시각). 의뢰인 본인과 결제 뒤 담당 Mate에게만 옵니다. 없으면 아직 서명 전 */
+  authority?: { name: string; signedAt: string };
   /** 매물 유형·방 개수 (의뢰 등록 때 입력. 예전 의뢰는 없음) */
   propertyType?: string;
   bedrooms?: number;
@@ -333,7 +335,7 @@ export function seedJobs(): Job[] {
     { id: 'j2', mine: true, requester: 'Me', address: '5 Sylvan Rd', suburb: 'Toowong', rent: 560, date: addDays(2), time: '16:30', agent: 'Place Toowong · Marcus', tier: 'basic', notes: 'How far is the nearest bus stop to UQ?', status: 'open', km: 2.4, applicants: ['m2', 'm3'], prefLangs: ['ko'] },
     // 큰 집(침실 4개) + 아직 지원자 없음 → 부스트 카드 예시
     { id: 'j11', mine: true, requester: 'Me', address: '27 Jubilee Tce', suburb: 'Bardon', rent: 950, date: addDays(3), time: '09:30', agent: 'Belle Property Bardon · Sam', tier: 'standard', notes: '', status: 'open', km: 3.2, applicants: [], propertyType: 'house', bedrooms: 4, bathrooms: 2, parking: 2, surcharge: 15 },
-    { id: 'j10', mine: true, requester: 'Me', address: '9/120 Wickham Tce', suburb: 'Spring Hill', rent: 680, date: addDays(1), time: '14:00', agent: 'Ray White Spring Hill · Chloe', tier: 'premium', notes: 'Please show me the view from the balcony on the call.', status: 'assigned', km: 1.1, applicants: ['m1'], mateId: 'm1', paid: true, propertyType: 'apartment', bedrooms: 1, bathrooms: 1, parking: 1, priorities: ['light'] },
+    { id: 'j10', mine: true, requester: 'Me', address: '9/120 Wickham Tce', suburb: 'Spring Hill', rent: 680, date: addDays(1), time: '14:00', agent: 'Ray White Spring Hill · Chloe', tier: 'premium', notes: 'Please show me the view from the balcony on the call.', status: 'assigned', km: 1.1, applicants: ['m1'], mateId: 'm1', paid: true, propertyType: 'apartment', bedrooms: 1, bathrooms: 1, parking: 1, priorities: ['light'], authority: { name: 'Minji Kim', signedAt: new Date(Date.now() - 2 * 86400_000).toISOString() } },
     { id: 'j3', mine: true, requester: 'Me', address: '3/17 Merthyr Rd', suburb: 'New Farm', rent: 650, date: addDays(-9), time: '10:00', agent: 'McGrath New Farm · Lily', tier: 'basic', notes: '', status: 'completed', km: 3.1, applicants: ['m1'], mateId: 'm1', paid: true,
       checkIn: { time: '09:55', note: 'within 20 m of the property' },
       report: { scores: { exterior: 4, living: 4, kitchen: 3, 'bedroom-1': 4, 'bathroom-1': 4, mould: 5, light: 4, noise: 4, parking: 2, area: 5 }, notes: { parking: 'No off-street parking, street parking only.' }, photos: [{ label: 'Living', area: 'living' }, { label: 'Kitchen', area: 'kitchen' }, { label: 'Bathroom', area: 'bathroom-1' }], summary: 'Quiet street. Parking is the biggest downside.', appLink: 'apply.example.com/3-17-merthyr', submittedAt: '10:31' },

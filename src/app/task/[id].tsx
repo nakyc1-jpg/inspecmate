@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 
+import { MateAuthority } from '@/components/authority';
 import { Field, ScorePicker } from '@/components/form';
 import { CancelledNote, MateCancel } from '@/components/cancel-booking';
 import { ReportForm } from '@/components/report-form';
@@ -78,6 +79,7 @@ export default function MateTask() {
         : (!live || !job.mine) && isMate && <Button label={t('task.apply')} onPress={async () => { if (await apply(job.id)) showToast(t('task.appliedToast')); }} />)}
 
       {mine && canChat(job) && <Button kind="ghost" label={t('chat.open', { name: job.requester || t('task.client') }) + (hasUnread(job) ? ` · ${t('chat.new')}` : '')} onPress={() => router.push(`/chat/${job.id}`)} />}
+      {mine && <MateAuthority job={job} />}
       {mine && hasCall(job.tier) && (job.status === 'assigned' || job.status === 'checked_in') && <MateCall job={job} />}
       {mine && job.status === 'assigned' && (
         <>

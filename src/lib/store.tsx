@@ -101,6 +101,8 @@ interface Store {
   submitReport: (jobId: string, report: ReportInput, onProgress?: (p: number) => void) => Promise<boolean>;
   /** Premium: 의뢰인이 영상통화 받을 앱과 번호/이메일 저장 */
   setCallContact: (jobId: string, c: CallContact) => Promise<boolean>;
+  /** 의뢰인: 인스펙션 대리 확인서 서명 (이름 적고 동의) */
+  signAuthority: (jobId: string, name: string) => Promise<boolean>;
   /** 리포트 확인 → 의뢰 완료, Mate에게 지급 */
   confirm: (jobId: string) => Promise<boolean>;
   dispute: (jobId: string, category: DisputeCategory, details: string) => Promise<boolean>;
@@ -282,8 +284,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return ok ? id : null;
     }
     const id = 'j' + Date.now();
-    const { photo, photoUri, ...rest } = input;
-    setJobs(js => [{ ...rest, photo: photoUri || photo, id, mine: true, requester: 'Me', status: 'open', km: 1.4, applicants: [], surcharge: surchargeFor(rest.bedrooms) || undefined }, ...js]);
+    const { photo, photoUri, authorityName, ...rest } = input;
+    const authority = authorityName?.trim() ? { name: authorityName.trim(), signedAt: new Date().toISOString() } : undefined;
+    setJobs(js => [{ ...rest, authority, photo: photoUri || photo, id, mine: true, requester: 'Me', status: 'open', km: 1.4, applicants: [], surcharge: surchargeFor(rest.bedrooms) || undefined }, ...js]);
     // 데모: 잠시 후 다른 Mate가 지원하는 상황을 흉내냅니다.
     timers.current.push(setTimeout(() => {
       let applied = false;
@@ -348,10 +351,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     }
     const { date, time, ...rest } = edit;
-    patch(jobId, { ...rest, ...(date ? { date } : {}), ...(time ? { time } : {}),
+    // 주소가 바뀌면 대리 확인서 서명을 지워요 (서버의 jobs_authority_address 트리거와 같게)
+    const before = jobs.find(j => j.id === jobId);
+    const moved = !!before && ((rest.address !== undefined && rest.address !== before.address) || (rest.suburb !== undefined && rest.suburb !== before.suburb));
+    patch(jobId, { ...rest, ...(moved ? { authority: undefined } : {}), ...(date ? { date } : {}), ...(time ? { time } : {}),
       ...(rest.bedrooms !== undefined ? { surcharge: surchargeFor(rest.bedrooms) || undefined } : {}), editedAt: new Date().toISOString() });
     return true;
-  }, [patch, refresh]);
+  }, [patch, refresh, jobs]);
 
   const apply = useCallback(async (jobId: string) => {
     if (LIVE) {
@@ -496,6 +502,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   }, [run, patch]);
 
+  const signAuthority = useCallback(async (jobId: string, name: string) => {
+    if (LIVE) return run(() => live.signAuthority(jobId, name));
+    patch(jobId, { authority: { name: name.trim(), signedAt: new Date().toISOString() } });
+    return true;
+  }, [run, patch]);
+
   const confirm = useCallback(async (jobId: string) => {
     if (LIVE) return run(() => live.releasePayment(jobId));
     patch(jobId, { status: 'completed' });
@@ -582,10 +594,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
     mode, setMode, roles, addRole, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast, alert, dismissAlert, setJobEmail,
-    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
+    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, roles, addRole, lang, setLang, t, toast, alert, dismissAlert, setJobEmail,
-    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
+    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

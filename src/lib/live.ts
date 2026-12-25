@@ -86,6 +86,11 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
   const cc = await db().from('call_contacts').select('job_id, app, handle');
   if (!cc.error) (cc.data as { job_id: string; app: CallApp; handle: string }[]).forEach(c => { calls[c.job_id] = { app: c.app, handle: c.handle }; });
 
+  // 인스펙션 대리 확인서 서명 (RLS: 의뢰인 본인, 결제 뒤 담당 Mate만). 확인서 SQL 실행 전이면 표가 없어서 건너뜀
+  const auths: Record<string, { name: string; signedAt: string }> = {};
+  const au = await db().from('job_authorities').select('job_id, signed_name, signed_at');
+  if (!au.error) (au.data as { job_id: string; signed_name: string; signed_at: string }[]).forEach(a => { auths[a.job_id] = { name: a.signed_name, signedAt: a.signed_at }; });
+
   // 문제 제기 (RLS: 의뢰인 본인·담당 Mate). 표가 없으면 건너뜀
   // 보완 단계 열(fix_*)은 supabase_disputes_v2.sql 실행 뒤에 생겨서 '*'로 읽어요.
   const disputes: Record<string, Dispute> = {};
@@ -156,6 +161,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       lat: r.lat ?? undefined,
       lng: r.lng ?? undefined,
       callContact: calls[r.id],
+      authority: auths[r.id],
       propertyType: r.property_type ?? undefined,
       bedrooms: r.bedrooms ?? undefined,
       bathrooms: r.bathrooms ?? undefined,
@@ -197,6 +203,8 @@ export interface NewJobInput {
   prefLangs?: SpokenId[];
   /** 거주 인원 (선택, 0 = 입력 안 함). supabase_request_edit.sql 실행 뒤 저장됨 */
   adults?: number; children?: number;
+  /** 인스펙션 대리 확인서에 적을 의뢰인 이름 (등록 뒤 sign_job_authority로 저장) */
+  authorityName?: string;
 }
 
 /** 의뢰 수정. 결제 전(open)에는 모두, 결제 뒤(assigned)에는 주소·서비스·침실 수를 뺀 나머지만 고칠 수 있어요(서버가 확인). */
@@ -264,8 +272,17 @@ export async function createJob(j: NewJobInput, userId: string): Promise<string>
   if (res.error && Object.keys(photo).length && /photo_(url|path)|schema cache/i.test(res.error.message)) {
     res = await db().from('jobs').insert(base).select('id').single();
   }
-  return (ok(res) as { id: string }).id;
+  const id = (ok(res) as { id: string }).id;
+  // 대리 확인서 서명. 실패해도(확인서 SQL 실행 전 등) 의뢰는 등록되고, 의뢰 화면에서 다시 서명할 수 있어요
+  if (j.authorityName?.trim()) {
+    const s = await db().rpc('sign_job_authority', { p_job: id, p_name: j.authorityName.trim() });
+    if (s.error) console.warn('authority sign failed', s.error.message);
+  }
+  return id;
 }
+
+/** 인스펙션 대리 확인서 서명 (의뢰인 본인, Mate 점검 전) */
+export const signAuthority = (jobId: string, name: string) => rpc('sign_job_authority', { p_job: jobId, p_name: name });
 
 async function uploadHousePhoto(uri: string, userId: string) {
   const res = await fetch(uri);
@@ -405,7 +422,11 @@ export function subscribe(onChange: () => void) {
   const calls = db().channel('inspecmate-calls')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'call_contacts' }, onChange)
     .subscribe();
-  return () => { db().removeChannel(ch); db().removeChannel(calls); };
+  // 대리 확인서 서명도 따로 (확인서 SQL 실행 전이면 표가 없음)
+  const auths = db().channel('inspecmate-authorities')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'job_authorities' }, onChange)
+    .subscribe();
+  return () => { db().removeChannel(ch); db().removeChannel(calls); db().removeChannel(auths); };
 }
 
 /** 앱 안 알림: 나에게 온 알림(새 의뢰·채팅·배정 등)이 생기면 바로 받기. 웹·Expo Go처럼 푸시가 안 되는 곳에서도 앱을 열어 두면 보여요 */

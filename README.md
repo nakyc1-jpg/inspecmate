@@ -55,7 +55,7 @@ docs/SETUP_KO.md          Supabase·Stripe 계정 만들기와 키 넣기 (한�
 `src/lib/domain.ts`에 모아뒀습니다.
 
 확정 (2026-12-03)
-- 가격: 기본 A$49 / 표준 A$69 / 프리미엄 A$89 (GST 포함)
+- 가격: 기본 A$59 / 표준 A$69 / 프리미엄 A$89 (GST 포함)
 - 플랫폼 수수료: 20% (`FEE`), Mate 수령액은 의뢰 금액의 80%
 - 출시 도시: Brisbane, 시티 주변부터 (`LAUNCH_CITY`)
 - 대상: 우선 임대 인스펙션만

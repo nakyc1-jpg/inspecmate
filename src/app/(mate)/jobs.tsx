@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { AlertArea } from '@/components/alert-area';
 import { MateSetup } from '@/components/mate-setup';
+import { ReliabilityNote } from '@/components/reliability-note';
 import { Screen } from '@/components/screen';
 import { Button, Callout, ICONS, JobSummary, Row, T } from '@/components/ui';
 import { LAUNCH_CITY, distanceKm } from '@/lib/domain';
@@ -41,6 +42,7 @@ export default function MateJobs() {
     <Screen>
       <Row between><T v="h2">{t('jobs.title')}</T><T v="muted">{t('jobs.area', { city: LAUNCH_CITY })}</T></Row>
       <MateSetup />
+      {isMate && <ReliabilityNote />}
       {isLive && isMate && !!profile && profile.mateLangs.length === 0 && (
         <Callout icon={ICONS.people}>
           <T v="small">{st('nudge')}</T>

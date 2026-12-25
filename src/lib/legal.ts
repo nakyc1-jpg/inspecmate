@@ -47,7 +47,7 @@ const en: Record<LegalId, LegalDoc> = {
         'Give accurate information, keep your password safe and tell us if you think someone else has used your account. You are responsible for activity on your account. One account can be used both as a Client and as a Mate.',
       ] },
       { h: '4. Prices and payment', p: [
-        'Prices are Basic A$49, Standard A$69 and Premium A$89, including GST.',
+        'Prices are Basic A$59, Standard A$69 and Premium A$89, including GST.',
         'Homes with 4 bedrooms cost A$15 more, and homes with 5 or more bedrooms cost A$25 more (large-home surcharge). If no Mate applies within an hour, you can choose to raise the price by A$10 or A$20 (a boost). The boost goes in full to your Mate. Discounts and 3-pack credits apply to the service price only; any surcharge or boost is paid by card.',
         'Posting a request is free. You pay the full price when you select a Mate. Payments are processed by Stripe; we do not store your card details.',
         'We hold your payment until you confirm the report. If you neither confirm the report nor report a problem within 48 hours of receiving it, the report is confirmed automatically. The payment is then released to the Mate, less our service fee.',
@@ -216,7 +216,7 @@ const ko: Record<LegalId, LegalDoc> = {
         '정확한 정보를 입력하고 비밀번호를 안전하게 관리해 주세요. 다른 사람이 계정을 쓴 것 같으면 알려 주세요. 계정에서 일어난 활동은 계정 주인이 책임집니다. 계정 하나로 의뢰인과 Mate 모두 이용할 수 있어요.',
       ] },
       { h: '4. 가격과 결제', p: [
-        '가격은 베이직 A$49, 스탠다드 A$69, 프리미엄 A$89이며 GST 포함입니다.',
+        '가격은 베이직 A$59, 스탠다드 A$69, 프리미엄 A$89이며 GST 포함입니다.',
         '침실이 4개인 집은 A$15, 5개 이상인 집은 A$25가 추가됩니다(큰 집 추가 요금). 1시간 안에 지원한 Mate가 없으면 의뢰인이 원할 때 A$10 또는 A$20을 올릴 수 있습니다(부스트). 부스트 금액은 전액 Mate에게 지급됩니다. 할인과 3회 묶음권 쿠폰은 서비스 가격에만 적용되며, 추가 요금과 부스트는 카드로 결제합니다.',
         '의뢰 등록은 무료이고, Mate를 선택할 때 전액을 결제합니다. 결제는 Stripe가 처리하며 저희는 카드 정보를 저장하지 않아요.',
         '결제 금액은 의뢰인이 리포트를 확인할 때까지 저희가 보관합니다. 리포트를 받은 뒤 48시간 안에 확인이나 문제 제기가 없으면 자동으로 확정되고, 수수료를 뺀 금액이 Mate에게 지급돼요.',
@@ -389,7 +389,7 @@ const ja: Record<LegalId, LegalDoc> = {
         '正確な情報を登録し、パスワードを安全に管理し、他人にアカウントを使われたと思ったら当社にお知らせください。アカウント上の行為はあなたの責任となります。1つのアカウントで依頼者としてもMateとしても利用できます。',
       ] },
       { h: '4. 料金と支払い', p: [
-        '料金はBasic A$49、Standard A$69、Premium A$89(GST込み)です。',
+        '料金はBasic A$59、Standard A$69、Premium A$89(GST込み)です。',
         '寝室が4部屋の物件はA$15、5部屋以上の物件はA$25が加算されます(広い物件の追加料金)。1時間以内にMateの応募がない場合、依頼者はA$10またはA$20料金を上げることができます(ブースト)。ブースト分は全額Mateに支払われます。割引と3回券はサービス料金にのみ適用され、追加料金とブーストはカードでお支払いいただきます。',
         '依頼の投稿は無料です。Mateを選んだときに全額をお支払いいただきます。支払いはStripeが処理し、当社はカード情報を保存しません。',
         'お支払いはレポートを確定するまで当社が預かります。レポートを受け取ってから48時間以内に確定も問題の報告もしない場合、レポートは自動で確定されます。その後、当社のサービス手数料を差し引いた金額がMateに支払われます。',
@@ -562,7 +562,7 @@ const zh: Record<LegalId, LegalDoc> = {
         '请提供准确信息,妥善保管密码,如认为他人使用了您的账户请告知我们。您需对账户上的活动负责。一个账户既可作为委托人,也可作为 Mate 使用。',
       ] },
       { h: '4. 价格与付款', p: [
-        '价格为 Basic A$49、Standard A$69、Premium A$89,均含 GST。',
+        '价格为 Basic A$59、Standard A$69、Premium A$89,均含 GST。',
         '4间卧室的房子加收 A$15,5间及以上加收 A$25(大户型附加费)。如果1小时内没有 Mate 申请,你可以选择加价 A$10 或 A$20(加价)。加价金额全部支付给 Mate。优惠和3次套餐只适用于服务价格,附加费和加价用银行卡支付。',
         '发布委托免费。选择 Mate 时支付全款。付款由 Stripe 处理,我们不保存您的银行卡信息。',
         '在您确认报告前,我们会暂扣您的付款。如果您在收到报告后48小时内既未确认也未报告问题,报告将自动确认,款项扣除我们的服务费后支付给 Mate。',
@@ -735,7 +735,7 @@ const es: Record<LegalId, LegalDoc> = {
         'Da información correcta, protege tu contraseña y avísanos si crees que otra persona usó tu cuenta. Eres responsable de la actividad de tu cuenta. Una misma cuenta puede usarse como Cliente y como Mate.',
       ] },
       { h: '4. Precios y pago', p: [
-        'Los precios son Basic A$49, Standard A$69 y Premium A$89, GST incluido.',
+        'Los precios son Basic A$59, Standard A$69 y Premium A$89, GST incluido.',
         'Las casas de 4 dormitorios cuestan A$15 más y las de 5 o más, A$25 más (recargo por casa grande). Si ningún Mate se postula en una hora, puedes subir el precio A$10 o A$20 (impulso). El impulso va íntegro a tu Mate. Los descuentos y créditos del pack de 3 solo se aplican al precio del servicio; el recargo y el impulso se pagan con tarjeta.',
         'Publicar una solicitud es gratis. Pagas el precio completo cuando eliges un Mate. Los pagos los procesa Stripe; no guardamos los datos de tu tarjeta.',
         'Retenemos tu pago hasta que confirmes el informe. Si en las 48 horas siguientes a recibirlo no lo confirmas ni reportas un problema, el informe se confirma automáticamente. Entonces el pago se libera al Mate, menos nuestra comisión de servicio.',

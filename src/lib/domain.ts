@@ -58,7 +58,20 @@ export const canReportNoShow = (j: Pick<Job, 'date' | 'time' | 'status'>, now = 
 
 /** Top Mate 배지: 별점 4.8 이상 + 완료 10건 이상 (2026-12-23 YC) */
 export const TOP_MATE = { rating: 4.8, done: 10 };
-export const isTopMate = (m: Pick<Mate, 'rating' | 'done'>) => m.rating >= TOP_MATE.rating && m.done >= TOP_MATE.done;
+/** 노쇼·늦은 취소 조치 (supabase_mate_reliability.sql 과 같은 숫자) */
+export const STRIKE_DAYS = 90;
+export const recentNoShow = (m: Pick<Mate, 'lastNoShowAt'>, now = Date.now()) =>
+  !!m.lastNoShowAt && now - new Date(m.lastNoShowAt).getTime() < STRIKE_DAYS * 86400e3;
+/** Top Mate: 별점·완료 건수 + 최근 90일 노쇼 없음 */
+export const isTopMate = (m: Pick<Mate, 'rating' | 'done' | 'lastNoShowAt'>) =>
+  m.rating >= TOP_MATE.rating && m.done >= TOP_MATE.done && !recentNoShow(m);
+/** 약속 지킴률: 완료 / (완료 + 노쇼·Mate 취소). 기록이 없으면 null */
+export function promiseRate(m: Pick<Mate, 'done' | 'broken'>): { pct: number; kept: number; total: number } | null {
+  const kept = m.done ?? 0;
+  const total = kept + (m.broken ?? 0);
+  if (total <= 0) return null;
+  return { pct: Math.floor((kept / total) * 100), kept, total };
+}
 export interface MateReview { stars: number; text: string; at: string }
 /** 데모용 리뷰 */
 export const DEMO_REVIEWS: Record<string, MateReview[]> = {
@@ -74,7 +87,8 @@ export const APP_LINK_DIRECT = 'DIRECT';
 export const MAX_OCCUPANTS = 10;
 
 export interface Tier { id: TierId; price: number; popular?: boolean }
-export interface Mate { id: string; name: string; rating: number; done: number; /** 할 수 있는 언어 코드 (SPOKEN) */ langs: SpokenId[]; badges: BadgeId[]; color: string; bio: { en: string; ko: string } }
+export interface Mate { id: string; name: string; rating: number; done: number; /** 할 수 있는 언어 코드 (SPOKEN) */ langs: SpokenId[]; badges: BadgeId[]; color: string; bio: { en: string; ko: string };
+  /** 노쇼·Mate 취소 건수 (관리자가 지운 건 빼고) */ broken?: number; /** 마지막 노쇼 시각 */ lastNoShowAt?: string }
 /** area: 사진이 속한 공간 id (예: 'bedroom-2'). 없으면 '기타 사진' */
 /** area: 사진이 속한 공간 id (예: 'bedroom-2'). 없으면 '기타 사진'. shot: 추천 촬영 항목 id, item: 연결된 문제 항목 ('<공간>.<항목>') */
 export interface Photo { uri?: string; label: string; area?: string; shot?: string; item?: string; at?: string }
@@ -189,7 +203,7 @@ export const DISPUTE_OPEN: DisputeStatus[] = ['open', 'fix_requested', 'fix_subm
 
 // 확정값: 가격(AUD, GST 포함), 플랫폼 수수료, 출시 도시
 export const TIERS: Tier[] = [
-  { id: 'basic', price: 49 },
+  { id: 'basic', price: 59 },
   { id: 'standard', price: 69 }, // '가장 많이 선택' 배지는 출시 후 실제 데이터가 생기면 popular: true로
   { id: 'premium', price: 89 },
 ];
@@ -282,7 +296,7 @@ export const nextRoomId = (rooms: string[], kind: RoomKind) => {
 export const MATES: Record<string, Mate> = {
   m1: { id: 'm1', name: 'Jiwoo Park', rating: 4.9, done: 42, langs: ['en', 'ko'], badges: ['id', 'police', 'abn'], color: '#0F6B5C',
     bio: { en: 'Lived in South Brisbane for 3 years. Always checks water pressure, mould and noise.', ko: 'South Brisbane에 3년째 살고 있어요. 수압, 곰팡이, 소음은 꼭 확인해요.' } },
-  m2: { id: 'm2', name: 'Daniel Nguyen', rating: 4.8, done: 31, langs: ['en', 'zh'], badges: ['id', 'abn'], color: '#127F4D',
+  m2: { id: 'm2', name: 'Daniel Nguyen', rating: 4.8, done: 31, broken: 1, langs: ['en', 'zh'], badges: ['id', 'abn'], color: '#127F4D',
     bio: { en: 'Two years of real estate photography. Available weekends and evenings.', ko: '부동산 사진 촬영 경력 2년이에요. 주말·저녁에 갈 수 있어요.' } },
   m3: { id: 'm3', name: 'Sophie Lee', rating: 4.7, done: 12, langs: ['en', 'ko', 'ja'], badges: ['id'], color: '#9A6300',
     bio: { en: 'UQ postgrad. Quick to book around Toowong and St Lucia.', ko: 'UQ 대학원생이에요. Toowong, St Lucia 근처라면 빠르게 갈 수 있어요.' } },

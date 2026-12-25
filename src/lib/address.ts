@@ -50,3 +50,10 @@ export function keepUnit(typed: string, pick: AddressPick): string {
   const m = typed.match(/^\s*([0-9]+[a-z]?)\s*\/\s*\S/i);
   return m && !pick.hasUnit && pick.address ? `${m[1].toUpperCase()}/${pick.address}` : pick.address;
 }
+
+/** 아파트·유닛·스튜디오인데 주소에 호수가 없어 보이면 true (안내만 하고 신청은 막지 않아요) */
+export function missingUnit(address: string, propertyType?: string): boolean {
+  if (!address.trim() || !['apartment', 'unit', 'studio'].includes(propertyType ?? '')) return false;
+  const a = address.trim();
+  return !(/^[a-z]?\d+[a-z]?\s*\//i.test(a) || /^(unit|apt|apartment|u|flat|suite|shop)\s*\.?\s*\d/i.test(a));
+}

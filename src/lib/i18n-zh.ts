@@ -237,6 +237,7 @@ export const zh: Record<Key, string> = {
   'cb.locked': '已签到或已处理的预约无法取消。',
   'cb.tooEarly': '开始时间1小时后才能报告未到场。',
   'cb.needDeploy': '服务器上还没有取消功能，请部署 cancel-booking 函数。',
+  'addr.unitHint': "公寓/单元请填写房号（例如：9/120 Logan Rd）",
   'addr.manual': "列表中没有？直接输入完整地址即可。",
   'addr.notQld': "目前仅服务昆士兰州（QLD）。",
   'new.addressPh': "例如：9/120 Logan Rd",

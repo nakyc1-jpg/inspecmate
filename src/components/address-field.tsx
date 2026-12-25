@@ -10,8 +10,10 @@ import { useStore } from '@/lib/store';
 import { Field } from './form';
 import { Icon, ICONS, T } from './ui';
 
-export function AddressField({ value, onChangeText, onPick, label, placeholder }: {
+export function AddressField({ value, onChangeText, onPick, label, placeholder, suburb }: {
   value: string; label: string; placeholder?: string;
+  /** 이미 목록에서 고른 Suburb (그 동네 주소를 먼저) */
+  suburb?: string;
   onChangeText: (v: string) => void;
   /** 목록에서 고르면 불려요. address는 칸에 넣을 글자 (친 호실 번호 포함) */
   onPick: (p: AddressPick & { address: string }) => void;
@@ -27,11 +29,11 @@ export function AddressField({ value, onChangeText, onPick, label, placeholder }
     if (!typed.current || value.trim().length < 4) { setHits([]); return; }
     const my = ++seq.current;
     const timer = setTimeout(async () => {
-      const r = await suggestAddress(value, session.current);
+      const r = await suggestAddress(value, session.current, suburb);
       if (my === seq.current) setHits(r);
     }, 400);
     return () => clearTimeout(timer);
-  }, [value]);
+  }, [value, suburb]);
 
   async function pick(h: AddressHit) {
     setBusy(true);

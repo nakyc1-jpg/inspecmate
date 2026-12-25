@@ -20,14 +20,15 @@ const DEMO: (AddressHit & { pick: AddressPick })[] = [
 }));
 const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-export async function suggestAddress(q: string, session: string): Promise<AddressHit[]> {
+/** suburb: 이미 고른 Suburb가 있으면 그 동네 주소를 먼저 보여 줘요 */
+export async function suggestAddress(q: string, session: string, suburb?: string): Promise<AddressHit[]> {
   if (q.trim().length < 3) return [];
   if (!LIVE) {
     const k = squash(q.replace(/^\s*\w+\s*\/\s*/, ''));
     return DEMO.filter(d => squash(d.main + d.secondary).includes(k)).map(({ id, main, secondary }) => ({ id, main, secondary }));
   }
   try {
-    const r = await callFunction<{ items: AddressHit[] }>('address-search', { action: 'suggest', q, session });
+    const r = await callFunction<{ items: AddressHit[] }>('address-search', { action: 'suggest', q, session, suburb: suburb || undefined });
     return r.items ?? [];
   } catch (e) {
     console.warn('address-search failed', e);

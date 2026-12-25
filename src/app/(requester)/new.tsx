@@ -208,7 +208,7 @@ export default function NewRequest() {
           </View>
         </Callout>
       )}
-      <AddressField label={t('new.address')} value={f.address} onChangeText={set('address')} placeholder={t('new.addressPh')}
+      <AddressField label={t('new.address')} value={f.address} suburb={f.postcode ? f.suburb : undefined} onChangeText={set('address')} placeholder={t('new.addressPh')}
         onPick={p => {
           const m = matchSuburb(p.suburb, p.postcode);
           touched.current.add('address'); auto.current.delete('address');

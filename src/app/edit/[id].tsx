@@ -117,7 +117,7 @@ function EditForm({ job }: { job: Job }) {
         </Card>
       ) : (
         <View style={{ gap: 14 }}>
-          <AddressField label={t('new.address')} value={f.address} onChangeText={set('address')} placeholder={t('new.addressPh')}
+          <AddressField label={t('new.address')} value={f.address} suburb={f.postcode ? f.suburb : undefined} onChangeText={set('address')} placeholder={t('new.addressPh')}
             onPick={p => {
               const m = matchSuburb(p.suburb, p.postcode);
               setF(prev => ({ ...prev, address: p.address, ...(m ? { suburb: m.name, postcode: m.postcode } : {}) }));

@@ -21,13 +21,14 @@ export function distanceM(lat1: number, lng1: number, lat2: number, lng2: number
  * precision: exact = 번지까지 찾음, approx = 도로·건물 수준. 동네·우편번호 수준만 찾으면 null(못 찾음 취급).
  * 어느 쪽으로 찾았는지 / 왜 못 찾았는지 Supabase Edge Functions 로그에 'geocode ...' 줄로 남깁니다.
  */
-export async function geocode(address: string, suburb: string): Promise<{ lat: number; lng: number; precision: Precision } | null> {
+/** postcode: 의뢰에서 목록으로 고른 Suburb의 우편번호 (있으면 같은 이름의 다른 동네와 헷갈리지 않아요) */
+export async function geocode(address: string, suburb: string, postcode?: string | null): Promise<{ lat: number; lng: number; precision: Precision } | null> {
   const key = Deno.env.get('GOOGLE_MAPS_API_KEY')?.trim();
   if (key) {
     const building = stripUnit(address);
     for (const addr of building && building !== address.trim() ? [address.trim(), building] : [address.trim()]) {
       try {
-        const hit = await geocodeGoogle(addr, suburb, key);
+        const hit = await geocodeGoogle(addr, suburb, key, postcode);
         if (hit) {
           console.log('geocode google ok', JSON.stringify({ addr, suburb, precision: hit.precision }));
           return hit;
@@ -40,7 +41,7 @@ export async function geocode(address: string, suburb: string): Promise<{ lat: n
   } else {
     console.log('geocode: GOOGLE_MAPS_API_KEY not set, using OpenStreetMap');
   }
-  const osm = await geocodeNominatim(address, suburb);
+  const osm = await geocodeNominatim(address, suburb, postcode);
   console.log('geocode osm', JSON.stringify({ address, suburb, found: osm?.precision ?? null }));
   return osm;
 }
@@ -63,10 +64,11 @@ interface GoogleResult {
 const AREA_TYPES = ['locality', 'sublocality', 'postal_code', 'neighborhood', 'colloquial_area', 'political',
   'administrative_area_level_1', 'administrative_area_level_2', 'country'];
 
-async function geocodeGoogle(address: string, suburb: string, key: string): Promise<{ lat: number; lng: number; precision: Precision } | null> {
+async function geocodeGoogle(address: string, suburb: string, key: string, postcode?: string | null): Promise<{ lat: number; lng: number; precision: Precision } | null> {
+  const pc = postcode && /^\d{4}$/.test(postcode) ? postcode : '';
   const url = new URL('https://maps.googleapis.com/maps/api/geocode/json');
-  url.searchParams.set('address', `${address}, ${suburb} QLD, Australia`);
-  url.searchParams.set('components', 'country:AU');
+  url.searchParams.set('address', `${address}, ${suburb} QLD${pc ? ' ' + pc : ''}, Australia`);
+  url.searchParams.set('components', pc ? `country:AU|postal_code:${pc}` : 'country:AU');
   url.searchParams.set('region', 'au');
   url.searchParams.set('language', 'en');
   url.searchParams.set('key', key);
@@ -106,11 +108,12 @@ async function geocodeGoogle(address: string, suburb: string, key: string): Prom
  * OpenStreetMap(Nominatim) 무료 검색을 씁니다(키 필요 없음, 초당 1건 이하).
  * '9/120 Logan Rd'처럼 호실이 붙은 주소는 건물 번지(120 Logan Rd)로 찾습니다.
  */
-async function geocodeNominatim(address: string, suburb: string): Promise<{ lat: number; lng: number; precision: Precision } | null> {
+async function geocodeNominatim(address: string, suburb: string, postcode?: string | null): Promise<{ lat: number; lng: number; precision: Precision } | null> {
   const street = stripUnit(address);
+  const pc = postcode && /^\d{4}$/.test(postcode) ? postcode : '';
   const tries: Record<string, string>[] = [
-    { street, city: suburb, state: 'Queensland', country: 'Australia' },
-    { q: `${street}, ${suburb}, QLD, Australia` },
+    { street, city: suburb, state: 'Queensland', country: 'Australia', ...(pc ? { postalcode: pc } : {}) },
+    { q: `${street}, ${suburb}, QLD${pc ? ' ' + pc : ''}, Australia` },
   ];
   for (const params of tries) {
     const url = new URL('https://nominatim.openstreetmap.org/search');

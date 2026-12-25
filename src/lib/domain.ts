@@ -117,6 +117,8 @@ export interface Job {
   requester: string;
   address: string;
   suburb: string;
+  /** 목록에서 고른 Suburb의 우편번호 (supabase_suburb_postcode.sql 뒤, 예전 의뢰는 없음) */
+  postcode?: string;
   rent: number;
   date: string; // YYYY-MM-DD
   time: string; // HH:mm

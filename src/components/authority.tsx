@@ -15,6 +15,9 @@ import { Checkbox, Field } from './form';
 import { Button, Callout, Card, ICONS, T } from './ui';
 import { Text } from './text';
 
+/** 손글씨 느낌 글꼴 (서명 모양). 기기에 없으면 기본 필기체로 */
+const SCRIPT = Platform.select({ ios: 'Snell Roundhand', android: 'cursive', default: '"Segoe Script", "Brush Script MT", "Snell Roundhand", cursive' });
+
 /** 서명할 수 있는 단계 (Mate가 체크인하기 전) */
 export const canSignAuthority = (job: Job) => job.status === 'open' || job.status === 'assigned';
 /** 확인서 이름은 2~100자 */
@@ -35,6 +38,13 @@ export function AuthorityFields({ name, agreed, onName, onAgreed }: { name: stri
       )}
       <Checkbox checked={agreed} onChange={onAgreed}
         label={validAuthorityName(name) ? t('authz.agreeAs', { name: name.trim() }) : t('authz.agree')} />
+      {agreed && validAuthorityName(name) && (
+        // 체크하면 확인서에 들어갈 서명 모양을 바로 보여 줘요 (2026-12-26 YC: 의뢰인이 자기 서명을 보고 신청)
+        <View style={{ marginLeft: 30, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, alignSelf: 'flex-start', minWidth: 200 }}>
+          <T v="xs" style={{ color: C.muted }}>{t('authz.sigPreview')}</T>
+          <Text style={{ fontFamily: SCRIPT, fontSize: 26, lineHeight: 36, color: '#1B2A4A' }}>{titleCase(name.trim().replace(/\s+/g, ' '))}</Text>
+        </View>
+      )}
       {!showField && (
         <Pressable onPress={() => setEditName(true)} accessibilityRole="button" hitSlop={6} style={{ alignSelf: 'flex-start', marginLeft: 30 }}>
           <T v="xs" style={{ color: C.primary, fontWeight: '600' }}>{t('authz.changeName')}</T>
@@ -139,7 +149,6 @@ function brisbaneStamp(iso: string) {
   return `${d.getUTCDate()} ${MONTH[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${ampm(hh)}`;
 }
 /** 손글씨 느낌 글꼴 (기기에 있는 글꼴만 써요) */
-const SCRIPT = Platform.select({ ios: 'Snell Roundhand', android: 'cursive', default: '"Segoe Script", "Brush Script MT", "Snell Roundhand", cursive' });
 
 /** 중개인에게 보여 주는 영어 확인서. mateName이 없으면(Mate 선택 전 미리보기) 'To be confirmed' */
 export function AuthorityLetter({ job, mateName }: { job: Job; mateName?: string }) {

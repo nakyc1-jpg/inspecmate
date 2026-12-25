@@ -237,6 +237,8 @@ export const ja: Record<Key, string> = {
   'cb.locked': 'すでにチェックイン済みか処理済みのため、キャンセルできません。',
   'cb.tooEarly': 'ノーショーの報告は開始時刻の1時間後からできます。',
   'cb.needDeploy': 'キャンセル機能がまだサーバーにありません。cancel-booking 関数をデプロイしてください。',
+  'addr.manual': "リストにない場合はそのまま最後まで入力してください。",
+  'addr.notQld': "現在はクイーンズランド州（QLD）のみ対応しています。",
   'new.addressPh': "例：9/120 Logan Rd",
   'new.agentPh': "例：Ray White・Sarah（任意）",
   'sub.ph': "Suburb名か郵便番号を入力",

@@ -50,3 +50,6 @@ verify_jwt = false
 # 관리자: 중개인 거부 신고 승인·거절 (로그인한 관리자만)
 [functions.resolve-refusal]
 verify_jwt = true
+
+[functions.address-search]
+verify_jwt = true

@@ -237,6 +237,8 @@ export const es: Record<Key, string> = {
   'cb.locked': 'Esta reserva no se puede cancelar. Puede que el Mate ya haya hecho check-in.',
   'cb.tooEarly': 'Puedes reportar que no llegó desde 1 hora después de la hora de inicio.',
   'cb.needDeploy': 'La cancelación aún no está en el servidor. Despliega la función cancel-booking.',
+  'addr.manual': "¿No aparece? Escribe la dirección completa.",
+  'addr.notQld': "Por ahora solo cubrimos Queensland.",
   'new.addressPh': "p. ej., 9/120 Logan Rd",
   'new.agentPh': "p. ej., Ray White · Sarah (opcional)",
   'sub.ph': "Escribe el suburbio o código postal",

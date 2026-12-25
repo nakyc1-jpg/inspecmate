@@ -27,7 +27,10 @@ export function SuburbField({ suburb, postcode, onChange }: {
         <View style={styles.chosen}>
           <Icon name={ICONS.pin} color={C.primary} size={16} />
           <T v="body" style={{ flex: 1, fontWeight: '600' }}>{suburbLabel({ name: suburb, postcode })}</T>
-          <Button small kind="ghost" label={t('sub.change')} onPress={() => onChange({ suburb, postcode: '' })} />
+          {/* 작은 버튼은 alignSelf: flex-start라 감싸서 세로 가운데에 둬요 */}
+          <View style={{ alignSelf: 'center' }}>
+            <Button small kind="ghost" label={t('sub.change')} onPress={() => onChange({ suburb, postcode: '' })} />
+          </View>
         </View>
       </View>
     );
@@ -56,7 +59,7 @@ export function SuburbField({ suburb, postcode, onChange }: {
 }
 
 const styles = StyleSheet.create({
-  chosen: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: C.primary, backgroundColor: C.tint, borderRadius: R.input, paddingLeft: 12, paddingRight: 4, minHeight: 46 },
+  chosen: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: C.primary, backgroundColor: C.tint, borderRadius: R.input, paddingLeft: 12, paddingRight: 6, paddingVertical: 6, minHeight: 46 },
   list: { borderWidth: 1, borderColor: C.line, borderRadius: R.input, backgroundColor: C.surface, overflow: 'hidden' },
   item: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 11 },
   sep: { borderTopWidth: 1, borderTopColor: C.line },

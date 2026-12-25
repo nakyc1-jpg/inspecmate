@@ -6,6 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { AddressField } from '@/components/address-field';
 import { Field } from '@/components/form';
 import { LangPicker, OccupantsPicker, PriorityPicker, PropertyFields, TierPicker } from '@/components/request-fields';
 import { DateField, TimeField } from '@/components/date-field';
@@ -116,7 +117,11 @@ function EditForm({ job }: { job: Job }) {
         </Card>
       ) : (
         <View style={{ gap: 14 }}>
-          <View><Field label={t('new.address')} value={f.address} onChangeText={set('address')} /></View>
+          <AddressField label={t('new.address')} value={f.address} onChangeText={set('address')} placeholder={t('new.addressPh')}
+            onPick={p => {
+              const m = matchSuburb(p.suburb, p.postcode);
+              setF(prev => ({ ...prev, address: p.address, ...(m ? { suburb: m.name, postcode: m.postcode } : {}) }));
+            }} />
           <SuburbField suburb={f.suburb} postcode={f.postcode} onChange={v => setF(p => ({ ...p, ...v }))} />
         </View>
       )}

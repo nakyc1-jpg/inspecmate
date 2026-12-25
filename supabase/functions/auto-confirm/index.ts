@@ -33,6 +33,8 @@ Deno.serve(handler(async req => {
     } catch (e) {
       // 그사이 의뢰인이 직접 확정했으면 정상
       if (e instanceof HttpError && e.message === 'Already confirmed') continue;
+      // 중개인 거부 신고를 관리자가 검토 중이면 승인·거절 뒤에 확정해요
+      if (e instanceof HttpError && e.message === 'REFUSAL_PENDING') continue;
       fail(job.id, e);
     }
   }

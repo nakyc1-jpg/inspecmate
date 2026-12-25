@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
 import { parseSpoken, type SpokenId } from './domain';
-import type { BadgeId, CallApp, CancelReason, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, MateReview, Photo, Promos, Report, Status, TierId } from './domain';
+import type { BadgeId, CallApp, CancelReason, Refusal, RefusalKind, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, MateReview, Photo, Promos, Report, Status, TierId } from './domain';
 import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
 export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; /** Mate가 할 수 있는 언어 */ mateLangs: SpokenId[]; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean; /** Mate: 새 의뢰 알림을 이메일로도 받기 (supabase_mate_alerts.sql 실행 뒤 생기는 칸, 없으면 undefined) */ jobEmail?: boolean }
@@ -89,6 +89,14 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
   const au = await db().from('job_authorities').select('job_id, signed_name, signed_at');
   if (!au.error) (au.data as { job_id: string; signed_name: string; signed_at: string }[]).forEach(a => { auths[a.job_id] = { name: a.signed_name, signedAt: a.signed_at }; });
 
+  // 중개인 거부 신고 (RLS: 의뢰인·담당 Mate). 표가 없으면 건너뜀
+  const refusals: Record<string, Refusal> = {};
+  const rf = await db().from('agent_refusals').select('job_id, kind, status, agent_name, agency, reason, created_at, refund_cents, mate_cents, admin_note');
+  if (!rf.error) (rf.data as any[]).forEach(r => {
+    refusals[r.job_id] = { kind: r.kind, status: r.status, agentName: r.agent_name, agency: r.agency, reason: r.reason, at: r.created_at,
+      refundCents: r.refund_cents ?? undefined, mateCents: r.mate_cents ?? undefined, adminNote: r.admin_note || undefined };
+  });
+
   // 문제 제기 (RLS: 의뢰인 본인·담당 Mate). 표가 없으면 건너뜀
   // 보완 단계 열(fix_*)은 supabase_disputes_v2.sql 실행 뒤에 생겨서 '*'로 읽어요.
   const disputes: Record<string, Dispute> = {};
@@ -160,6 +168,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       lng: r.lng ?? undefined,
       callContact: calls[r.id],
       authority: auths[r.id],
+      refusal: refusals[r.id],
       propertyType: r.property_type ?? undefined,
       bedrooms: r.bedrooms ?? undefined,
       bathrooms: r.bathrooms ?? undefined,
@@ -278,6 +287,33 @@ export async function createJob(j: NewJobInput, userId: string): Promise<string>
   }
   return id;
 }
+
+/** Mate: 중개인이 입장·촬영을 거부했다고 신고 (체크인 뒤) */
+export const reportRefusal = (jobId: string, kind: RefusalKind, agentName: string, agency: string, reason: string) =>
+  rpc('report_agent_refusal', { p_job: jobId, p_kind: kind, p_agent_name: agentName, p_agency: agency, p_reason: reason });
+
+/** 관리자: 중개인 거부 신고 목록 (주의 표시용 숫자 포함) */
+export interface AdminRefusal {
+  jobId: string; kind: RefusalKind; status: 'pending' | 'approved' | 'rejected'; agentName: string; agency: string; reason: string; at: string; resolvedAt: string | null;
+  agentConfirmed: boolean; adminNote: string; refundCents: number | null; mateCents: number | null; compStatus: 'none' | 'pending' | 'paid' | 'failed'; compError: string | null;
+  address: string; date: string; time: string; listingAgent: string; tier: string; priceCents: number; jobStatus: string;
+  requesterName: string; requesterEmail: string; mateName: string; mateEmail: string;
+  checkinAt: string | null; checkinDistanceM: number | null; payStatus: string | null; coupon: string | null; paidCents: number | null;
+  clientEntry90: number; mateEntry90: number; pairJobs: number; clientRefusals: number; mateRefusals: number;
+}
+export async function adminRefusals(): Promise<AdminRefusal[]> {
+  const rows = (ok(await db().rpc('admin_agent_refusals', { p_limit: 300 })) as any[]) ?? [];
+  return rows.map(r => ({
+    jobId: r.job_id, kind: r.kind, status: r.status, agentName: r.agent_name, agency: r.agency, reason: r.reason, at: r.created_at, resolvedAt: r.resolved_at,
+    agentConfirmed: !!r.agent_confirmed, adminNote: r.admin_note ?? '', refundCents: r.refund_cents, mateCents: r.mate_cents, compStatus: r.comp_status, compError: r.comp_error,
+    address: r.address, date: r.inspect_date, time: r.inspect_time, listingAgent: r.listing_agent ?? '', tier: r.tier, priceCents: r.price_cents, jobStatus: r.job_status,
+    requesterName: r.requester_name ?? '', requesterEmail: r.requester_email ?? '', mateName: r.mate_name ?? '', mateEmail: r.mate_email ?? '',
+    checkinAt: r.checkin_at, checkinDistanceM: r.checkin_distance_m, payStatus: r.pay_status, coupon: r.coupon, paidCents: r.paid_cents,
+    clientEntry90: r.client_entry_90d ?? 0, mateEntry90: r.mate_entry_90d ?? 0, pairJobs: r.pair_jobs ?? 0, clientRefusals: r.client_refusals ?? 0, mateRefusals: r.mate_refusals ?? 0,
+  }));
+}
+export const resolveRefusal = (jobId: string, action: 'approve' | 'reject' | 'retry_payout', note: string, agentConfirmed: boolean) =>
+  callFunction<{ status: string; comp_status?: string }>('resolve-refusal', { job_id: jobId, action, note, agent_confirmed: agentConfirmed });
 
 /** 인스펙션 대리 확인서 서명 (의뢰인 본인, Mate 점검 전) */
 export const signAuthority = (jobId: string, name: string) => rpc('sign_job_authority', { p_job: jobId, p_name: name });
@@ -424,7 +460,10 @@ export function subscribe(onChange: () => void) {
   const auths = db().channel('inspecmate-authorities')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'job_authorities' }, onChange)
     .subscribe();
-  return () => { db().removeChannel(ch); db().removeChannel(calls); db().removeChannel(auths); };
+  const refusalCh = db().channel('inspecmate-refusals')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'agent_refusals' }, onChange)
+    .subscribe();
+  return () => { db().removeChannel(ch); db().removeChannel(calls); db().removeChannel(auths); db().removeChannel(refusalCh); };
 }
 
 /** 앱 안 알림: 나에게 온 알림(새 의뢰·채팅·배정 등)이 생기면 바로 받기. 웹·Expo Go처럼 푸시가 안 되는 곳에서도 앱을 열어 두면 보여요 */

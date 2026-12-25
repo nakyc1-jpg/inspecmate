@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 
 import { MateAuthority } from '@/components/authority';
+import { MateRefusal } from '@/components/refusal';
 import { Field, ScorePicker } from '@/components/form';
 import { CancelledNote, MateCancel } from '@/components/cancel-booking';
 import { ReportForm } from '@/components/report-form';
@@ -18,7 +19,7 @@ import { canChat } from '@/lib/chat';
 import { DEFAULT_ROOMS, FEE, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, VIDEO, extrasOf, hasCall, hasVideo, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type CallContact, type Job, type Photo, type ReportVideo, type RoomKind } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { prefList, useSpokenT } from '@/lib/spoken';
-import { localDay } from '@/lib/domain';
+import { entryRefused, localDay } from '@/lib/domain';
 import { useJob, useStore } from '@/lib/store';
 
 export default function MateTask() {
@@ -89,10 +90,12 @@ export default function MateTask() {
         </>
       )}
       {mine && <CancelledNote job={job} />}
+      {mine && job.status !== 'checked_in' && job.refusal && <MateRefusal job={job} />}
       {mine && job.status === 'checked_in' && job.checkIn && (
         <>
           <Callout tone="green" icon={ICONS.pin}>{t('task.checkedInAt', { time: job.checkIn.time, note: checkinText(job.checkIn, t) })}</Callout>
-          <ReportForm job={job} />
+          <MateRefusal job={job} />
+          {!entryRefused(job) && <ReportForm job={job} />}
         </>
       )}
       {mine && job.report && <ReportView job={job} />}

@@ -139,7 +139,11 @@ export default function Me() {
         <>
           <T v="sec">{t('admin.sec')}</T>
           <Card style={{ paddingVertical: 4, gap: 0 }}>
-            <Pressable onPress={() => router.push('/admin')} accessibilityRole="link" style={styles.link}>
+            <Pressable onPress={() => router.push('/admin-reports')} accessibilityRole="link" style={styles.link}>
+              <T v="body" style={{ flex: 1 }}>{t('adminCR.title')}</T>
+              <Icon name={ICONS.chevron} color={C.muted} size={16} />
+            </Pressable>
+            <Pressable onPress={() => router.push('/admin')} accessibilityRole="link" style={[styles.link, { borderTopWidth: 1, borderTopColor: C.line }]}>
               <T v="body" style={{ flex: 1 }}>{t('admin.title')}</T>
               <Icon name={ICONS.chevron} color={C.muted} size={16} />
             </Pressable>

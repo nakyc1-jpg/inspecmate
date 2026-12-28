@@ -20,6 +20,8 @@ export const chatWritable = (job: Job) =>
 
 /** 서버가 연락처를 가린 자리 표시 (DB에 이 글자로 저장됨) */
 export const HIDDEN = '[contact hidden]';
+/** 관리자가 신고를 처리하며 가린 메시지 (DB에 이 글자로 저장됨) */
+export const REMOVED = '[message removed]';
 
 /* 데모용: 서버(SQL mask_contacts, chat_violation_reasons)와 같은 규칙. 실서비스는 서버가 합니다. */
 const STRONG = '(?:(?<![A-Za-z0-9])(?:kakao\\s*talk|kakao|katalk|ka\\s*talk|we\\s*chat|weixin|whats\\s*app|telegram|instagram|insta|facebook|snapchat|discord|skype|viber|tiktok)(?![A-Za-z])|카카오톡|카톡|카카오|위챗|웨이신|微信|라인|텔레그램|왓츠앱|왓츠업|왓챕|인스타그램|인스타|페이스북|페북|스냅챗|디스코드|스카이프|바이버|틱톡|아이디)';
@@ -63,6 +65,7 @@ export function looksOffApp(s: string) {
 const demo = new Map<string, Message[]>();
 const demoListeners = new Set<() => void>();
 let demoWarnings = 0;
+const demoBlocks = new Set<string>();
 const demoPush = (m: Message) => {
   demo.set(m.jobId, [...(demo.get(m.jobId) ?? []), m]);
   demoListeners.forEach(f => f());
@@ -79,6 +82,47 @@ export function useChat(job: Job | undefined) {
   /** 방금 보낸 메시지가 앱 밖 거래로 보이면: 지금까지 받은 경고 횟수 */
   const [warning, setWarning] = useState<number | null>(null);
   const dismissWarning = useCallback(() => setWarning(null), []);
+  /** 차단 상태: iBlocked = 내가 차단함, blocked = 어느 쪽이든 차단됨(메시지를 못 보내요) */
+  const [blockState, setBlockState] = useState(() => {
+    const on = !isLive && !!jobId && demoBlocks.has(jobId);
+    return { iBlocked: on, blocked: on };
+  });
+
+  useEffect(() => {
+    if (!jobId || !isLive) return;
+    let alive = true;
+    live.chatBlockState(jobId).then(s => { if (alive) setBlockState(s); });
+    return () => { alive = false; };
+  }, [jobId, isLive]);
+
+  /** 상대 차단 / 차단 풀기 */
+  const setBlocked = useCallback(async (on: boolean) => {
+    if (!jobId) return false;
+    try {
+      if (!isLive) { if (on) demoBlocks.add(jobId); else demoBlocks.delete(jobId); setBlockState({ iBlocked: on, blocked: on }); return true; }
+      await (on ? live.blockChatPartner(jobId) : live.unblockChatPartner(jobId));
+      setBlockState(await live.chatBlockState(jobId));
+      return true;
+    } catch (e) {
+      showToast(t('error', { msg: (e as Error).message }));
+      return false;
+    }
+  }, [jobId, isLive, showToast, t]);
+
+  /** 신고 (messageId 없으면 사람 신고). block이면 차단도 함께 */
+  const report = useCallback(async (messageId: string | null, reason: live.ReportReason, details: string, block: boolean) => {
+    if (!jobId) return false;
+    try {
+      if (isLive) {
+        await live.reportChat(jobId, messageId, reason, details, block);
+        if (block) setBlockState(await live.chatBlockState(jobId));
+      } else if (block) { demoBlocks.add(jobId); setBlockState({ iBlocked: true, blocked: true }); }
+      return true;
+    } catch (e) {
+      showToast(t('error', { msg: (e as Error).message }));
+      return false;
+    }
+  }, [jobId, isLive, showToast, t]);
 
   useEffect(() => {
     if (!jobId) return;
@@ -117,10 +161,12 @@ export function useChat(job: Job | undefined) {
       setMessages(ms => (ms.some(x => x.id === m.id) ? ms : [...ms, m]));
       return true;
     } catch (e) {
-      showToast(t('error', { msg: (e as Error).message }));
+      const msg = (e as Error).message;
+      if (/CHAT_BLOCKED/.test(msg)) { setBlockState(await live.chatBlockState(jobId)); showToast(t('chat.blockedToast')); }
+      else showToast(t('error', { msg }));
       return false;
     }
   }, [jobId, isLive, myId, demoOtherId, t, showToast]);
 
-  return { messages, loading, send, myId, warning, dismissWarning };
+  return { messages, loading, send, myId, warning, dismissWarning, blockState, setBlocked, report };
 }

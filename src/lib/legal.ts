@@ -11,7 +11,7 @@ export const BUSINESS = {
 };
 
 /** 문서가 바뀌면 날짜를 올려 주세요. 가입 시 사용자 정보(user metadata)에 함께 저장됩니다. */
-export const LEGAL_VERSION = '2026-12-25';
+export const LEGAL_VERSION = '2026-12-28';
 
 /** 점검 24시간 이내 의뢰인 취소 시 환불 비율 (%) */
 export const LATE_CANCEL_REFUND_PCT = 75;
@@ -71,6 +71,7 @@ const en: Record<LegalId, LegalDoc> = {
       { h: '8. Rules for everyone', p: [
         'Do not harass or threaten anyone, give false information, misuse other people’s personal information or break the law. Do not arrange to pay for, or be paid for, a job outside Inspecto once you have met through the app, including later jobs with the same person.',
         'To protect both sides, in-app chat opens once a job is paid, closes 7 days after the job is completed, and automatically hides phone numbers, email addresses and links. We may review flagged messages and suspend accounts that repeatedly try to move jobs or payments outside Inspecto.',
+        'We do not tolerate abusive, threatening, sexual, hateful or otherwise objectionable messages or users. Strong language is filtered automatically. You can report any message or person from the chat and block them; we review reports within 24 hours and may remove content and suspend or close the account responsible.',
       ] },
       { h: '9. Reports and content', p: [
         'Mates keep ownership of the photos and notes they upload, and give Inspecto and the Client a licence to use them to provide and improve the service and to help the Client decide about the property.',
@@ -240,6 +241,7 @@ const ko: Record<LegalId, LegalDoc> = {
       { h: '8. 모두가 지킬 규칙', p: [
         '괴롭힘·위협, 허위 정보, 타인 개인정보 오용, 불법 행위는 금지됩니다. 앱에서 만난 뒤 앱 밖에서 따로 돈을 주고받으며 의뢰를 진행하면 안 돼요. 같은 사람과의 다음 의뢰도 마찬가지예요.',
         '양쪽을 보호하기 위해 앱 채팅은 결제 후에 열리고, 의뢰 완료 7일 뒤 닫히며, 전화번호·이메일·링크는 자동으로 가려집니다. 표시된 메시지는 운영자가 확인할 수 있고, 의뢰나 결제를 반복해서 앱 밖으로 옮기려는 계정은 정지될 수 있어요.',
+        '욕설·위협·성적·혐오 표현 등 불쾌한 메시지나 이용자는 용납하지 않아요. 심한 욕설은 자동으로 가려져요. 채팅에서 메시지나 사람을 신고하고 차단할 수 있고, 신고는 24시간 안에 확인해 내용 삭제나 계정 정지·해지 조치를 할 수 있어요.',
       ] },
       { h: '9. 리포트와 콘텐츠', p: [
         'Mate가 올린 사진과 메모의 소유권은 Mate에게 있으며, Inspecto와 의뢰인이 서비스 제공·개선과 매물 판단을 위해 사용할 수 있도록 허락하는 것으로 봅니다.',
@@ -413,6 +415,7 @@ const ja: Record<LegalId, LegalDoc> = {
       { h: '8. すべての利用者へのルール', p: [
         '他人への嫌がらせや脅迫、虚偽の情報の提供、他人の個人情報の悪用、違法行為をしないでください。アプリで知り合った後に、Inspectoの外で依頼の支払いをしたり受け取ったりする約束をしないでください(同じ相手との後日の依頼も含みます)。',
         '双方を守るため、アプリ内チャットは依頼の支払い後に開き、依頼完了から7日後に閉じ、電話番号・メールアドレス・リンクを自動で非表示にします。当社は検出されたメッセージを確認し、依頼や支払いをInspectoの外に移そうと繰り返し試みるアカウントを停止することがあります。',
+        '暴言、脅し、性的・差別的な表現など、不快なメッセージや利用者を当社は一切容認しません。ひどい暴言は自動で非表示になります。チャットからメッセージや相手を通報・ブロックでき、通報は24時間以内に確認し、内容の削除やアカウントの停止・解約を行うことがあります。',
       ] },
       { h: '9. レポートとコンテンツ', p: [
         'Mateはアップロードした写真とメモの所有権を保持し、サービスの提供・改善と、依頼者が物件について判断するために、それらを利用する権利をInspectoと依頼者に許諾します。',
@@ -586,6 +589,7 @@ const zh: Record<LegalId, LegalDoc> = {
       { h: '8. 所有人都须遵守的规则', p: [
         '不得骚扰或威胁他人、提供虚假信息、滥用他人个人信息或违反法律。通过本应用认识后,不得约定在 Inspecto 之外为委托付款或收款,包括之后与同一人的委托。',
         '为保护双方,应用内聊天在委托付款后开启,在委托完成7天后关闭,并会自动隐藏电话号码、邮箱和链接。我们可能会查看被标记的消息,并停用多次试图把委托或付款转到 Inspecto 之外的账户。',
+        '我们不容忍辱骂、威胁、色情、仇恨或其他令人反感的消息和用户。严重的脏话会被自动隐藏。你可以在聊天中举报并屏蔽任何消息或用户;我们会在24小时内处理举报,并可能删除内容、停用或注销相关账户。',
       ] },
       { h: '9. 报告与内容', p: [
         'Mate 保留其上传的照片和备注的所有权,并授予 Inspecto 和委托人使用这些内容的许可,用于提供和改进服务,以及帮助委托人对房源作出决定。',
@@ -759,6 +763,7 @@ const es: Record<LegalId, LegalDoc> = {
       { h: '8. Reglas para todos', p: [
         'No acoses ni amenaces a nadie, no des información falsa, no hagas mal uso de los datos personales de otros ni infrinjas la ley. Una vez que se conocen por la app, no acuerden pagar ni cobrar un trabajo fuera de Inspecto, incluidos trabajos posteriores con la misma persona.',
         'Para proteger a ambas partes, el chat de la app se abre cuando se paga un trabajo, se cierra 7 días después de completarlo y oculta automáticamente teléfonos, correos y enlaces. Podemos revisar los mensajes marcados y suspender cuentas que intenten repetidamente llevar trabajos o pagos fuera de Inspecto.',
+        'No toleramos mensajes ni usuarios abusivos, amenazantes, sexuales, de odio u ofensivos. El lenguaje muy ofensivo se filtra automáticamente. Puedes denunciar cualquier mensaje o persona desde el chat y bloquearla; revisamos las denuncias en 24 horas y podemos eliminar el contenido y suspender o cerrar la cuenta responsable.',
       ] },
       { h: '9. Informes y contenido', p: [
         'Los Mates conservan la propiedad de las fotos y notas que suben, y otorgan a Inspecto y al Cliente una licencia para usarlas para prestar y mejorar el servicio y para ayudar al Cliente a decidir sobre la propiedad.',

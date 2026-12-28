@@ -4,10 +4,11 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { ChatSafety } from '@/components/chat-safety';
 import { Screen } from '@/components/screen';
 import { Button, Callout, ICONS, Icon, T } from '@/components/ui';
 import { C, F, R } from '@/constants/theme';
-import { CHAT_DAYS_AFTER_DONE, HIDDEN, canChat, chatWritable, useChat, type Message } from '@/lib/chat';
+import { CHAT_DAYS_AFTER_DONE, HIDDEN, REMOVED, canChat, chatWritable, useChat, type Message } from '@/lib/chat';
 import { setOpenScreen } from '@/lib/push';
 import { useJob, useStore } from '@/lib/store';
 import { Text } from '@/components/text';
@@ -16,7 +17,9 @@ export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
   const { mates, mode, live, t, fmtDate, markChatRead, profile } = useStore();
-  const { messages, loading, send, myId, warning, dismissWarning } = useChat(job);
+  const { messages, loading, send, myId, warning, dismissWarning, blockState, setBlocked, report } = useChat(job);
+  // 신고·차단 창: null = 닫힘, '' = 사람 신고/메뉴, 그 외 = 길게 누른 메시지 id
+  const [safety, setSafety] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null); // 보내기 전 고른 사진
@@ -36,7 +39,9 @@ export default function Chat() {
   // 내가 의뢰인이면 상대는 Mate, 아니면 의뢰인
   const iAmClient = live ? !!job.mine : mode === 'requester';
   const otherName = iAmClient ? mates[job.mateId ?? '']?.name ?? 'Mate' : job.requester || t('task.client');
-  const open = chatWritable(job);
+  const open = chatWritable(job) && !blockState.blocked;
+  const active = ['assigned', 'checked_in', 'reported', 'disputed'].includes(job.status);
+  const picked = safety ? messages.find(m => m.id === safety) : undefined;
 
   const canSend = (!!text.trim() || !!photo) && !sending;
 
@@ -59,7 +64,9 @@ export default function Chat() {
     if (!res.canceled && res.assets[0]) setPhoto(res.assets[0].uri);
   }
 
-  const footer = open && profile?.suspended ? <Callout tone="amber" icon={ICONS.lock}>{t('chat.suspended')}</Callout> : open ? (
+  const footer = blockState.blocked && chatWritable(job)
+    ? <Callout tone="amber" icon={ICONS.lock}>{blockState.iBlocked ? t('chat.iBlocked', { name: otherName }) : t('chat.blocked')}</Callout>
+    : open && profile?.suspended ? <Callout tone="amber" icon={ICONS.lock}>{t('chat.suspended')}</Callout> : open ? (
     <View style={{ gap: 8 }}>
     {photo && (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -100,9 +107,16 @@ export default function Chat() {
 
   return (
     <Screen back={t('back.list')} footer={footer} stickToBottom>
-      <View>
-        <T v="h2">{otherName}</T>
-        <T v="muted">{job.address}, {job.suburb} · {fmtDate(job.date)} {job.time}</T>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <T v="h2">{otherName}</T>
+          <T v="muted">{job.address}, {job.suburb} · {fmtDate(job.date)} {job.time}</T>
+        </View>
+        {canChat(job) && (
+          <Pressable onPress={() => setSafety('')} accessibilityRole="button" accessibilityLabel={t('chat.menu')} hitSlop={8} style={styles.menuBtn}>
+            <Text style={{ color: C.muted, fontSize: 13, fontWeight: '600' }}>{t('chat.menuShort')}</Text>
+          </Pressable>
+        )}
       </View>
       <Callout icon={ICONS.lock}>{t('chat.safety')}</Callout>
       {!open && <Callout tone="amber">{canChat(job) ? t('chat.closedDone', { days: CHAT_DAYS_AFTER_DONE }) : t('chat.closed')}</Callout>}
@@ -114,7 +128,8 @@ export default function Chat() {
           return (
             <View key={m.id} style={{ gap: 6 }}>
               {showDay && <T v="xs" style={{ textAlign: 'center', marginTop: 6 }}>{fmtDate(localDay(m.at))}</T>}
-              <Bubble m={m} mine={m.senderId === myId} hidden={t('chat.hidden')} onOpen={setViewing} />
+              <Bubble m={m} mine={m.senderId === myId} hidden={t('chat.hidden')} removed={t('chat.removed')} onOpen={setViewing}
+                onReport={m.senderId !== myId && m.body !== REMOVED ? () => setSafety(m.id) : undefined} reportLabel={t('rep.msgTitle')} />
             </View>
           );
         })}
@@ -131,6 +146,12 @@ export default function Chat() {
           </View>
         </View>
       </Modal>
+      {/* 신고·차단 */}
+      {safety !== null && <ChatSafety key={safety} visible onClose={() => setSafety(null)} name={otherName}
+        messageId={picked?.id ?? null} messagePreview={picked ? (picked.body || (picked.imageUri ? '📷' : '')).split(HIDDEN).join(t('chat.hidden')) : undefined}
+        active={active} iBlocked={blockState.iBlocked}
+        onReport={(reason, details, block) => report(picked?.id ?? null, reason, details, block)}
+        onBlock={setBlocked} />}
       {/* 사진 크게 보기 */}
       <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
         <Pressable style={styles.viewer} onPress={() => setViewing(null)} accessibilityRole="button" accessibilityLabel={t('chat.closePhoto')}>
@@ -146,9 +167,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const localTime = (iso: string) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 
-function Bubble({ m, mine, hidden, onOpen }: { m: Message; mine: boolean; hidden: string; onOpen: (uri: string) => void }) {
+function Bubble({ m, mine, hidden, removed, onOpen, onReport, reportLabel }: {
+  m: Message; mine: boolean; hidden: string; removed: string; onOpen: (uri: string) => void; onReport?: () => void; reportLabel: string;
+}) {
+  if (m.body === REMOVED) {
+    return (
+      <View style={[styles.bubble, mine ? styles.mine : styles.theirs, { opacity: 0.6 }]}>
+        <Text style={{ color: mine ? '#fff' : C.muted, fontSize: 14, fontStyle: 'italic' }}>{removed}</Text>
+      </View>
+    );
+  }
+  // 상대 메시지는 길게 누르면 신고할 수 있어요
   return (
-    <View style={[styles.bubble, mine ? styles.mine : styles.theirs, !!m.imageUri && { padding: 4 }]}>
+    <Pressable onLongPress={onReport} delayLongPress={400} disabled={!onReport}
+      accessibilityActions={onReport ? [{ name: 'longpress', label: reportLabel }] : undefined}
+      onAccessibilityAction={e => { if (e.nativeEvent.actionName === 'longpress') onReport?.(); }}
+      style={[styles.bubble, mine ? styles.mine : styles.theirs, !!m.imageUri && { padding: 4 }]}>
       {m.imageUri && (
         <Pressable onPress={() => onOpen(m.imageUri!)} accessibilityRole="imagebutton">
           <Image source={{ uri: m.imageUri }} style={styles.photo} resizeMode="cover" />
@@ -156,7 +190,7 @@ function Bubble({ m, mine, hidden, onOpen }: { m: Message; mine: boolean; hidden
       )}
       {!!m.body && <Text style={{ color: mine ? '#fff' : C.fg, fontSize: 15, lineHeight: 21, paddingHorizontal: m.imageUri ? 8 : 0 }}>{m.body.split(HIDDEN).join(hidden)}</Text>}
       <Text style={{ color: mine ? 'rgba(255,255,255,0.75)' : C.muted, fontSize: 11, alignSelf: 'flex-end', paddingHorizontal: m.imageUri ? 8 : 0 }}>{localTime(m.at)}</Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -168,6 +202,7 @@ const styles = StyleSheet.create({
   viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center', padding: 16 },
   dim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   warnBox: { width: '100%', maxWidth: 420, backgroundColor: C.surface, borderRadius: 16, padding: 20, gap: 12, alignItems: 'stretch' },
+  menuBtn: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   send: { backgroundColor: C.primary, borderRadius: R.input, paddingHorizontal: 16, paddingVertical: 11 },
   bubble: { maxWidth: '80%', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
   mine: { alignSelf: 'flex-end', backgroundColor: C.primary, borderBottomRightRadius: 4 },

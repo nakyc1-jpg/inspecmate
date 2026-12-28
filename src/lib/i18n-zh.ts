@@ -751,6 +751,8 @@ export const zh: Record<Key, string> = {
   'earn.history': '记录',
   'earn.entryComp': "中介拒绝进入的补偿",
   'earn.entryCompWait': "中介拒绝进入的补偿 · 正在准备付款",
+  'earn.lateComp': "委托人24小时内取消的补偿（25%）",
+  'earn.lateCompWait': "委托人24小时内取消的补偿（25%）· 正在准备付款",
 
   // Mate 일감 상세
   'task.notFound': '找不到此委托。',

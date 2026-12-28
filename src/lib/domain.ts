@@ -154,6 +154,8 @@ export interface Job {
   authority?: { name: string; signedAt: string; /** 서명한 확인서 문구 버전 (job_authorities.wording_version) */ version?: string };
   /** 중개인 거부 신고 (Mate가 현장에서). 의뢰인·담당 Mate에게만 옵니다 */
   refusal?: Refusal;
+  /** 의뢰인 24시간 안 취소로 Mate가 받는 보상 (Mate 본인에게만, my_cancel_payouts). paid = 송금 끝 */
+  lateComp?: { amount: number; paid: boolean };
   /** 매물 유형·방 개수 (의뢰 등록 때 입력. 예전 의뢰는 없음) */
   propertyType?: string;
   bedrooms?: number;

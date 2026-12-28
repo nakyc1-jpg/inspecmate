@@ -771,6 +771,8 @@ const en = {
   'earn.history': 'History',
   'earn.entryComp': "Compensation: agent refused entry",
   'earn.entryCompWait': "Compensation for refused entry · payment being prepared",
+  'earn.lateComp': "Late cancellation by the client (25%)",
+  'earn.lateCompWait': "Late cancellation by the client (25%) · payment being prepared",
 
   // Mate 일감 상세
   'task.notFound': "We couldn't find this job.",
@@ -1951,6 +1953,8 @@ const ko: Record<Key, string> = {
   'earn.history': '내역',
   'earn.entryComp': "중개인 입장 거부 보상",
   'earn.entryCompWait': "중개인 입장 거부 보상 · 지급 준비 중",
+  'earn.lateComp': "의뢰인 24시간 이내 취소 보상 (25%)",
+  'earn.lateCompWait': "의뢰인 24시간 이내 취소 보상 (25%) · 지급 준비 중",
 
   'task.notFound': '일감을 찾을 수 없어요.',
   'task.payout': '예상 수익',

@@ -28,8 +28,10 @@ Deno.serve(handler(async req => {
   if (!job || job.requester_id !== user.id) throw new HttpError(404, 'Job not found');
   if (job.status !== 'open' || job.paid) throw new HttpError(409, 'This job is no longer open');
 
-  const { data: applied } = await admin.from('applications').select('mate_id').eq('job_id', job_id).eq('mate_id', mate_id).maybeSingle();
+  const { data: applied } = await admin.from('applications').select('*').eq('job_id', job_id).eq('mate_id', mate_id).maybeSingle();
   if (!applied) throw new HttpError(409, 'This Mate has not applied');
+  // 의뢰를 고친 뒤 아직 "할 수 있어요"를 안 누른 Mate는 고를 수 없어요 (supabase_edit_reconfirm.sql)
+  if (Array.isArray(applied.reconfirm) && applied.reconfirm.length > 0) throw new HttpError(409, 'MATE_RECONFIRM: this Mate has not confirmed the changes yet');
   const { data: mate } = await admin.from('profiles').select('full_name').eq('id', mate_id).single();
 
   // 금액은 DB에 저장된 값(가격표·서버 계산)만 사용. 추가 요금 SQL 실행 전이면 0

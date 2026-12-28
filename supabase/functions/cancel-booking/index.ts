@@ -7,7 +7,8 @@
 // 응답: { status: 'cancelled', refund_cents, mate_cents }
 import { admin, handler, HttpError, json, releaseToMate, requireUser, stripe } from '../_shared/common.ts';
 
-type Kind = 'client' | 'mate' | 'no_show';
+// reschedule: 결제 뒤 의뢰인이 일정을 바꾸려 했는데 Mate가 못 간다고 함 → 의뢰인 취소, 언제든 전액 환불 (2026-12-28 YC)
+type Kind = 'client' | 'mate' | 'no_show' | 'reschedule';
 const HOUR = 3600e3;
 const LATE_HOURS = 24;       // 이 안에 의뢰인이 취소하면 75% 환불
 const CLIENT_REFUND = 0.75;
@@ -126,19 +127,21 @@ const MATE_WHY = ['sick', 'schedule', 'far', 'agent', 'other'];
 Deno.serve(handler(async req => {
   const user = await requireUser(req);
   const { job_id, kind, why, note } = await req.json() as { job_id: string; kind: Kind; why?: string | null; note?: string | null };
-  if (kind !== 'client' && kind !== 'mate' && kind !== 'no_show') throw new HttpError(400, 'Unknown kind');
+  if (kind !== 'client' && kind !== 'mate' && kind !== 'no_show' && kind !== 'reschedule') throw new HttpError(400, 'Unknown kind');
   // 취소 이유 (2026-12-23 YC). 모르는 값은 버리고, 메모는 300자까지
   const okWhy = kind === 'mate' ? MATE_WHY : kind === 'client' ? CLIENT_WHY : [];
+  const resched = kind === 'reschedule';
   const cancelWhy = why && okWhy.includes(why) ? why : null;
   const cancelNote = typeof note === 'string' && note.trim() ? note.trim().slice(0, 300) : null;
 
   const { data: job } = await admin.from('jobs')
-    .select('id, status, requester_id, mate_id, address, suburb, inspect_date, inspect_time').eq('id', job_id).maybeSingle();
+    .select('id, status, requester_id, mate_id, address, suburb, inspect_date, inspect_time' + (resched ? ', resched_state' : '')).eq('id', job_id).maybeSingle() as { data: Record<string, any> | null };
   if (!job) throw new HttpError(404, 'Job not found');
   const isClient = job.requester_id === user.id;
   const isMate = job.mate_id === user.id;
   if ((kind === 'mate' && !isMate) || (kind !== 'mate' && !isClient)) throw new HttpError(404, 'Job not found');
   if (job.status !== 'assigned') throw new HttpError(409, 'CANCEL_LOCKED');
+  if (resched && job.resched_state !== 'declined') throw new HttpError(409, 'RESCHEDULE_NOT_DECLINED');
 
   const start = startOf(job.inspect_date, job.inspect_time);
   const now = Date.now();
@@ -151,7 +154,8 @@ Deno.serve(handler(async req => {
 
   // 먼저 취소로 바꿔 두 번 처리되지 않게 해요 (체크인과 동시에 눌려도 한쪽만 성공)
   const reason = kind === 'client' ? (late ? 'client_late' : 'client') : kind;
-  const { data: claimed } = await admin.from('jobs').update({ status: 'cancelled', cancel_reason: reason, cancelled_at: new Date().toISOString() })
+  const patchExtra = resched ? { resched_date: null, resched_time: null, resched_state: null, resched_at: null } : {};
+  const { data: claimed } = await admin.from('jobs').update({ status: 'cancelled', cancel_reason: reason, cancelled_at: new Date().toISOString(), ...patchExtra })
     .eq('id', job.id).eq('status', 'assigned').select('id').maybeSingle();
   if (!claimed) throw new HttpError(409, 'CANCEL_LOCKED');
 
@@ -194,7 +198,7 @@ Deno.serve(handler(async req => {
   // 취소 이유 기록 (관리자만 봐요). 표가 아직 없어도 취소는 그대로 진행해요
   if (kind !== 'no_show') {
     const { error } = await admin.from('cancel_feedback').upsert({
-      job_id: job.id, user_id: user.id, role: kind, why: cancelWhy, note: cancelNote,
+      job_id: job.id, user_id: user.id, role: resched ? 'client' : kind, why: resched ? 'schedule' : cancelWhy, note: resched ? 'Mate could not make the new time' : cancelNote,
     });
     if (error) console.error('cancel_feedback insert failed', error.message);
   }
@@ -204,7 +208,7 @@ Deno.serve(handler(async req => {
     try { await releaseToMate(pay.id); } catch (e) { console.error('late-cancel payout failed', e); }
   }
 
-  if (kind === 'client') {
+  if (kind === 'client' || resched) {
     await notify(job.requester_id, late ? 'client_late_client' : 'client_full_client', job.id, `/job/${job.id}`, address, aud(refundCents));
     await notify(job.mate_id, late ? 'client_late_mate' : 'client_full_mate', job.id, `/task/${job.id}`, address, aud(mateCents));
   } else if (kind === 'mate') {

@@ -63,7 +63,7 @@ export async function getProfile(userId: string): Promise<Profile | null> {
 /** 내가 볼 수 있는 의뢰 전체 + 관련 Mate 프로필 (권한은 DB의 RLS가 걸러줌) */
 export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Record<string, Mate>; feeInfo: FeeInfo | null }> {
   const rows = ok(await db().from('jobs')
-    .select('*, requester:profiles!jobs_requester_id_fkey(full_name), applications(mate_id), reports(*), reviews(stars, body)')
+    .select('*, requester:profiles!jobs_requester_id_fkey(full_name), applications(*), reports(*), reviews(stars, body)')
     .order('created_at', { ascending: false })
     .limit(200)) as any[];
 
@@ -178,6 +178,8 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       photo: (r.photo_path && houseSigned[r.photo_path]) || r.photo_url || undefined,
       status: r.status as Status,
       applicants: (r.applications ?? []).map((a: { mate_id: string }) => a.mate_id),
+      reconfirm: reconfirmOf(r.applications),
+      resched: r.resched_state && r.resched_date ? { date: r.resched_date, time: r.resched_time, state: r.resched_state } : undefined,
       mateId: r.mate_id ?? undefined,
       paid: r.paid,
       checkIn: r.checkin_at ? { time: hhmm(r.checkin_at), note: r.checkin_note ?? '', distanceM: r.checkin_distance_m ?? null } : undefined,
@@ -237,6 +239,13 @@ export interface NewJobInput {
 }
 
 /** 의뢰 수정. 결제 전(open)에는 모두, 결제 뒤(assigned)에는 주소·서비스·침실 수를 뺀 나머지만 고칠 수 있어요(서버가 확인). */
+/** 지원자 중 다시 확인 안 한 Mate (supabase_edit_reconfirm.sql 전에는 항상 없음) */
+function reconfirmOf(apps: { mate_id: string; reconfirm?: string[] | null }[] | null | undefined) {
+  const out: Record<string, string[]> = {};
+  for (const a of apps ?? []) if (a.reconfirm?.length) out[a.mate_id] = a.reconfirm;
+  return Object.keys(out).length ? out : undefined;
+}
+
 export type JobEdit = Partial<Omit<NewJobInput, 'url' | 'photo' | 'photoUri'>>;
 
 /** 서버 함수 update_job 호출. 바뀐 것을 담당 Mate(또는 지원한 Mate)에게 알려요 */
@@ -462,8 +471,15 @@ export const bookWithCredit = (jobId: string, mateId: string) => rpc('book_with_
 export const boostJob = (jobId: string, cents: number) => rpc('boost_job', { p_job: jobId, p_cents: cents });
 
 /** 예약 뒤 취소: client(의뢰인) / mate(담당 Mate) / no_show(의뢰인이 노쇼 신고) */
-export const cancelBooking = (jobId: string, kind: 'client' | 'mate' | 'no_show', why?: string, note?: string) =>
+export const cancelBooking = (jobId: string, kind: 'client' | 'mate' | 'no_show' | 'reschedule', why?: string, note?: string) =>
   callFunction<{ status: 'cancelled'; reason: CancelReason; refund_cents: number; mate_cents: number }>('cancel-booking', { job_id: jobId, kind, why: why ?? null, note: note ?? null });
+
+/** Mate: 의뢰가 바뀐 뒤 그래도 할 수 있는지 (false = 지원 취소) */
+export const reconfirmApplication = (jobId: string, ok: boolean) => rpc('reconfirm_application', { p_job: jobId, p_ok: ok });
+/** 담당 Mate: 결제 뒤 일정 변경 요청에 답하기 */
+export const replyReschedule = (jobId: string, ok: boolean) => rpc('reply_reschedule', { p_job: jobId, p_ok: ok });
+/** 의뢰인: 일정 변경 요청 거두기 / 원래 일정으로 진행 */
+export const clearReschedule = (jobId: string) => rpc('clear_reschedule', { p_job: jobId });
 
 export const releasePayment = (jobId: string) =>
   callFunction<{ status: 'released' | 'release_pending' }>('release-payment', { job_id: jobId });

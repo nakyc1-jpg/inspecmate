@@ -84,7 +84,13 @@ interface Store {
   create: (job: NewJob) => Promise<string | null>;
   cancel: (jobId: string, why?: string, note?: string) => Promise<boolean>;
   /** 예약(결제) 뒤 취소. 결과 이유를 돌려줘요 (실패하면 null) */
-  cancelBooking: (jobId: string, kind: 'client' | 'mate' | 'no_show', why?: string, note?: string) => Promise<CancelReason | null>;
+  cancelBooking: (jobId: string, kind: 'client' | 'mate' | 'no_show' | 'reschedule', why?: string, note?: string) => Promise<CancelReason | null>;
+  /** Mate: 의뢰가 바뀐 뒤 그래도 할 수 있는지 답하기 (false = 지원 취소) */
+  reconfirm: (jobId: string, ok: boolean) => Promise<boolean>;
+  /** 담당 Mate: 결제 뒤 일정 변경 요청에 답하기 */
+  replyReschedule: (jobId: string, ok: boolean) => Promise<boolean>;
+  /** 의뢰인: 일정 변경 요청 거두기 / Mate가 못 간다고 한 뒤 원래 일정으로 진행 */
+  clearReschedule: (jobId: string) => Promise<boolean>;
   /** 의뢰인: 등록한 의뢰 고치기. 바뀐 내용은 담당 Mate(또는 지원한 Mate)에게 알림으로 가요 */
   update: (jobId: string, edit: live.JobEdit) => Promise<boolean>;
   apply: (jobId: string) => Promise<boolean>;
@@ -331,7 +337,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return r.reason;
       } catch (e) {
         const msg = (e as Error).message;
-        const known = /CANCEL_LOCKED/.test(msg) ? 'cb.locked' : /NO_SHOW_TOO_EARLY/.test(msg) ? 'cb.tooEarly'
+        const known = /CANCEL_LOCKED|RESCHEDULE_NOT_DECLINED/.test(msg) ? 'cb.locked' : /NO_SHOW_TOO_EARLY/.test(msg) ? 'cb.tooEarly'
           : /cancel-booking|Failed to send|404/i.test(msg) ? 'cb.needDeploy' : null;
         setToast(known ? tRef.current(known) : tRef.current('error', { msg }));
         return null;
@@ -339,6 +345,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     const j = jobs.find(x => x.id === jobId);
     const reason: CancelReason = kind === 'client' ? (j && isLateCancel(j) ? 'client_late' : 'client') : kind;
+    if (kind === 'reschedule') patch(jobId, { resched: undefined });
     patch(jobId, { status: 'cancelled', cancelReason: reason });
     return reason;
   }, [jobs, patch, refresh]);
@@ -361,11 +368,50 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const { date, time, ...rest } = edit;
     // 주소가 바뀌면 대리 확인서 서명을 지워요 (서버의 jobs_authority_address 트리거와 같게)
     const before = jobs.find(j => j.id === jobId);
+    // 서버 update_job과 같게: 결제 뒤 일정 변경은 Mate 답을 기다리고, 결제 전 중요한 변경은 지원자에게 다시 물어요
+    if (before && (before.paid || before.status === 'assigned') && (date || time)) {
+      const nd = date ?? before.date; const nt = time ?? before.time;
+      patch(jobId, { ...rest, resched: nd === before.date && nt === before.time ? undefined : { date: nd, time: nt, state: 'pending' }, editedAt: new Date().toISOString() });
+      return true;
+    }
+    if (before && !before.paid && before.applicants.length) {
+      const keys = [date || time ? 'when' : '', rest.address !== undefined || rest.suburb !== undefined ? 'address' : '',
+        rest.tier !== undefined ? 'tier' : '', rest.bedrooms !== undefined ? 'bedrooms' : ''].filter(Boolean);
+      if (keys.length) {
+        const rc = { ...(before.reconfirm ?? {}) };
+        for (const m of before.applicants) rc[m] = [...new Set([...(rc[m] ?? []), ...keys])];
+        patch(jobId, { reconfirm: rc });
+      }
+    }
     const moved = !!before && ((rest.address !== undefined && rest.address !== before.address) || (rest.suburb !== undefined && rest.suburb !== before.suburb));
     patch(jobId, { ...rest, ...(moved ? { authority: undefined } : {}), ...(date ? { date } : {}), ...(time ? { time } : {}),
       ...(rest.bedrooms !== undefined ? { surcharge: surchargeFor(rest.bedrooms) || undefined } : {}), editedAt: new Date().toISOString() });
     return true;
   }, [patch, refresh, jobs]);
+
+  const reconfirm = useCallback(async (jobId: string, ok: boolean) => {
+    if (LIVE) return run(() => live.reconfirmApplication(jobId, ok));
+    setJobs(js => js.map(j => {
+      if (j.id !== jobId) return j;
+      const rc = { ...(j.reconfirm ?? {}) };
+      delete rc[meId];
+      return { ...j, reconfirm: Object.keys(rc).length ? rc : undefined, applicants: ok ? j.applicants : j.applicants.filter(m => m !== meId) };
+    }));
+    return true;
+  }, [run, meId]);
+
+  const replyReschedule = useCallback(async (jobId: string, ok: boolean) => {
+    if (LIVE) return run(() => live.replyReschedule(jobId, ok));
+    setJobs(js => js.map(j => (j.id !== jobId || !j.resched ? j
+      : ok ? { ...j, date: j.resched.date, time: j.resched.time, resched: undefined } : { ...j, resched: { ...j.resched, state: 'declined' } })));
+    return true;
+  }, [run]);
+
+  const clearReschedule = useCallback(async (jobId: string) => {
+    if (LIVE) return run(() => live.clearReschedule(jobId));
+    patch(jobId, { resched: undefined });
+    return true;
+  }, [run, patch]);
 
   const apply = useCallback(async (jobId: string) => {
     if (LIVE) {
@@ -401,7 +447,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       return false;
     } catch (e) {
-      setToast(tRef.current('error', { msg: (e as Error).message }));
+      const msg = (e as Error).message;
+      setToast(/MATE_RECONFIRM/.test(msg) ? tRef.current('rc.waitToast') : tRef.current('error', { msg }));
       return null; // 오류 안내를 '결제 확인 중' 안내로 덮어쓰지 않도록
     }
   }, [refresh, jobs, promos.credits]);
@@ -630,10 +677,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, feeInfo, payoutOf, loading, refresh,
     mode, setMode, roles, addRole, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast, alert, dismissAlert, setJobEmail,
-    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, reportRefusal, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
+    create, cancel, cancelBooking, update, reconfirm, replyReschedule, clearReschedule, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, reportRefusal, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
   }), [session, authReady, profile, signOut, jobs, mates, meId, feeInfo, payoutOf, loading, refresh, mode, roles, addRole, lang, setLang, t, toast, alert, dismissAlert, setJobEmail,
-    create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, reportRefusal, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
+    create, cancel, cancelBooking, update, reconfirm, replyReschedule, clearReschedule, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, reportRefusal, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

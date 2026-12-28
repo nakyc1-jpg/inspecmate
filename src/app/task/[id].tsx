@@ -6,6 +6,7 @@ import { Linking, Platform, Pressable, View } from 'react-native';
 
 import { MateAuthority } from '@/components/authority';
 import { MateRefusal } from '@/components/refusal';
+import { MateReconfirm, MateReschedule } from '@/components/reconfirm';
 import { Field, ScorePicker } from '@/components/form';
 import { CancelledNote, MateCancel } from '@/components/cancel-booking';
 import { ReportForm } from '@/components/report-form';
@@ -49,6 +50,8 @@ export default function MateTask() {
       <HouseBanner uri={job.photo} />
       <Pill status={job.status} />
       <T v="h2">{job.address}, {job.suburb}</T>
+      <MateReconfirm job={job} />
+      <MateReschedule job={job} />
       <Card>
         <Row between>
           <T v="muted">{t('task.payout')}</T>

@@ -94,10 +94,10 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
 
   // 중개인 거부 신고 (RLS: 의뢰인·담당 Mate). 표가 없으면 건너뜀
   const refusals: Record<string, Refusal> = {};
-  const rf = await db().from('agent_refusals').select('job_id, kind, status, agent_name, agency, reason, created_at, refund_cents, mate_cents, admin_note');
+  const rf = await db().from('agent_refusals').select('job_id, kind, status, agent_name, agency, reason, created_at, refund_cents, mate_cents, admin_note, comp_status');
   if (!rf.error) (rf.data as any[]).forEach(r => {
     refusals[r.job_id] = { kind: r.kind, status: r.status, agentName: r.agent_name, agency: r.agency, reason: r.reason, at: r.created_at,
-      refundCents: r.refund_cents ?? undefined, mateCents: r.mate_cents ?? undefined, adminNote: r.admin_note || undefined };
+      refundCents: r.refund_cents ?? undefined, mateCents: r.mate_cents ?? undefined, adminNote: r.admin_note || undefined, compStatus: r.comp_status ?? undefined };
   });
 
   // 문제 제기 (RLS: 의뢰인 본인·담당 Mate). 표가 없으면 건너뜀

@@ -766,6 +766,8 @@ const en = {
   'earn.note': "Once the client confirms the report, Stripe sends your earnings to your Australian bank account automatically, usually within 2–4 business days.",
   'earn.breakdown': 'Job {price} · service fee {fee}',
   'earn.history': 'History',
+  'earn.entryComp': "Compensation: agent refused entry",
+  'earn.entryCompWait': "Compensation for refused entry · payment being prepared",
 
   // Mate 일감 상세
   'task.notFound': "We couldn't find this job.",
@@ -1939,6 +1941,8 @@ const ko: Record<Key, string> = {
   'earn.note': '의뢰인이 리포트를 확정하면 Stripe가 등록된 호주 은행 계좌로 자동 입금해요. 보통 영업일 기준 2~4일 걸려요.',
   'earn.breakdown': '의뢰 {price} · 서비스 수수료 {fee}',
   'earn.history': '내역',
+  'earn.entryComp': "중개인 입장 거부 보상",
+  'earn.entryCompWait': "중개인 입장 거부 보상 · 지급 준비 중",
 
   'task.notFound': '일감을 찾을 수 없어요.',
   'task.payout': '예상 수익',

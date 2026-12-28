@@ -8,13 +8,18 @@ import { ACTIVE_MATE_STATUSES, money, payout, type Job } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 
-const sum = (arr: Job[]) => +arr.reduce((a, j) => a + payout(j), 0).toFixed(2);
+/** 이 일감으로 Mate가 받는 돈. 중개인 거부가 승인됐으면 정해진 금액(촬영 거부 = 나머지의 80%, 입장 거부 = 가격의 50%) */
+const earning = (j: Job) => (j.refusal?.status === 'approved' && j.refusal.mateCents != null ? j.refusal.mateCents / 100 : payout(j));
+/** 중개인 입장 거부 보상 (일감은 취소됐지만 Inspecto가 따로 지급) */
+const entryComp = (j: Job) => j.status === 'cancelled' && j.refusal?.kind === 'entry' && j.refusal.status === 'approved';
+const sum = (arr: Job[]) => +arr.reduce((a, j) => a + earning(j), 0).toFixed(2);
 
 export default function MateEarnings() {
   const { jobs, mates, meId, t, fmtDate } = useStore();
   const mine = jobs.filter(j => j.mateId === meId && j.paid);
-  const paid = mine.filter(j => j.status === 'completed');
-  const pending = mine.filter(j => ACTIVE_MATE_STATUSES.includes(j.status));
+  // 입장 거부 보상은 송금이 끝난 뒤(paid)에만 받은 돈으로 보여요. 준비 중·실패면 보관 중 쪽에
+  const paid = mine.filter(j => j.status === 'completed' || (entryComp(j) && j.refusal?.compStatus === 'paid'));
+  const pending = mine.filter(j => ACTIVE_MATE_STATUSES.includes(j.status) || (entryComp(j) && j.refusal?.compStatus !== 'paid'));
   return (
     <Screen>
       <T v="h2">{t('earn.title')}</T>
@@ -30,9 +35,9 @@ export default function MateEarnings() {
           <Row key={j.id} between style={{ paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
             <View style={{ flex: 1 }}>
               <T v="small" style={{ fontWeight: '600' }} numberOfLines={1}>{j.address}, {j.suburb}</T>
-              <T v="xs">{fmtDate(j.date)} · {t(`status.${j.status}` as Key)}</T>
+              <T v="xs">{fmtDate(j.date)} · {entryComp(j) ? t(j.refusal?.compStatus === 'paid' ? 'earn.entryComp' : 'earn.entryCompWait') : t(`status.${j.status}` as Key)}</T>
             </View>
-            <T v="small" style={{ fontWeight: '600', color: j.status === 'completed' ? C.green : C.muted }}>+{money(payout(j))}</T>
+            <T v="small" style={{ fontWeight: '600', color: paid.includes(j) ? C.green : C.muted }}>+{money(earning(j))}</T>
           </Row>
         ))}
       </Card>

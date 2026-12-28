@@ -746,6 +746,8 @@ export const ja: Record<Key, string> = {
   'earn.note': '依頼者がレポートを確定すると、報酬はStripeからオーストラリアの銀行口座に自動で振り込まれます。通常2〜4営業日です。',
   'earn.breakdown': '依頼 {price} · サービス手数料 {fee}',
   'earn.history': '履歴',
+  'earn.entryComp': "不動産会社の入室拒否による補償",
+  'earn.entryCompWait': "入室拒否の補償 · 支払い準備中",
 
   // Mate 일감 상세
   'task.notFound': 'この依頼が見つかりませんでした。',

@@ -746,6 +746,8 @@ export const es: Record<Key, string> = {
   'earn.note': 'Cuando el cliente confirma el informe, Stripe envía tus ganancias automáticamente a tu cuenta bancaria australiana, normalmente en 2–4 días hábiles.',
   'earn.breakdown': 'Trabajo {price} · comisión de servicio {fee}',
   'earn.history': 'Historial',
+  'earn.entryComp': "Compensación: el agente negó la entrada",
+  'earn.entryCompWait': "Compensación por entrada negada · pago en preparación",
 
   // Mate 일감 상세
   'task.notFound': 'No encontramos este trabajo.',

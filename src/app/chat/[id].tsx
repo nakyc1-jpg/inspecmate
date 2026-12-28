@@ -119,7 +119,8 @@ export default function Chat() {
         )}
       </View>
       <Callout icon={ICONS.lock}>{t('chat.safety')}</Callout>
-      {!open && <Callout tone="amber">{canChat(job) ? t('chat.closedDone', { days: CHAT_DAYS_AFTER_DONE }) : t('chat.closed')}</Callout>}
+      {/* 차단으로 막힌 채팅은 아래 입력창 자리의 차단 안내만 보여요. 이 안내는 취소됐거나 완료 7일이 지났을 때만 */}
+      {!chatWritable(job) && <Callout tone="amber">{canChat(job) ? t('chat.closedDone', { days: CHAT_DAYS_AFTER_DONE }) : t('chat.closed')}</Callout>}
       {loading && <ActivityIndicator color={C.primary} />}
       {!loading && messages.length === 0 && open && <T v="muted" style={{ textAlign: 'center' }}>{t('chat.empty', { name: otherName })}</T>}
       <View style={{ gap: 6 }}>

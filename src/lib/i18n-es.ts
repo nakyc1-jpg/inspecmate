@@ -112,7 +112,7 @@ export const es: Record<Key, string> = {
   'chat.closePhoto': 'Toca para cerrar',
   'chat.safety': 'Haz los pagos y reservas dentro de Inspecto, donde tu pago está protegido. Los teléfonos, correos, enlaces e IDs de mensajería se ocultan automáticamente, y acordar trabajos fuera de la app puede llevar a la suspensión de la cuenta.',
   'chat.empty': 'Aún no hay mensajes. Saluda a {name} y cuéntale lo que deba saber.',
-  'chat.closed': 'Este chat está cerrado porque la solicitud se canceló.',
+  'chat.closed': 'Este chat está cerrado porque la solicitud se canceló. Puedes seguir leyendo los mensajes anteriores.',
   'chat.closedDone': 'Este chat se cerró {days} días después de completar el trabajo. Todavía puedes leer los mensajes anteriores.',
   'chat.hidden': '[contacto oculto]',
   'chat.maskedToast': 'Se ocultaron los datos de contacto. Haz las reservas y pagos en Inspecto.',

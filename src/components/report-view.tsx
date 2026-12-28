@@ -33,6 +33,8 @@ export function answerFull(def: ItemDef, x: Answer, t: TFn, lang?: Lang) {
     // 날짜 항목: 'YYYY-MM-DD' → "2027년 1월 15일", 'NOW' → "바로 입주 가능" (예전 리포트의 직접 입력 글은 그대로)
     if (def.type === 'date' && x.v === 'NOW') return t('ck.dateNow');
     if (def.type === 'date' && isIsoDate(x.v) && lang) return formatFullDate(x.v!, lang);
+    // 예전 리포트의 도보 시간 숫자 입력 (예: "10") → "10분"
+    if (def.id === 'transport' && /^\s*\d{1,3}\s*$/.test(x.v ?? '')) return t('ck.walkMin', { n: x.v!.trim() });
     return x.v ?? '';
   }
   const s = answerText(def, x.a, t);

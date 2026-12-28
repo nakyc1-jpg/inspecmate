@@ -420,7 +420,9 @@ function ItemRow({ room, def, x, star, optional, photos, onSet, onPhoto, onRemov
 }) {
   const { t } = useStore();
   const bad = isBad(def, x?.a);
-  const pick = (a: string) => onSet(x?.a === a ? null : { a });
+  // 도보 시간은 역 이름 메모를 남겨 둠 (다른 답으로 바꿔도)
+  const keepNote = def.id === 'transport' && x?.note ? { note: x.note } : {};
+  const pick = (a: string) => onSet(x?.a === a ? null : { a, ...keepNote });
   const label = (a: string) => (def.type === 'level' ? t(`scale.${def.scale}.${a}` as Key) : def.type === 'choice' ? t(`opt.${a}` as Key) : t(`ans.${a}` as Key));
   return (
     <View style={{ gap: 6, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.line }}>
@@ -446,6 +448,9 @@ function ItemRow({ room, def, x, star, optional, photos, onSet, onPhoto, onRemov
           <Chip tone="muted" label={t('ans.NOT_CHECKED')} on={x?.a === NOT_CHECKED} onPress={() => pick(NOT_CHECKED)} />
           {def.na && <Chip tone="muted" label={t('ans.NA')} on={x?.a === NA} onPress={() => pick(NA)} />}
         </View>
+      )}
+      {def.id === 'transport' && x && x.a !== NOT_CHECKED && x.a !== 'TEXT' && (
+        <Field placeholder={t('ck.transportNotePh')} value={x.note ?? ''} onChangeText={v => onSet({ ...x, note: v || undefined })} style={{ paddingVertical: 8 }} />
       )}
       {bad && x && (
         <View style={{ gap: 6, backgroundColor: C.redTint, borderRadius: 10, padding: 10 }}>

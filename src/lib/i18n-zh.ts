@@ -746,6 +746,8 @@ export const zh: Record<Key, string> = {
   'earn.note': '委托人确认报告后,Stripe 会自动把收入转到你的澳大利亚银行账户,通常需要2–4个工作日。',
   'earn.breakdown': '委托 {price} · 服务费 {fee}',
   'earn.history': '记录',
+  'earn.entryComp': "中介拒绝进入的补偿",
+  'earn.entryCompWait': "中介拒绝进入的补偿 · 正在准备付款",
 
   // Mate 일감 상세
   'task.notFound': '找不到此委托。',

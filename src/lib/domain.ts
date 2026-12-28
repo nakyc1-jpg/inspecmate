@@ -35,6 +35,8 @@ export type RefusalKind = 'filming' | 'entry';
 export interface Refusal {
   kind: RefusalKind; status: 'pending' | 'approved' | 'rejected'; agentName: string; agency: string; reason: string; at: string;
   refundCents?: number; mateCents?: number; adminNote?: string;
+  /** 입장 거부 보상 송금 상태 (Inspecto → Mate). paid가 아니면 아직 받은 돈이 아니에요 */
+  compStatus?: 'none' | 'pending' | 'paid' | 'failed';
 }
 /** 촬영만 거부: 의뢰인 25% 환불, Mate는 나머지의 80%. 입장 거부: 의뢰인 100% 환불, Mate에게 가격의 50% (Inspecto 부담) */
 export const REFUSAL = { FILMING_REFUND: 0.25, ENTRY_MATE_SHARE: 0.5 } as const;

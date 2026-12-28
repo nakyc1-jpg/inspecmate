@@ -442,7 +442,7 @@ function demoChecklist(): Checklist {
   put('property', {
     streetNoise: A('HIGH', { sev: 'caution', note: 'Buses on Grey St are easy to hear with the windows open. Fine with them closed.' }),
     signal: 'HIGH', nbn: 'FTTP', furnished: 'UNFURNISHED', flyscreens: 'FLY_SOME', smell: 'NONE', listing: 'NONE', visitors: 'V6_15',
-    transport: A('TEXT', { v: '3 min to South Brisbane station' }), shops: A('TEXT', { v: 'Woolworths 5 min walk' }), streetParking: 'LOW', construction: 'NONE', smoke: 'YES',
+    transport: A('WALK_5', { note: 'South Brisbane station' }), shops: A('TEXT', { v: 'Woolworths 5 min walk' }), streetParking: 'LOW', construction: 'NONE', smoke: 'YES',
   });
   put('agent', {
     available: A('TEXT', { v: addDays(30) }), deadline: A('TEXT', { v: addDays(4) }), pets: 'PETS_ASK', water: 'WATER_TENANT',

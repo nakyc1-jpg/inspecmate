@@ -103,7 +103,8 @@ export const TEMPLATES: Record<SectionKind, ItemDef[]> = {
     choice('furnished', ['UNFURNISHED', 'PARTLY', 'FURNISHED'], true),
     // 방충망 유무 (2026-12-18 YC)
     choice('flyscreens', ['FLY_ALL', 'FLY_SOME', 'FLY_NONE'], true), issue('smell', true, { noPhoto: true }), choice('visitors', ['V1_5', 'V6_15', 'V16'], true),
-    text('transport'), issue('listing', false, { noPhoto: true }),
+    // 대중교통까지 도보: 눌러서 고르기 (2026-12-28 YC). 예전 리포트의 직접 입력 값(a='TEXT')도 그대로 보여요
+    choice('transport', ['WALK_5', 'WALK_10', 'WALK_15', 'WALK_20', 'WALK_30', 'WALK_30_PLUS']), issue('listing', false, { noPhoto: true }),
     P(text('shops')), P(level('streetParking', 'ease')), P(issue('construction')), P(has('smoke')),
   ],
   agent: [

@@ -423,6 +423,7 @@ export const ja: Record<Key, string> = {
   'rf.mateEntryOk': "入室拒否が承認されました。{amount} を受け取れます。ノーショーにはなりません。",
   'rf.mateRejected': "拒否の報告は承認されませんでした。レポートを続けてください。",
   'rf.clientPendingFilming': "{who} が撮影を断りました。Mateがチェックリストとメモでレポートを仕上げています。確認のうえ25%を返金します。",
+  'rf.clientPendingFilmingDone': "{who}が撮影を断ったため、Mateは写真・動画なしでチェックリストとメモのレポートを送りました。確認後に25%を返金します。",
   'rf.clientPendingEntry': "{who} がMateの入室を断りました。確認のうえ、承認されたら全額返金します。",
   'rf.clientFilmingOk': "撮影拒否のため {amount} を返金しました。",
   'rf.clientEntryOk': "入室拒否のため全額返金しました。",

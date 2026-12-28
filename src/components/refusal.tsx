@@ -77,7 +77,7 @@ export function ClientRefusal({ job }: { job: Job }) {
   }
   return (
     <Callout tone="amber" icon={ICONS.info}>
-      {t(r.kind === 'entry' ? 'rf.clientPendingEntry' : 'rf.clientPendingFilming', { who })}
+      {t(r.kind === 'entry' ? 'rf.clientPendingEntry' : job.report ? 'rf.clientPendingFilmingDone' : 'rf.clientPendingFilming', { who })}
     </Callout>
   );
 }

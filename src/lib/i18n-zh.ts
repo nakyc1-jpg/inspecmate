@@ -423,6 +423,7 @@ export const zh: Record<Key, string> = {
   'rf.mateEntryOk': "拒绝进入已通过。你将获得 {amount},不算未到场。",
   'rf.mateRejected': "你的拒绝报告未通过,请继续完成报告。",
   'rf.clientPendingFilming': "{who} 不允许拍摄。Mate 正在用清单和备注完成报告。核实后退款25%。",
+  'rf.clientPendingFilmingDone': "{who}不允许拍摄，所以 Mate 只用检查清单和备注提交了报告。我们核实后会退还 25%。",
   'rf.clientPendingEntry': "{who} 没有让 Mate 进入。核实通过后会全额退款。",
   'rf.clientFilmingOk': "因拒绝拍摄,已退款 {amount}。",
   'rf.clientEntryOk': "因中介拒绝进入,已全额退款。",

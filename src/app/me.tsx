@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { FeeTierRow } from '@/components/fee-tier';
 import { Checkbox, Chip } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/text';
@@ -74,6 +75,7 @@ export default function Me() {
           </View>
         </Row>
       </Card>
+      {isMate && <FeeTierRow />}
 
       {live && !roles.includes('mate') && (
         <Card>

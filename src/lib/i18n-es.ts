@@ -812,7 +812,7 @@ export const es: Record<Key, string> = {
   'fee.top': 'Estás en el nivel más alto. ¡Buen trabajo!',
   'fee.noShow': 'Estás en Inicial hasta el {date} por una ausencia reciente.',
   'fee.locked': 'La comisión de cada trabajo se fija al postularte y después solo puede bajar, nunca subir.',
-  'fee.keep': 'Te quedas el {keep}%',
+  'fee.tierTitle': 'Mate {tier}',
   'fee.feeLine': 'Comisión {fee}%',
   'fee.statDone': 'Completados',
   'fee.statRating': 'Valoración',

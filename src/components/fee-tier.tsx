@@ -1,5 +1,5 @@
 // Mate 등급별 운영 수수료 카드 (수익 화면). 2026-12-28 YC 결정: 시작 20% · 실버 18% · 골드 15% · 플래티넘 12.5%
-// 한눈에 보이게: 위에 등급 배지 + 내 몫(큰 글씨), 가운데 완료·별점·다음 등급까지, 아래 단계별 진행 막대
+// 한눈에 보이게: 위에 등급 메달 + 등급 이름(큰 글씨)·운영 수수료, 가운데 완료·별점·다음 등급까지, 아래 단계별 진행 막대
 import { StyleSheet, Text, View } from 'react-native';
 
 import { C, F, R, S } from '@/constants/theme';
@@ -41,12 +41,8 @@ export function FeeTierCard() {
         <View style={[st.medal, { backgroundColor: color }]}>
           <Text style={st.medalStar}>★</Text>
         </View>
-        <View style={{ flex: 1, gap: 6 }}>
-          <View style={st.badge}>
-            <Text style={st.badgeLeft}>★ Mate</Text>
-            <Text style={[st.badgeRight, { backgroundColor: color }]}>{name(tier.id)}</Text>
-          </View>
-          <Text style={st.keep}>{t('fee.keep', { keep: pctOf(1 - feeInfo.rate) })}</Text>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={st.keep}>{t('fee.tierTitle', { tier: name(tier.id) })}</Text>
           <Text style={st.feeLine}>{t('fee.feeLine', { fee: pctOf(feeInfo.rate) })}</Text>
         </View>
       </View>
@@ -125,11 +121,8 @@ const st = StyleSheet.create({
   head: { backgroundColor: C.navy, flexDirection: 'row', alignItems: 'center', gap: S.lg, padding: S.lg },
   medal: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: C.accent },
   medalStar: { color: '#fff', fontSize: 30, lineHeight: 34 },
-  badge: { flexDirection: 'row', alignSelf: 'flex-start', borderRadius: 6, overflow: 'hidden' },
-  badgeLeft: { backgroundColor: '#061512', color: '#fff', fontFamily: F.semibold, fontSize: 13, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeRight: { color: '#fff', fontFamily: F.semibold, fontSize: 13, paddingHorizontal: 10, paddingVertical: 3 },
   keep: { color: '#fff', fontFamily: F.display, fontSize: 28, lineHeight: 34 },
-  feeLine: { color: C.navyMuted, fontFamily: F.medium, fontSize: 14 },
+  feeLine: { color: C.navyMuted, fontFamily: F.medium, fontSize: 15 },
   stats: { flexDirection: 'row', alignItems: 'center', paddingVertical: S.md, borderBottomWidth: 1, borderBottomColor: C.line },
   divider: { width: 1, alignSelf: 'stretch', backgroundColor: C.line },
   statLabel: { color: C.muted, fontFamily: F.regular, fontSize: 12 },

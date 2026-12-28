@@ -812,7 +812,7 @@ export const zh: Record<Key, string> = {
   'fee.top': '你已经是最高等级啦,辛苦了!',
   'fee.noShow': '因最近有未到场记录,{date}前为起步等级。',
   'fee.locked': '每单的服务费在你申请时确定,之后只会降不会涨。',
-  'fee.keep': '你得 {keep}%',
+  'fee.tierTitle': '{tier} Mate',
   'fee.feeLine': '服务费 {fee}%',
   'fee.statDone': '已完成',
   'fee.statRating': '评分',

@@ -812,7 +812,7 @@ export const ja: Record<Key, string> = {
   'fee.top': '最高ランクです。いつもありがとうございます!',
   'fee.noShow': '最近のノーショー記録のため、{date}までスタートランクです。',
   'fee.locked': '依頼ごとの手数料は応募時に決まり、その後は下がることはあっても上がりません。',
-  'fee.keep': '受取 {keep}%',
+  'fee.tierTitle': '{tier} Mate',
   'fee.feeLine': '手数料 {fee}%',
   'fee.statDone': '完了',
   'fee.statRating': '評価',

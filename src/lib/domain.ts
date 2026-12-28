@@ -153,6 +153,8 @@ export interface Job {
   review?: { stars: number; text: string };
   /** 상대방이 보낸 마지막 채팅 메시지 시각 (ISO). 새 메시지 표시용 */
   lastMessageAt?: string;
+  /** 이 채팅을 마지막으로 읽은 시각 (ISO, 서버 기록). 다른 기기에서 읽은 것도 반영돼요 */
+  readAt?: string;
   /** 의뢰가 완료된 시각 (ISO). 완료 7일 뒤 채팅이 닫힙니다 */
   completedAt?: string;
   /** Premium 영상통화 연락처. 의뢰인 본인과, 점검 전·점검 중인 담당 Mate에게만 옵니다 */

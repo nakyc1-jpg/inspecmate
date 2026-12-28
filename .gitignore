@@ -46,3 +46,7 @@ example
 .env
 supabase/functions/.env
 supabase/.temp/
+
+# Firebase 서비스 계정 키 (비밀, expo.dev Credentials에만 올려요)
+*firebase-adminsdk*.json
+*service-account*.json

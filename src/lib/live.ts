@@ -8,7 +8,7 @@ import { parseSpoken, type SpokenId } from './domain';
 import type { BadgeId, CallApp, CancelReason, Refusal, RefusalKind, CallContact, Credit, Dispute, DisputeCategory, FeeInfo, FeeTierId, Job, Mate, MateReview, Photo, Promos, Report, Status, TierId } from './domain';
 import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
-export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; /** Mate가 할 수 있는 언어 */ mateLangs: SpokenId[]; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean; /** Mate: 새 의뢰 알림을 이메일로도 받기 (supabase_mate_alerts.sql 실행 뒤 생기는 칸, 없으면 undefined) */ jobEmail?: boolean }
+export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; /** Mate가 할 수 있는 언어 */ mateLangs: SpokenId[]; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean; /** Mate: 새 의뢰 알림을 이메일로도 받기 (supabase_mate_alerts.sql 실행 뒤 생기는 칸, 없으면 undefined) */ jobEmail?: boolean; /** 5분 동안 안 읽은 채팅 메시지를 메일로 받기 (supabase_chat_unread_email.sql 실행 뒤 생기는 칸) */ chatEmail?: boolean }
 
 const db = (): SupabaseClient => {
   if (!supabase) throw new Error('Supabase is not configured');
@@ -57,7 +57,7 @@ export async function getProfile(userId: string): Promise<Profile | null> {
   ]);
   const row = ok(p) as (Omit<Profile, 'payouts_enabled' | 'mateLangs'> & { mate_langs?: string }) | null;
   // lang 열은 채팅·푸시 SQL을 실행한 뒤에 생깁니다. 없어도 동작하도록 select('*')로 읽습니다.
-  return row && { id: row.id, full_name: row.full_name, is_mate: row.is_mate, lang: row.lang, mateLangs: parseSpoken(row.mate_langs), is_admin: !!row.is_admin, suspended: !!row.suspended, jobEmail: (row as { job_email?: boolean }).job_email, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
+  return row && { id: row.id, full_name: row.full_name, is_mate: row.is_mate, lang: row.lang, mateLangs: parseSpoken(row.mate_langs), is_admin: !!row.is_admin, suspended: !!row.suspended, jobEmail: (row as { job_email?: boolean }).job_email, chatEmail: (row as { chat_email?: boolean }).chat_email, payouts_enabled: !!(ok(acct) as { payouts_enabled: boolean } | null)?.payouts_enabled };
 }
 
 /** 내가 볼 수 있는 의뢰 전체 + 관련 Mate 프로필 (권한은 DB의 RLS가 걸러줌) */
@@ -217,6 +217,13 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
     .order('created_at', { ascending: false }).limit(500);
   if (!msgs.error) (msgs.data as { job_id: string; created_at: string }[]).forEach(m => { lastMsg[m.job_id] ??= m.created_at; });
   jobs.forEach(j => { j.lastMessageAt = lastMsg[j.id]; });
+  // 서버에 저장된 읽음 시각 (다른 기기에서 읽은 것 포함). 안 읽은 메시지 메일 SQL 실행 전이면 표가 없어서 건너뜁니다.
+  const cr = await db().from('chat_reads').select('job_id, read_at').eq('user_id', userId);
+  if (!cr.error) {
+    const readAt: Record<string, string> = {};
+    (cr.data as { job_id: string; read_at: string | null }[]).forEach(r => { if (r.read_at) readAt[r.job_id] = r.read_at; });
+    jobs.forEach(j => { j.readAt = readAt[j.id]; });
+  }
 
   const ids = [...new Set([userId, ...jobs.flatMap(j => [...j.applicants, ...(j.mateId ? [j.mateId] : [])])])];
   const profs = ok(await db().from('profiles').select('*').in('id', ids)) as ProfileRow[];
@@ -533,6 +540,16 @@ export async function loadMateReviews(mateId: string): Promise<MateReview[]> {
 
 export async function saveJobEmail(userId: string, on: boolean) {
   ok(await db().from('profiles').update({ job_email: on }).eq('id', userId));
+}
+
+/** 안 읽은 채팅 메시지 메일 켜기/끄기 (의뢰인·Mate 모두) */
+export async function saveChatEmail(userId: string, on: boolean) {
+  ok(await db().from('profiles').update({ chat_email: on }).eq('id', userId));
+}
+
+/** 채팅을 읽었다고 서버에 알려요 (5분 안 읽은 메시지 메일을 안 보내게). SQL 실행 전이면 조용히 무시 */
+export async function markChatReadServer(jobId: string) {
+  await db().rpc('mark_chat_read', { p_job: jobId });
 }
 
 /** Mate가 할 수 있는 언어 저장 (예: 'en,ko') */

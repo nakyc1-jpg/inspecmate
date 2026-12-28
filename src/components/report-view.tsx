@@ -86,7 +86,7 @@ function ChecklistReport({ job }: { job: Job }) {
         <View style={{ gap: 2, flex: 1 }}>
           <T v="sec">{t('report.title')}</T>
           <T v="xs">{t('report.times', { checkin: job.checkIn?.time ?? '-', submitted: r.submittedAt })}</T>
-          <T v="xs">{t('rv.stats', { issues: issues.length, photos: r.photos.length })}</T>
+          <T v="xs">{t('rv.stats', { issues: issues.length, photos: r.photos.filter(p => p.uri).length })}</T>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <T v="big">{avg.toFixed(1)}</T>

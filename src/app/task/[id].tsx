@@ -64,7 +64,7 @@ export default function MateTask() {
           [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
           ...(job.km != null ? [[t('task.distance'), `${job.km} km`] as [string, string]] : []),
           [t('job.service'), `${t(`tier.${tier.id}` as Key)} · ${t(`tier.${tier.id}.desc` as Key)}`],
-          [t('job.agent'), job.agent],
+          [t('job.agent'), job.agent.replace(/[·\s]/g, '') ? job.agent : t('job.agentNoneMate')],
           [t('task.client'), job.requester],
           ...(factsLine(job, t) ? [[t('job.property'), factsLine(job, t)!] as [string, string]] : []),
           ...(job.notes ? [[t('job.notes'), job.notes] as [string, string]] : []),

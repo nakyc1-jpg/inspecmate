@@ -18,7 +18,7 @@ import { SPOKEN_NATIVE, useSpokenT } from '@/lib/spoken';
 import { useStore } from '@/lib/store';
 
 export default function Me() {
-  const { t, lang, setLang, live, session, profile, mates, meId, isMate, signOut, mode, setMode, roles, addRole, setMateLangs, showToast, setJobEmail } = useStore();
+  const { t, lang, setLang, live, session, profile, mates, meId, isMate, signOut, mode, setMode, roles, addRole, setMateLangs, showToast, setJobEmail, setChatEmail } = useStore();
   const [adding, setAdding] = useState(false);
   /** 가입 때 고르지 않은 역할 켜기 → 그 역할 첫 화면으로 */
   async function startRole(r: 'client' | 'mate') {
@@ -114,15 +114,24 @@ export default function Me() {
         </View>
       )}
 
-      {/* 새 의뢰 이메일 알림 (일감 찾기 > 알림 위치와 같은 설정) */}
-      {isMate && profile?.jobEmail !== undefined && (
+      {/* 이메일 알림: 안 읽은 채팅 메시지(모두) + 새 의뢰(Mate, 일감 찾기 > 알림 위치와 같은 설정) */}
+      {(profile?.chatEmail !== undefined || (isMate && profile?.jobEmail !== undefined)) && (
         <View style={{ gap: 8 }}>
           <T v="sec">{t('me.alerts')}</T>
-          <Card style={{ gap: 4 }}>
-            <Checkbox checked={!!profile.jobEmail} label={t('alertArea.email')}
-              onChange={async on => { if (await setJobEmail(on)) showToast(t(on ? 'alertArea.emailOn' : 'alertArea.emailOff')); }} />
-            <T v="xs">{t('alertArea.emailHint')}</T>
-          </Card>
+          {profile?.chatEmail !== undefined && (
+            <Card style={{ gap: 4 }}>
+              <Checkbox checked={!!profile.chatEmail} label={t('me.chatEmail')}
+                onChange={async on => { if (await setChatEmail(on)) showToast(t(on ? 'alertArea.emailOn' : 'alertArea.emailOff')); }} />
+              <T v="xs">{t('me.chatEmailHint')}</T>
+            </Card>
+          )}
+          {isMate && profile?.jobEmail !== undefined && (
+            <Card style={{ gap: 4 }}>
+              <Checkbox checked={!!profile.jobEmail} label={t('alertArea.email')}
+                onChange={async on => { if (await setJobEmail(on)) showToast(t(on ? 'alertArea.emailOn' : 'alertArea.emailOff')); }} />
+              <T v="xs">{t('alertArea.emailHint')}</T>
+            </Card>
+          )}
         </View>
       )}
 

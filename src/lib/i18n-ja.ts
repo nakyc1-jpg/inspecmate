@@ -827,6 +827,8 @@ export const ja: Record<Key, string> = {
   'alertArea.cleared': '通知エリアを削除しました。2回目の通知は引き続き届きます。',
   'alertArea.noPermission': '通知エリアを保存するには位置情報へのアクセスを許可してください。スマホの設定でオンにできます。',
   'me.alerts': '通知',
+  'me.chatEmail': '未読のチャットメッセージをメールで受け取る',
+  'me.chatEmailHint': 'チャットのメッセージが5分間未読のとき、メールを1通だけお送りします。',
   'alertArea.email': '近くの新しい依頼をメールでも受け取る',
   'alertArea.emailHint': '登録したメールアドレスにお送りします。アプリを開いていると画面上部にも通知が出ます。',
   'alertArea.emailOn': 'メール通知をオンにしました',

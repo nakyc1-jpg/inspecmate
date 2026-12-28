@@ -78,6 +78,8 @@ interface Store {
   dismissAlert: () => void;
   /** Mate: 새 의뢰 이메일 알림 켜기/끄기 */
   setJobEmail: (on: boolean) => Promise<boolean>;
+  /** 5분 동안 안 읽은 채팅 메시지를 메일로 받기 */
+  setChatEmail: (on: boolean) => Promise<boolean>;
   showToast: (msg: string) => void;
 
   /** 의뢰 등록. 결제는 하지 않고 Mate 모집만 시작합니다. 실패하면 null */
@@ -613,6 +615,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return run(() => live.saveJobEmail(userId!, on));
   }, [run, userId]);
 
+  const setChatEmail = useCallback(async (on: boolean) => {
+    if (!LIVE) return true;
+    return run(() => live.saveChatEmail(userId!, on));
+  }, [run, userId]);
+
   const setMateLangs = useCallback(async (langs: SpokenId[]) => {
     if (LIVE) return run(() => live.saveMateLangs(userId!, langs));
     setMates(ms => (ms[meId] ? { ...ms, [meId]: { ...ms[meId], langs } } : ms));
@@ -638,10 +645,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh]);
 
-  const hasUnread = useCallback((job: Job) => !!job.lastMessageAt && (!reads[job.id] || job.lastMessageAt > reads[job.id]), [reads]);
+  const hasUnread = useCallback((job: Job) => {
+    if (!job.lastMessageAt) return false;
+    // 이 기기에서 읽은 시각과 서버에 저장된 시각(다른 기기 포함) 중 늦은 것
+    const read = [reads[job.id], job.readAt].filter(Boolean).sort().at(-1);
+    return !read || job.lastMessageAt > read;
+  }, [reads]);
   const markChatRead = useCallback((jobId: string, at?: string) => {
     const now = new Date().toISOString();
     const when = at && at > now ? at : now; // 기기 시계가 서버보다 느려도 읽음으로 처리
+    // 서버에도 읽음 기록 (안 읽은 메시지 메일을 보내지 않게). 실패해도 화면에는 영향 없어요
+    if (LIVE) live.markChatReadServer(jobId).catch(() => {});
     setReads(r => {
       if (r[jobId] && r[jobId] >= when) return r;
       const next = { ...r, [jobId]: when };
@@ -676,10 +690,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store>(() => ({
     live: LIVE, session, authReady, profile, signOut,
     jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, feeInfo, payoutOf, loading, refresh,
-    mode, setMode, roles, addRole, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast, alert, dismissAlert, setJobEmail,
+    mode, setMode, roles, addRole, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast, alert, dismissAlert, setJobEmail, setChatEmail,
     create, cancel, cancelBooking, update, reconfirm, replyReschedule, clearReschedule, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, reportRefusal, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
-  }), [session, authReady, profile, signOut, jobs, mates, meId, feeInfo, payoutOf, loading, refresh, mode, roles, addRole, lang, setLang, t, toast, alert, dismissAlert, setJobEmail,
+  }), [session, authReady, profile, signOut, jobs, mates, meId, feeInfo, payoutOf, loading, refresh, mode, roles, addRole, lang, setLang, t, toast, alert, dismissAlert, setJobEmail, setChatEmail,
     create, cancel, cancelBooking, update, reconfirm, replyReschedule, clearReschedule, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, reportRefusal, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

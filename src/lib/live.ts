@@ -179,7 +179,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       status: r.status as Status,
       applicants: (r.applications ?? []).map((a: { mate_id: string }) => a.mate_id),
       reconfirm: reconfirmOf(r.applications),
-      resched: r.resched_state && r.resched_date ? { date: r.resched_date, time: r.resched_time, state: r.resched_state } : undefined,
+      resched: r.resched_state && r.resched_date ? { date: r.resched_date, time: r.resched_time, state: r.resched_state, at: r.resched_at ?? undefined } : undefined,
       mateId: r.mate_id ?? undefined,
       paid: r.paid,
       checkIn: r.checkin_at ? { time: hhmm(r.checkin_at), note: r.checkin_note ?? '', distanceM: r.checkin_distance_m ?? null } : undefined,

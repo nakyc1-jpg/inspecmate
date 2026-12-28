@@ -10,7 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { FEE_TIERS, MATES, ME_MATE, VIDEO, feeTierFor, payout, type FeeInfo, addDays, nowTime, surchargeFor, seedJobs, isLateCancel, type CallContact, type CancelReason, type RefusalKind, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
+import { FEE_TIERS, MATES, ME_MATE, VIDEO, feeTierFor, payout, type FeeInfo, addDays, nowTime, surchargeFor, seedJobs, isLateCancel, isLateReschedule, type CallContact, type CancelReason, type RefusalKind, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
@@ -344,7 +344,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     }
     const j = jobs.find(x => x.id === jobId);
-    const reason: CancelReason = kind === 'client' ? (j && isLateCancel(j) ? 'client_late' : 'client') : kind;
+    const reason: CancelReason = kind === 'client' ? (j && isLateCancel(j) ? 'client_late' : 'client')
+      : kind === 'reschedule' ? (j && isLateReschedule(j) ? 'client_late' : 'reschedule') : kind;
     if (kind === 'reschedule') patch(jobId, { resched: undefined });
     patch(jobId, { status: 'cancelled', cancelReason: reason });
     return reason;
@@ -371,7 +372,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // 서버 update_job과 같게: 결제 뒤 일정 변경은 Mate 답을 기다리고, 결제 전 중요한 변경은 지원자에게 다시 물어요
     if (before && (before.paid || before.status === 'assigned') && (date || time)) {
       const nd = date ?? before.date; const nt = time ?? before.time;
-      patch(jobId, { ...rest, resched: nd === before.date && nt === before.time ? undefined : { date: nd, time: nt, state: 'pending' }, editedAt: new Date().toISOString() });
+      patch(jobId, { ...rest, resched: nd === before.date && nt === before.time ? undefined : { date: nd, time: nt, state: 'pending', at: new Date().toISOString() }, editedAt: new Date().toISOString() });
       return true;
     }
     if (before && !before.paid && before.applicants.length) {

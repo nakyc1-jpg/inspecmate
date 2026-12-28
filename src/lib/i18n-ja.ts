@@ -472,6 +472,8 @@ export const ja: Record<Key, string> = {
   'job.notFound': 'この依頼が見つかりませんでした。',
   'job.when': '日時',
   'job.agent': '不動産会社',
+  'job.agentNoneMate': "依頼者は入力していません",
+  'job.agentNone': "未入力",
   'job.rent': '家賃',
   'job.service': 'サービス',
   'job.notes': 'その他のご要望',

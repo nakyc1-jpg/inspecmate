@@ -138,7 +138,7 @@ export default function RequesterJob() {
       <Card>
         <KV rows={[
           [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
-          [t('job.agent'), job.agent],
+          [t('job.agent'), job.agent.replace(/[·\s]/g, '') ? job.agent : t('job.agentNone')],
           [t('job.rent'), t('perWeek', { amount: money(job.rent) })],
           ...(factsLine(job, t) ? [[t('job.property'), factsLine(job, t)!] as [string, string]] : []),
           [t('job.service'), `${tierName} · ${money(jobPrice(job))} (${job.paid ? t('job.held') : t('job.unpaid')})`],

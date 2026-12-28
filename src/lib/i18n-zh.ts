@@ -472,6 +472,8 @@ export const zh: Record<Key, string> = {
   'job.notFound': '找不到此委托。',
   'job.when': '时间',
   'job.agent': '中介',
+  'job.agentNoneMate': "委托人没有填写",
+  'job.agentNone': "未填写",
   'job.rent': '租金',
   'job.service': '服务',
   'job.notes': '其他要求',

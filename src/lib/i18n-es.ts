@@ -472,6 +472,8 @@ export const es: Record<Key, string> = {
   'job.notFound': 'No encontramos esta solicitud.',
   'job.when': 'Cuándo',
   'job.agent': 'Agente',
+  'job.agentNoneMate': "El cliente no lo indicó",
+  'job.agentNone': "Sin indicar",
   'job.rent': 'Alquiler',
   'job.service': 'Servicio',
   'job.notes': 'Otras solicitudes',

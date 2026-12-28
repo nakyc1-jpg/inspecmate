@@ -1,5 +1,5 @@
 // 48시간 자동 확정: 리포트 제출 후 48시간이 지나도록 의뢰인이 확인(또는 문제 신고)하지 않은 의뢰를
-// 자동으로 완료 처리하고 Mate에게 80%를 지급합니다. 의뢰인의 "결제 확정" 버튼과 같은 로직입니다.
+// 자동으로 완료 처리하고 Mate 몫(결제 때 고정)을 지급합니다. 의뢰인의 "결제 확정" 버튼과 같은 로직입니다.
 // Supabase의 pg_cron이 1시간마다 호출합니다 (supabase/migrations/20261206000000_auto_confirm.sql).
 // 요청 헤더 x-cron-secret 은 DB Vault의 'auto_confirm_secret' 값과 같아야 합니다.
 import { admin, completeAndRelease, handler, HttpError, json, releaseToMate } from '../_shared/common.ts';

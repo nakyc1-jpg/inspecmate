@@ -181,6 +181,8 @@ export interface Job {
   /** 의뢰 등록·마지막 부스트 시각 (ISO). 부스트는 그 뒤 1시간이 지나야 할 수 있어요 */
   createdAt?: string;
   boostedAt?: string;
+  /** Mate 본인에게만: 이 의뢰에 고정된 운영 수수료 (지원할 때 / 결제할 때). 없으면 지금 등급 */
+  feeRate?: number;
 }
 
 /** 문제 제기 카테고리. no_call은 영상통화가 있는 등급(Premium)에서만 보여요 */
@@ -213,7 +215,35 @@ export const TIERS: Tier[] = [
   { id: 'standard', price: 69 }, // '가장 많이 선택' 배지는 출시 후 실제 데이터가 생기면 popular: true로
   { id: 'premium', price: 89 },
 ];
+/** 기본(시작 등급) 운영 수수료. Mate 등급별 수수료는 FEE_TIERS */
 export const FEE = 0.2;
+/*
+ * Mate 등급별 운영 수수료 (2026-12-28 YC 결정). 서버(supabase_mate_fee_tiers.sql)와 같은 숫자예요.
+ * 의뢰인 가격은 등급과 상관없이 같고, 수수료를 뺀 나머지를 Mate가 받아요.
+ * 최근 90일 안에 노쇼가 있으면 시작 등급 (Top Mate 배지와 같은 기준).
+ * 한 의뢰의 수수료는 지원할 때 적어 두고, 결제할 때 (지원할 때, 지금) 중 낮은 쪽으로 고정돼요.
+ */
+export type FeeTierId = 'start' | 'silver' | 'gold' | 'platinum';
+export interface FeeTier { id: FeeTierId; rate: number; done: number; rating: number }
+export const FEE_TIERS: FeeTier[] = [
+  { id: 'start', rate: 0.2, done: 0, rating: 0 },
+  { id: 'silver', rate: 0.18, done: 10, rating: 4.7 },
+  { id: 'gold', rate: 0.15, done: 30, rating: 4.8 },
+  { id: 'platinum', rate: 0.125, done: 50, rating: 4.8 },
+];
+export const FEE_MIN = 0.125;
+export const feeTier = (id: FeeTierId) => FEE_TIERS.find(t => t.id === id) ?? FEE_TIERS[0];
+/** 완료 건수·별점·최근 노쇼로 등급 계산 (화면 표시용, 실제 값은 서버) */
+export function feeTierFor(m: Pick<Mate, 'rating' | 'done' | 'lastNoShowAt'>): FeeTier {
+  if (recentNoShow(m)) return FEE_TIERS[0];
+  return [...FEE_TIERS].reverse().find(t => (m.done ?? 0) >= t.done && (m.rating ?? 0) >= t.rating) ?? FEE_TIERS[0];
+}
+/** 다음 등급 (플래티넘이면 null) */
+export const nextFeeTier = (id: FeeTierId) => FEE_TIERS[FEE_TIERS.findIndex(t => t.id === id) + 1] ?? null;
+/** 수수료 % 표시 (0.125 → "12.5") */
+export const pctOf = (rate: number) => String(+(rate * 100).toFixed(1));
+/** Mate 본인 등급 정보 (my_fee_info). noShowUntil = 노쇼 때문에 시작 등급인 날짜까지 */
+export interface FeeInfo { tier: FeeTierId; rate: number; done: number; rating: number; noShowUntil?: string }
 export const LAUNCH_CITY = 'Brisbane';
 
 export const tierOf = (id: TierId) => TIERS.find(t => t.id === id)!;
@@ -260,8 +290,16 @@ export const BOOST_WAIT_MS = 60 * 60 * 1000;
 export const extrasOf = (job: Job) => (job.surcharge ?? 0) + (job.boost ?? 0);
 /** 의뢰인 결제 금액 (할인 전) */
 export const jobPrice = (job: Job) => tierOf(job.tier).price + extrasOf(job);
-/** Mate 몫: (기본 + 큰 집 추가 요금)의 80% + 부스트 100% */
-export const payout = (job: Job) => +((tierOf(job.tier).price + (job.surcharge ?? 0)) * (1 - FEE) + (job.boost ?? 0)).toFixed(2);
+/** 수수료를 뺀 Mate 몫 (센트 단위 반올림, 서버 create-checkout과 같은 방식) */
+export const afterFee = (amount: number, rate: number) => Math.round(Math.round(amount * 100) * (1 - rate)) / 100;
+/**
+ * Mate 몫: (기본 가격 − 수수료) + (큰 집 추가 요금 − 수수료) + 부스트 100%.
+ * 수수료 = 이 의뢰에 고정된 수수료(job.feeRate) → 없으면 내 지금 등급(rate) → 없으면 20%
+ */
+export const payout = (job: Job, rate?: number) => {
+  const r = job.feeRate ?? rate ?? FEE;
+  return +(afterFee(tierOf(job.tier).price, r) + afterFee(job.surcharge ?? 0, r) + (job.boost ?? 0)).toFixed(2);
+};
 /** 부스트를 할 수 있는 때 (ms). 등록(또는 마지막 부스트) 1시간 뒤 */
 export const boostReadyAt = (job: Job) => {
   const from = job.boostedAt ?? job.createdAt;

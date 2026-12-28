@@ -16,7 +16,7 @@ import { VideoBox, fmtLen } from '@/components/video';
 import { Button, Callout, Card, ICONS, KV, Pill, PhotoGrid, Row, T, areaLabel, checkinText, HouseBanner } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { canChat } from '@/lib/chat';
-import { DEFAULT_ROOMS, FEE, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, VIDEO, extrasOf, hasCall, hasVideo, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type CallContact, type Job, type Photo, type ReportVideo, type RoomKind } from '@/lib/domain';
+import { DEFAULT_ROOMS, MULTI_ROOMS, afterFee, PROPERTY_CHECKS, ROOM_KINDS, VIDEO, extrasOf, hasCall, hasVideo, money, nextRoomId, roomKind, sortRooms, tierOf, type CallContact, type Job, type Photo, type ReportVideo, type RoomKind } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { prefList, useSpokenT } from '@/lib/spoken';
 import { canCheckInToday, entryRefused, localDay } from '@/lib/domain';
@@ -25,7 +25,7 @@ import { useJob, useStore } from '@/lib/store';
 export default function MateTask() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = useJob(id);
-  const { live, meId, isMate, apply, checkIn: doCheckIn, showToast, t, fmtDate, hasUnread } = useStore();
+  const { live, meId, isMate, apply, checkIn: doCheckIn, showToast, t, fmtDate, hasUnread, feeInfo, payoutOf } = useStore();
   const st = useSpokenT();
   const [locating, setLocating] = useState(false);
 
@@ -52,11 +52,11 @@ export default function MateTask() {
       <Card>
         <Row between>
           <T v="muted">{t('task.payout')}</T>
-          <T v="title">{money(payout(job))}</T>
+          <T v="title">{money(payoutOf(job))}</T>
         </Row>
         {extrasOf(job) > 0 && (
           <T v="xs" style={{ textAlign: 'right' }}>{t('task.includes', { items: [
-            job.surcharge ? t('task.extraLarge', { amount: money(+(job.surcharge * (1 - FEE)).toFixed(2)) }) : '',
+            job.surcharge ? t('task.extraLarge', { amount: money(afterFee(job.surcharge, job.feeRate ?? feeInfo.rate)) }) : '',
             job.boost ? t('task.extraBoost', { amount: money(job.boost) }) : '',
           ].filter(Boolean).join(' · ') })}</T>
         )}
@@ -106,7 +106,7 @@ export default function MateTask() {
         </>
       )}
       {mine && job.report && <ReportView job={job} />}
-      {mine && job.status === 'reported' && <Callout icon={ICONS.lock}>{t('task.pendingPay', { amount: money(payout(job)) })}</Callout>}
+      {mine && job.status === 'reported' && <Callout icon={ICONS.lock}>{t('task.pendingPay', { amount: money(payoutOf(job)) })}</Callout>}
       {mine && <DisputeInfo job={job} who="mate" />}
     </Screen>
   );

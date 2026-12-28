@@ -1,7 +1,7 @@
 // 실서비스 모드의 Mate 등록·정산 설정 안내 (Stripe Connect). 데모 모드에서는 아무것도 표시하지 않습니다.
 import { useEffect, useRef, useState } from 'react';
 
-import { FEE } from '@/lib/domain';
+import { FEE_MIN, FEE_TIERS, pctOf } from '@/lib/domain';
 import { useStore } from '@/lib/store';
 
 import { Button, Callout, Card, ICONS, T } from './ui';
@@ -18,7 +18,7 @@ export function MateSetup() {
     setupPayouts(true);
   }, [pending, setupPayouts]);
   if (!live) return null;
-  const pct = Math.round((1 - FEE) * 100);
+  const pct = `${pctOf(1 - FEE_TIERS[0].rate)}–${pctOf(1 - FEE_MIN)}`; // 80–87.5
 
   async function go() {
     setBusy(true);

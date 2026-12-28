@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
 import { parseSpoken, type SpokenId } from './domain';
-import type { BadgeId, CallApp, CancelReason, Refusal, RefusalKind, CallContact, Credit, Dispute, DisputeCategory, Job, Mate, MateReview, Photo, Promos, Report, Status, TierId } from './domain';
+import type { BadgeId, CallApp, CancelReason, Refusal, RefusalKind, CallContact, Credit, Dispute, DisputeCategory, FeeInfo, FeeTierId, Job, Mate, MateReview, Photo, Promos, Report, Status, TierId } from './domain';
 import { SUPABASE_KEY, SUPABASE_URL, callFunction, supabase } from './supabase';
 
 export interface Profile { id: string; full_name: string; is_mate: boolean; lang?: string; /** Mate가 할 수 있는 언어 */ mateLangs: SpokenId[]; payouts_enabled: boolean; is_admin?: boolean; suspended?: boolean; /** Mate: 새 의뢰 알림을 이메일로도 받기 (supabase_mate_alerts.sql 실행 뒤 생기는 칸, 없으면 undefined) */ jobEmail?: boolean }
@@ -61,7 +61,7 @@ export async function getProfile(userId: string): Promise<Profile | null> {
 }
 
 /** 내가 볼 수 있는 의뢰 전체 + 관련 Mate 프로필 (권한은 DB의 RLS가 걸러줌) */
-export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Record<string, Mate> }> {
+export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Record<string, Mate>; feeInfo: FeeInfo | null }> {
   const rows = ok(await db().from('jobs')
     .select('*, requester:profiles!jobs_requester_id_fkey(full_name), applications(mate_id), reports(*), reviews(stars, body)')
     .order('created_at', { ascending: false })
@@ -97,6 +97,16 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
   const lc = await db().rpc('my_cancel_payouts');
   if (!lc.error) ((lc.data as { job_id: string; payout_cents: number; status: string }[]) ?? [])
     .forEach(r => { lateComps[r.job_id] = { amount: r.payout_cents / 100, paid: r.status === 'released' }; });
+
+  // Mate 등급 수수료 (본인 것만). 함수가 없으면 건너뜀 (supabase_mate_fee_tiers.sql) → 모두 20%
+  let feeInfo: FeeInfo | null = null;
+  const jobRates: Record<string, number> = {};
+  const fi = await db().rpc('my_fee_info');
+  if (!fi.error && fi.data) {
+    const d = fi.data as { tier: FeeTierId; rate: number; done: number; rating: number; no_show_until: string | null; jobs: Record<string, number> };
+    feeInfo = { tier: d.tier, rate: Number(d.rate), done: d.done ?? 0, rating: Number(d.rating) || 0, noShowUntil: d.no_show_until ?? undefined };
+    Object.entries(d.jobs ?? {}).forEach(([id, r]) => { jobRates[id] = Number(r); });
+  }
 
   // 중개인 거부 신고 (RLS: 의뢰인·담당 Mate). 표가 없으면 건너뜀
   const refusals: Record<string, Refusal> = {};
@@ -195,6 +205,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       boost: r.boost_cents ? r.boost_cents / 100 : undefined,
       createdAt: r.created_at ?? undefined,
       boostedAt: r.boosted_at ?? undefined,
+      feeRate: jobRates[r.id],
     };
   });
 
@@ -209,7 +220,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
   const profs = ok(await db().from('profiles').select('*').in('id', ids)) as ProfileRow[];
   const mates: Record<string, Mate> = {};
   profs.forEach(p => { mates[p.id] = toMate(p); });
-  return { jobs, mates };
+  return { jobs, mates, feeInfo };
 }
 
 /** photo: 매물 링크에서 가져온 사진 주소(https), photoUri: 의뢰인이 고른 사진(기기 안 파일). 둘 다 있으면 고른 사진 우선 */

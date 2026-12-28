@@ -112,7 +112,7 @@ export const zh: Record<Key, string> = {
   'chat.closePhoto': '点击关闭',
   'chat.safety': "请在 Inspecto 里完成预约和付款,这样你的付款才有保障。电话号码、邮箱、链接和聊天软件ID会被自动隐藏,在应用外安排委托可能会被停用账户。",
   'chat.empty': '还没有消息。和{name}打个招呼,告诉对方需要了解的事项吧。',
-  'chat.closed': '委托已取消,此聊天已关闭。',
+  'chat.closed': '委托已取消,此聊天已关闭。之前的消息仍可查看。',
   'chat.closedDone': '委托完成已满{days}天,此聊天已关闭。你仍可查看以前的消息。',
   'chat.hidden': '[联系方式已隐藏]',
   'chat.maskedToast': "联系方式已隐藏。预约和付款请留在 Inspecto 里哦。",

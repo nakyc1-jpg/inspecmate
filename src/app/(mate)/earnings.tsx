@@ -34,8 +34,8 @@ export default function MateEarnings() {
         <Card style={{ flex: 1, gap: 4 }}><T v="xs">{t('earn.available')}</T><T v="big" style={{ fontSize: 24 }}>{money(sum(paid))}</T></Card>
         <Card style={{ flex: 1, gap: 4 }}><T v="xs">{t('earn.pending')}</T><T v="big" style={{ fontSize: 24, color: C.muted }}>{money(sum(pending))}</T></Card>
       </Row>
-      <Callout icon={ICONS.wallet}>{t('earn.note')}</Callout>
       <FeeTierCard />
+      <Callout icon={ICONS.wallet}>{t('earn.note')}</Callout>
       <T v="sec">{t('earn.history')}</T>
       <Card style={{ gap: 0, paddingVertical: 4 }}>
         {[...pending, ...paid].map((j, i) => (

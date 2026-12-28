@@ -48,6 +48,7 @@ const en: Record<LegalId, LegalDoc> = {
       ] },
       { h: '4. Prices and payment', p: [
         'Prices are Basic A$59, Standard A$69 and Premium A$89, including GST.',
+        'Inspecto’s service fee is 12.5–20% of the price, depending on the Mate’s level. The remaining 80–87.5% goes to the Mate who attends the inspection. The price you pay is the same whichever Mate you choose.',
         'Homes with 4 bedrooms cost A$15 more, and homes with 5 or more bedrooms cost A$25 more (large-home surcharge). If no Mate applies within an hour, you can choose to raise the price by A$10 or A$20 (a boost). The boost goes in full to your Mate. Discounts and 3-pack credits apply to the service price only; any surcharge or boost is paid by card.',
         'Posting a request is free. You pay the full price when you select a Mate. Payments are processed by Stripe; we do not store your card details.',
         'We hold your payment until you confirm the report. If you neither confirm the report nor report a problem within 48 hours of receiving it, the report is confirmed automatically. The payment is then released to the Mate, less our service fee.',
@@ -64,8 +65,8 @@ const en: Record<LegalId, LegalDoc> = {
       { h: '7. Mates', p: [
         'Mates are independent contractors, not employees or agents of Inspecto. To accept jobs, a Mate must hold an ABN, complete identity verification and set up payouts with Stripe.',
         'Mates must arrive on time, check in at the property, follow the agent’s instructions and the law, and give an honest, accurate report. Photos must not show the occupants or their personal documents.',
-        'For each completed job the Mate receives 80% of the listed price for the service and Inspecto keeps the rest as its service fee. Client discounts (welcome coupon, 3-pack) come out of Inspecto’s fee, so they never reduce what the Mate receives. Payouts are made through Stripe Connect and are subject to Stripe’s Connected Account Agreement. Mates are responsible for their own tax, superannuation and GST obligations.',
-        'The Mate also receives 80% of any large-home surcharge and 100% of any boost the client adds.',
+        'For each completed job Inspecto keeps a service fee of 12.5–20% of the listed price for the service, depending on the Mate’s level, and the Mate receives the rest: Starter (everyone) 20%; Silver (10 or more completed jobs and a rating of 4.7 or more) 18%; Gold (30 or more completed jobs and a rating of 4.8 or more) 15%; Platinum (50 or more completed jobs and a rating of 4.8 or more) 12.5%. A Mate with a no-show in the last 90 days is on Starter. The fee for a job is set when the Mate applies and is fixed when the Client pays; if the Mate’s level has improved by then, the lower fee applies. The app shows the Mate’s level and the amount they will earn before they apply. Client discounts (welcome coupon, 3-pack) come out of Inspecto’s fee, so they never reduce what the Mate receives. Payouts are made through Stripe Connect and are subject to Stripe’s Connected Account Agreement. Mates are responsible for their own tax, superannuation and GST obligations.',
+        'The same fee applies to any large-home surcharge. The Mate receives 100% of any boost the client adds.',
         'We may suspend a Mate for no-shows, late cancellations, false reports or other breaches of these terms.',
       ] },
       { h: '8. Rules for everyone', p: [
@@ -79,7 +80,7 @@ const en: Record<LegalId, LegalDoc> = {
       { h: '10. Problems and disputes', p: [
         'If something is wrong with a report, use “Report a problem” within 48 hours of receiving it. The payment stays on hold while we review the check-in record, photos and messages, and we tell you the outcome.',
         'Where the problem can be fixed without another visit (for example missing photos or notes), we first ask the Mate to add what is missing, usually within 48 hours. If the fix resolves the problem, the payment is released as normal.',
-        'If it is not fixed, we decide a partial refund based on how much is missing: 25% when some requested items are missing, or 50% when many important items are missing. The Mate is paid 80% of the remaining amount.',
+        'If it is not fixed, we decide a partial refund based on how much is missing: 25% when some requested items are missing, or 50% when many important items are missing. The Mate is paid their share of the remaining amount, after the same service fee.',
         'A full refund is for serious failures only, for example the Mate did not visit the property (no check-in record) or the report cannot reasonably be used.',
         'Mates agree to respond to fix requests within the time we give. Our decision is final within the app, but this does not limit your rights under the Australian Consumer Law.',
       ] },
@@ -218,6 +219,7 @@ const ko: Record<LegalId, LegalDoc> = {
       ] },
       { h: '4. 가격과 결제', p: [
         '가격은 베이직 A$59, 스탠다드 A$69, 프리미엄 A$89이며 GST 포함입니다.',
+        '운영 수수료는 Mate 등급에 따라 12.5~20%예요. 나머지 80~87.5%는 직접 집을 봐 준 Mate가 받아요. 어떤 Mate를 고르든 의뢰인이 내는 가격은 같아요.',
         '침실이 4개인 집은 A$15, 5개 이상인 집은 A$25가 추가됩니다(큰 집 추가 요금). 1시간 안에 지원한 Mate가 없으면 의뢰인이 원할 때 A$10 또는 A$20을 올릴 수 있습니다(부스트). 부스트 금액은 전액 Mate에게 지급됩니다. 할인과 3회 묶음권 쿠폰은 서비스 가격에만 적용되며, 추가 요금과 부스트는 카드로 결제합니다.',
         '의뢰 등록은 무료이고, Mate를 선택할 때 전액을 결제합니다. 결제는 Stripe가 처리하며 저희는 카드 정보를 저장하지 않아요.',
         '결제 금액은 의뢰인이 리포트를 확인할 때까지 저희가 보관합니다. 리포트를 받은 뒤 48시간 안에 확인이나 문제 제기가 없으면 자동으로 확정되고, 수수료를 뺀 금액이 Mate에게 지급돼요.',
@@ -234,8 +236,8 @@ const ko: Record<LegalId, LegalDoc> = {
       { h: '7. Mate', p: [
         'Mate는 Inspecto의 직원이나 대리인이 아닌 독립 계약자입니다. 일을 받으려면 ABN이 있어야 하고 신원 확인과 Stripe 정산 설정을 마쳐야 해요.',
         'Mate는 시간을 지키고, 현장에서 체크인하고, 중개인 안내와 법을 따르며, 정직하고 정확한 리포트를 작성해야 합니다. 사진에 거주자나 거주자의 개인 서류가 나오면 안 돼요.',
-        '완료한 의뢰마다 Mate는 서비스 정가의 80%를 받고, 나머지는 Inspecto가 서비스 수수료로 가져갑니다. 의뢰인 할인(신규 쿠폰, 3회 묶음권)은 Inspecto 수수료에서 부담하므로 Mate가 받는 금액은 줄지 않아요. 지급은 Stripe Connect로 이루어지며 Stripe 연결 계정 약관을 따릅니다. 세금, 연금(super), GST는 Mate 본인이 책임져요.',
-        'Mate는 큰 집 추가 요금의 80%와 의뢰인이 올린 부스트 금액 전액도 받습니다.',
+        '완료한 의뢰마다 Inspecto는 Mate 등급에 따라 서비스 정가의 12.5~20%를 운영 수수료로 받고, 나머지는 Mate가 받습니다. 시작(누구나) 20%, 실버(완료 10건 이상, 별점 4.7 이상) 18%, 골드(완료 30건 이상, 별점 4.8 이상) 15%, 플래티넘(완료 50건 이상, 별점 4.8 이상) 12.5%예요. 최근 90일 안에 노쇼 기록이 있으면 시작 등급이에요. 한 의뢰의 수수료는 Mate가 지원할 때 정해지고 의뢰인이 결제할 때 고정되며, 그 사이 등급이 오르면 낮은 수수료가 적용돼요. 앱은 지원하기 전에 Mate의 등급과 받을 금액을 보여 줘요. 의뢰인 할인(신규 쿠폰, 3회 묶음권)은 Inspecto 수수료에서 부담하므로 Mate가 받는 금액은 줄지 않아요. 지급은 Stripe Connect로 이루어지며 Stripe 연결 계정 약관을 따릅니다. 세금, 연금(super), GST는 Mate 본인이 책임져요.',
+        '큰 집 추가 요금에도 같은 수수료가 적용되고, 의뢰인이 올린 부스트 금액은 Mate가 전액 받습니다.',
         '노쇼, 직전 취소, 허위 리포트 등 약관 위반이 있으면 Mate 활동을 정지할 수 있어요.',
       ] },
       { h: '8. 모두가 지킬 규칙', p: [
@@ -249,7 +251,7 @@ const ko: Record<LegalId, LegalDoc> = {
       { h: '10. 문제 제기와 분쟁', p: [
         '리포트에 문제가 있으면 받은 뒤 48시간 안에 "문제 제기"를 눌러 주세요. 검토하는 동안 결제는 보류되고, 체크인 기록·사진·메시지를 확인한 뒤 결과를 알려 드려요.',
         '다시 방문하지 않고 고칠 수 있는 문제(빠진 사진·메모 등)라면, 먼저 Mate에게 보통 48시간 안에 빠진 내용을 보완하도록 요청해요. 보완으로 문제가 해결되면 결제는 그대로 지급돼요.',
-        '보완되지 않으면 빠진 정도에 따라 일부를 환불해요. 요청한 항목이 일부 빠졌으면 25%, 중요한 항목이 많이 빠졌으면 50%를 환불하고, Mate는 남은 금액의 80%를 받아요.',
+        '보완되지 않으면 빠진 정도에 따라 일부를 환불해요. 요청한 항목이 일부 빠졌으면 25%, 중요한 항목이 많이 빠졌으면 50%를 환불하고, Mate는 남은 금액에서 같은 수수료를 뺀 금액을 받아요.',
         '전액 환불은 Mate가 방문하지 않았거나(체크인 기록 없음) 리포트를 쓸 수 없을 정도인 심각한 경우에만 해요.',
         'Mate는 정해진 기한 안에 보완 요청에 응해야 해요. 앱 안에서는 저희 결정이 최종이지만, 호주 소비자법에 따른 권리는 제한되지 않아요.',
       ] },
@@ -392,6 +394,7 @@ const ja: Record<LegalId, LegalDoc> = {
       ] },
       { h: '4. 料金と支払い', p: [
         '料金はBasic A$59、Standard A$69、Premium A$89(GST込み)です。',
+        'Inspectoの手数料はMateのランクに応じて料金の12.5〜20%です。残りの80〜87.5%は、実際に内見したMateが受け取ります。どのMateを選んでも依頼者のお支払い額は同じです。',
         '寝室が4部屋の物件はA$15、5部屋以上の物件はA$25が加算されます(広い物件の追加料金)。1時間以内にMateの応募がない場合、依頼者はA$10またはA$20料金を上げることができます(ブースト)。ブースト分は全額Mateに支払われます。割引と3回券はサービス料金にのみ適用され、追加料金とブーストはカードでお支払いいただきます。',
         '依頼の投稿は無料です。Mateを選んだときに全額をお支払いいただきます。支払いはStripeが処理し、当社はカード情報を保存しません。',
         'お支払いはレポートを確定するまで当社が預かります。レポートを受け取ってから48時間以内に確定も問題の報告もしない場合、レポートは自動で確定されます。その後、当社のサービス手数料を差し引いた金額がMateに支払われます。',
@@ -408,8 +411,8 @@ const ja: Record<LegalId, LegalDoc> = {
       { h: '7. Mate', p: [
         'MateはInspectoの従業員や代理人ではなく、独立した請負人です。依頼を受けるには、ABNを持ち、本人確認を完了し、Stripeで受取設定をする必要があります。',
         'Mateは時間どおりに到着し、物件でチェックインし、不動産会社の指示と法律に従い、正直で正確なレポートを提出しなければなりません。写真に居住者やその個人的な書類を写してはいけません。',
-        '完了した依頼ごとに、Mateはそのサービスの表示価格の80%を受け取り、残りはInspectoのサービス手数料となります。依頼者向けの割引(初回クーポン、3回券)はInspectoの手数料から差し引かれるため、Mateの受取額が減ることはありません。支払いはStripe Connectを通じて行われ、StripeのConnected Account Agreementが適用されます。税金、スーパーアニュエーション、GSTの義務はMate自身の責任です。',
-        'Mateは広い物件の追加料金の80%と、依頼者が上げたブースト分の全額も受け取ります。',
+        '完了した依頼ごとに、InspectoはMateのランクに応じてサービスの表示価格の12.5〜20%をサービス手数料として受け取り、残りをMateが受け取ります。スタート(どなたでも)20%、シルバー(完了10件以上・評価4.7以上)18%、ゴールド(完了30件以上・評価4.8以上)15%、プラチナ(完了50件以上・評価4.8以上)12.5%です。直近90日以内にノーショーの記録がある場合はスタートランクです。依頼ごとの手数料はMateの応募時に決まり、依頼者の支払い時に確定します。その間にランクが上がった場合は低い手数料が適用されます。アプリは応募前にMateのランクと受取額を表示します。依頼者向けの割引(初回クーポン、3回券)はInspectoの手数料から差し引かれるため、Mateの受取額が減ることはありません。支払いはStripe Connectを通じて行われ、StripeのConnected Account Agreementが適用されます。税金、スーパーアニュエーション、GSTの義務はMate自身の責任です。',
+        '広い物件の追加料金にも同じ手数料が適用され、依頼者が上げたブースト分はMateが全額受け取ります。',
         '無断欠席、直前キャンセル、虚偽のレポート、その他この規約への違反があった場合、当社はMateの利用を停止することがあります。',
       ] },
       { h: '8. すべての利用者へのルール', p: [
@@ -423,7 +426,7 @@ const ja: Record<LegalId, LegalDoc> = {
       { h: '10. 問題と紛争', p: [
         'レポートに問題がある場合は、受け取ってから48時間以内に「問題を報告」を使ってください。当社がチェックイン記録、写真、メッセージを確認する間、支払いは保留され、結果をお知らせします。',
         '再訪問なしで直せる問題(写真やメモの不足など)は、まずMateに不足分の追加を依頼します(通常48時間以内)。補完で問題が解決すれば、支払いは通常どおり行われます。',
-        '補完されない場合は、不足の程度に応じて一部返金を決めます。依頼した項目の一部が不足していれば25%、重要な項目が多く不足していれば50%です。Mateには残額の80%が支払われます。',
+        '補完されない場合は、不足の程度に応じて一部返金を決めます。依頼した項目の一部が不足していれば25%、重要な項目が多く不足していれば50%です。Mateには残額から同じ手数料を引いた分が支払われます。',
         '全額返金は、Mateが物件に行かなかった(チェックイン記録がない)場合や、レポートが合理的に使えない場合など、重大な不履行に限ります。',
         'Mateは当社が定める期限内に補完依頼に対応することに同意します。アプリ内では当社の判断が最終となりますが、オーストラリア消費者法に基づくあなたの権利は制限されません。',
       ] },
@@ -566,6 +569,7 @@ const zh: Record<LegalId, LegalDoc> = {
       ] },
       { h: '4. 价格与付款', p: [
         '价格为 Basic A$59、Standard A$69、Premium A$89,均含 GST。',
+        'Inspecto 的服务费按 Mate 等级为价格的12.5%–20%,其余80%–87.5%归实际去看房的 Mate。无论选择哪位 Mate,你支付的价格都一样。',
         '4间卧室的房子加收 A$15,5间及以上加收 A$25(大户型附加费)。如果1小时内没有 Mate 申请,你可以选择加价 A$10 或 A$20(加价)。加价金额全部支付给 Mate。优惠和3次套餐只适用于服务价格,附加费和加价用银行卡支付。',
         '发布委托免费。选择 Mate 时支付全款。付款由 Stripe 处理,我们不保存您的银行卡信息。',
         '在您确认报告前,我们会暂扣您的付款。如果您在收到报告后48小时内既未确认也未报告问题,报告将自动确认,款项扣除我们的服务费后支付给 Mate。',
@@ -582,8 +586,8 @@ const zh: Record<LegalId, LegalDoc> = {
       { h: '7. Mate', p: [
         'Mate 是独立承包人,不是 Inspecto 的员工或代理人。要接受委托,Mate 必须持有 ABN、完成身份验证,并通过 Stripe 设置收款。',
         'Mate 必须准时到达、在房源现场签到、遵守中介的指示和法律,并提交诚实、准确的报告。照片中不得出现住户或其个人文件。',
-        '每完成一单,Mate 获得该服务标价的80%,其余部分为 Inspecto 的服务费。委托人优惠(新用户优惠、3次套餐)从 Inspecto 的服务费中扣除,因此不会减少 Mate 的收入。款项通过 Stripe Connect 支付,并受 Stripe 的 Connected Account Agreement 约束。Mate 需自行承担税务、养老金(superannuation)和 GST 义务。',
-        'Mate 还会获得大户型附加费的80%,以及委托人加价金额的全部。',
+        '每完成一单,Inspecto 按 Mate 等级收取该服务标价的12.5%–20%作为服务费,其余归 Mate:起步(所有人)20%;白银(完成10单以上且评分4.7以上)18%;黄金(完成30单以上且评分4.8以上)15%;铂金(完成50单以上且评分4.8以上)12.5%。最近90天内有未到场记录的 Mate 为起步等级。每单的服务费在 Mate 申请时确定,并在委托人付款时固定;如期间等级提高,则按较低的服务费计算。应用会在申请前显示 Mate 的等级和可得金额。委托人优惠(新用户优惠、3次套餐)从 Inspecto 的服务费中扣除,因此不会减少 Mate 的收入。款项通过 Stripe Connect 支付,并受 Stripe 的 Connected Account Agreement 约束。Mate 需自行承担税务、养老金(superannuation)和 GST 义务。',
+        '大户型附加费按同样的服务费计算,委托人加价的金额全部归 Mate。',
         '如 Mate 未到场、临时取消、提交虚假报告或有其他违反本条款的行为,我们可能停用其账户。',
       ] },
       { h: '8. 所有人都须遵守的规则', p: [
@@ -597,7 +601,7 @@ const zh: Record<LegalId, LegalDoc> = {
       { h: '10. 问题与争议', p: [
         '如果报告有问题,请在收到报告后48小时内使用“报告问题”。我们核查签到记录、照片和消息期间,款项保持暂扣,并会告知您结果。',
         '如果问题无需再次到场即可解决(例如缺少照片或备注),我们会先要求 Mate 补充缺少的内容,通常在48小时内。如补充后问题解决,款项照常支付。',
-        '如未补充,我们会根据缺少的程度决定部分退款:缺少部分要求的项目退25%,缺少很多重要项目退50%。Mate 获得剩余金额的80%。',
+        '如未补充,我们会根据缺少的程度决定部分退款:缺少部分要求的项目退25%,缺少很多重要项目退50%。Mate 获得剩余金额扣除同样服务费后的部分。',
         '全额退款仅适用于严重失职,例如 Mate 未到房源(无签到记录)或报告无法合理使用。',
         'Mate 同意在我们规定的时间内回应补充要求。在应用内我们的决定为最终决定,但这并不限制您在澳大利亚消费者法下的权利。',
       ] },
@@ -740,6 +744,7 @@ const es: Record<LegalId, LegalDoc> = {
       ] },
       { h: '4. Precios y pago', p: [
         'Los precios son Basic A$59, Standard A$69 y Premium A$89, GST incluido.',
+        'La comisión de servicio de Inspecto es del 12,5–20% del precio, según el nivel del Mate. El 80–87,5% restante es para el Mate que hace la inspección. Pagas lo mismo sea cual sea el Mate que elijas.',
         'Las casas de 4 dormitorios cuestan A$15 más y las de 5 o más, A$25 más (recargo por casa grande). Si ningún Mate se postula en una hora, puedes subir el precio A$10 o A$20 (impulso). El impulso va íntegro a tu Mate. Los descuentos y créditos del pack de 3 solo se aplican al precio del servicio; el recargo y el impulso se pagan con tarjeta.',
         'Publicar una solicitud es gratis. Pagas el precio completo cuando eliges un Mate. Los pagos los procesa Stripe; no guardamos los datos de tu tarjeta.',
         'Retenemos tu pago hasta que confirmes el informe. Si en las 48 horas siguientes a recibirlo no lo confirmas ni reportas un problema, el informe se confirma automáticamente. Entonces el pago se libera al Mate, menos nuestra comisión de servicio.',
@@ -756,8 +761,8 @@ const es: Record<LegalId, LegalDoc> = {
       { h: '7. Mates', p: [
         'Los Mates son contratistas independientes, no empleados ni agentes de Inspecto. Para aceptar trabajos, un Mate debe tener ABN, completar la verificación de identidad y configurar los cobros con Stripe.',
         'Los Mates deben llegar puntuales, hacer check-in en la propiedad, seguir las instrucciones del agente y la ley, y entregar un informe honesto y preciso. Las fotos no deben mostrar a los ocupantes ni sus documentos personales.',
-        'Por cada trabajo completado, el Mate recibe el 80% del precio publicado del servicio e Inspecto se queda el resto como comisión de servicio. Los descuentos para clientes (cupón de bienvenida, pack de 3) salen de la comisión de Inspecto, así que nunca reducen lo que recibe el Mate. Los pagos se hacen a través de Stripe Connect y están sujetos al Connected Account Agreement de Stripe. Los Mates son responsables de sus propias obligaciones de impuestos, superannuation y GST.',
-        'El Mate también recibe el 80% de cualquier recargo por casa grande y el 100% de cualquier impulso que añada el cliente.',
+        'Por cada trabajo completado, Inspecto se queda una comisión de servicio del 12,5–20% del precio publicado, según el nivel del Mate, y el Mate recibe el resto: Inicial (todos) 20%; Plata (10 o más trabajos completados y valoración de 4,7 o más) 18%; Oro (30 o más y 4,8 o más) 15%; Platino (50 o más y 4,8 o más) 12,5%. Un Mate con una ausencia en los últimos 90 días está en Inicial. La comisión de un trabajo se fija cuando el Mate se postula y queda fija cuando el cliente paga; si el nivel del Mate ha mejorado para entonces, se aplica la comisión más baja. La app muestra el nivel del Mate y lo que ganará antes de postularse. Los descuentos para clientes (cupón de bienvenida, pack de 3) salen de la comisión de Inspecto, así que nunca reducen lo que recibe el Mate. Los pagos se hacen a través de Stripe Connect y están sujetos al Connected Account Agreement de Stripe. Los Mates son responsables de sus propias obligaciones de impuestos, superannuation y GST.',
+        'La misma comisión se aplica a cualquier recargo por casa grande. El Mate recibe el 100% de cualquier impulso que añada el cliente.',
         'Podemos suspender a un Mate por no presentarse, cancelar a último momento, informes falsos u otros incumplimientos de estos términos.',
       ] },
       { h: '8. Reglas para todos', p: [
@@ -771,7 +776,7 @@ const es: Record<LegalId, LegalDoc> = {
       { h: '10. Problemas y disputas', p: [
         'Si algo está mal en un informe, usa “Reportar un problema” dentro de las 48 horas siguientes a recibirlo. El pago queda retenido mientras revisamos el registro de check-in, las fotos y los mensajes, y te comunicamos el resultado.',
         'Si el problema se puede corregir sin otra visita (por ejemplo, faltan fotos o notas), primero pedimos al Mate que añada lo que falta, normalmente en 48 horas. Si la corrección resuelve el problema, el pago se libera como siempre.',
-        'Si no se corrige, decidimos un reembolso parcial según cuánto falte: 25% cuando faltan algunos puntos pedidos, o 50% cuando faltan muchos puntos importantes. El Mate recibe el 80% del importe restante.',
+        'Si no se corrige, decidimos un reembolso parcial según cuánto falte: 25% cuando faltan algunos puntos pedidos, o 50% cuando faltan muchos puntos importantes. El Mate recibe su parte del importe restante, después de la misma comisión.',
         'El reembolso total es solo para fallos graves, por ejemplo si el Mate no fue a la propiedad (sin registro de check-in) o si el informe no se puede usar razonablemente.',
         'Los Mates aceptan responder a los pedidos de corrección en el plazo que indiquemos. Nuestra decisión es definitiva dentro de la app, pero esto no limita tus derechos según la Ley Australiana del Consumidor (Australian Consumer Law).',
       ] },

@@ -1,6 +1,6 @@
 // 중개인이 입장·촬영을 거부했을 때 (2026-12-25 YC)
 // - Mate: 체크인한 뒤 "중개인이 거부했어요" 신고 (중개인 이름·회사·이유 필수)
-// - 촬영만 거부: 사진·영상 없이 체크리스트와 메모로 리포트 → 승인되면 의뢰인 25% 환불, Mate는 나머지의 80%
+// - 촬영만 거부: 사진·영상 없이 체크리스트와 메모로 리포트 → 승인되면 의뢰인 25% 환불, Mate 몫(결제 때 고정)도 25% 줄어요
 // - 입장 거부: 리포트 없음 → 승인되면 의뢰인 전액 환불, Mate에게 서비스 가격의 50% (Inspecto 부담)
 // - 환불·지급은 관리자가 승인한 뒤에만 (관리자 화면 > 중개인 거부 신고)
 import { useState } from 'react';
@@ -12,13 +12,13 @@ import { REFUSAL, money, payout, tierOf, type Job, type RefusalKind } from '@/li
 import { useStore } from '@/lib/store';
 
 /** Mate가 받을 금액 (화면 안내용). 서버가 실제 금액을 정해요 */
-export function refusalMateAmount(job: Job, kind: RefusalKind) {
-  return kind === 'filming' ? +(payout(job) * (1 - REFUSAL.FILMING_REFUND)).toFixed(2) : +(tierOf(job.tier).price * REFUSAL.ENTRY_MATE_SHARE).toFixed(2);
+export function refusalMateAmount(job: Job, kind: RefusalKind, rate?: number) {
+  return kind === 'filming' ? +(payout(job, rate) * (1 - REFUSAL.FILMING_REFUND)).toFixed(2) : +(tierOf(job.tier).price * REFUSAL.ENTRY_MATE_SHARE).toFixed(2);
 }
 
 /** 담당 Mate 일감 화면: 신고 버튼·양식, 신고 뒤 진행 상태 */
 export function MateRefusal({ job }: { job: Job }) {
-  const { t, meId, reportRefusal, showToast } = useStore();
+  const { t, meId, reportRefusal, showToast, feeInfo } = useStore();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<RefusalKind | null>(null);
   const [agentName, setAgentName] = useState('');
@@ -29,7 +29,7 @@ export function MateRefusal({ job }: { job: Job }) {
 
   const r = job.refusal;
   if (r) {
-    const amount = money(r.mateCents != null ? r.mateCents / 100 : refusalMateAmount(job, r.kind));
+    const amount = money(r.mateCents != null ? r.mateCents / 100 : refusalMateAmount(job, r.kind, feeInfo.rate));
     if (r.status === 'rejected') return <Callout tone="amber" icon={ICONS.info}>{t('rf.mateRejected')}</Callout>;
     if (r.status === 'approved') return <Callout tone="green" icon={ICONS.check}>{t(r.kind === 'entry' ? 'rf.mateEntryOk' : 'rf.mateFilmingOk', { amount })}</Callout>;
     return <Callout icon={ICONS.clock}>{t(r.kind === 'entry' ? 'rf.matePendingEntry' : 'rf.matePendingFilming', { amount })}</Callout>;
@@ -41,7 +41,7 @@ export function MateRefusal({ job }: { job: Job }) {
   const option = (k: RefusalKind) => (
     <View key={k} style={{ gap: 2 }}>
       <Chip label={t(k === 'entry' ? 'rf.entry' : 'rf.filming')} on={kind === k} onPress={() => setKind(k)} />
-      <T v="xs">{t(k === 'entry' ? 'rf.entryRule' : 'rf.filmingRule', { amount: money(refusalMateAmount(job, k)) })}</T>
+      <T v="xs">{t(k === 'entry' ? 'rf.entryRule' : 'rf.filmingRule', { amount: money(refusalMateAmount(job, k, feeInfo.rate)) })}</T>
     </View>
   );
   return (

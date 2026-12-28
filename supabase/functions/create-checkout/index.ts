@@ -2,13 +2,22 @@
 // 결제 금액은 플랫폼 계정에 보관되고, 리포트 확인 후 release-payment가 Mate에게 지급합니다.
 //
 // 금액 (2026-12-16 YC 결정)
-// - 기본 가격 + 큰 집 추가 요금(침실 4개 +A$15, 5개 이상 +A$25) → Mate 80%, Inspecto 20%
+// - 기본 가격 + 큰 집 추가 요금(침실 4개 +A$15, 5개 이상 +A$25) → Inspecto 운영 수수료 12.5~20% (Mate 등급별), 나머지 Mate
+//   수수료는 지원할 때 수수료와 지금 수수료 중 낮은 쪽으로, 이 결제 기록(payments.fee_rate)에 고정돼요 (supabase_mate_fee_tiers.sql)
 // - 부스트(+A$10/+A$20) → 100% Mate
 // - 신규 가입 쿠폰: 지금까지 결제된 예약이 없으면 기본 가격만 10% 할인. 할인은 플랫폼 수수료에서 부담.
 // - use_credit: 묶음권 쿠폰이 기본 가격을 대신하고, 추가 요금·부스트만 카드로 결제해요.
 //   (결제가 확인되면 웹훅이 쿠폰을 쓰고 Mate를 배정해요)
 // 요청: { job_id, mate_id, return_url?, use_credit? }  응답: { url, discount_cents }
 import { admin, handler, HttpError, json, requireUser, returnUrl, stripe } from '../_shared/common.ts';
+
+/** 이 예약의 수수료. tiered = 등급 수수료 SQL을 실행했는지 (그 전에는 20% 그대로, payments.fee_rate 열도 없어요) */
+async function bookingFeeRate(jobId: string, mateId: string): Promise<{ rate: number; tiered: boolean }> {
+  const { data, error } = await admin.rpc('booking_fee_rate', { p_job: jobId, p_mate: mateId });
+  if (!error && data != null) return { rate: Number(data), tiered: true };
+  const { data: rate } = await admin.rpc('platform_fee_rate');
+  return { rate: Number(rate ?? 0.2), tiered: false };
+}
 
 Deno.serve(handler(async req => {
   const user = await requireUser(req);
@@ -28,8 +37,7 @@ Deno.serve(handler(async req => {
   const surcharge = Number(job.surcharge_cents ?? 0);
   const boost = Number(job.boost_cents ?? 0);
   const extra = surcharge + boost;
-  const { data: rate } = await admin.rpc('platform_fee_rate');
-  const feeRate = Number(rate ?? 0.2);
+  const { rate: feeRate, tiered } = await bookingFeeRate(job.id, mate_id);
   const basePayout = Math.round(price * (1 - feeRate));
   const extraPayout = Math.round(surcharge * (1 - feeRate)) + boost;
 
@@ -89,6 +97,7 @@ Deno.serve(handler(async req => {
       extra_cents: extra,
       boost_cents: boost,
       extra_payout_cents: extraPayout,
+      ...(tiered ? { fee_rate: feeRate } : {}),
     });
     if (error) throw error;
     return json({ url: session.url, discount_cents: 0 });
@@ -137,6 +146,7 @@ Deno.serve(handler(async req => {
     ...(discount ? { coupon: 'welcome', discount_cents: discount } : {}),
     // 추가 요금 SQL 실행 전이면 열이 없으니 0일 때는 보내지 않아요
     ...(extra ? { extra_cents: extra, boost_cents: boost } : {}),
+    ...(tiered ? { fee_rate: feeRate } : {}),
   });
   if (error) throw error;
 

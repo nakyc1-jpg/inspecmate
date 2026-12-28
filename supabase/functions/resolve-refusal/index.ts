@@ -1,6 +1,6 @@
 // 관리자: Mate의 "중개인이 입장·촬영을 거부했어요" 신고를 검토합니다. (관리자 화면 → 중개인 거부 신고)
 // 요청: { job_id, action: 'approve' | 'reject' | 'retry_payout', agent_confirmed?, note? }
-//  - approve 촬영만 거부 : 의뢰인에게 25% 환불, Mate 몫은 남은 금액의 80%로 줄여요. 의뢰는 그대로 진행(리포트 확인 뒤 지급).
+//  - approve 촬영만 거부 : 의뢰인에게 25% 환불, Mate 몫도 25% 줄여요. 의뢰는 그대로 진행(리포트 확인 뒤 지급).
 //  - approve 입장 거부  : 의뢰인 전액 환불(묶음권은 쿠폰 복구) + 의뢰 취소(agent_refused, 노쇼 벌점 없음)
 //                         + Mate에게 서비스 가격의 50%를 Inspecto 잔액에서 지급 (Inspecto 부담)
 //                         의뢰인이나 Mate가 최근 90일 안에 입장 거부 보상을 이미 받았으면 agent_confirmed(중개인 확인)가 있어야 해요.
@@ -172,7 +172,7 @@ Deno.serve(handler(async req => {
   if (r.kind === 'filming') {
     if (!['checked_in', 'reported'].includes(job.status)) throw new HttpError(409, `Job is ${job.status}`);
     const refundCents = Math.round(pay.amount_cents * FILMING_REFUND);
-    const payoutCents = Math.round(pay.payout_cents * (1 - FILMING_REFUND)); // 남은 금액의 80%
+    const payoutCents = Math.round(pay.payout_cents * (1 - FILMING_REFUND)); // Mate 몫(결제 때 고정)도 25% 줄여요
     const extraIntent: string | null = pay.coupon === 'credit' && pay.extra_payment_intent_id ? pay.extra_payment_intent_id : null;
     const extraRefund = extraIntent ? Math.round(Number(pay.extra_cents ?? 0) * FILMING_REFUND) : 0;
     const mainRefund = refundCents - extraRefund;

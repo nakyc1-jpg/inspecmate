@@ -10,7 +10,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { MATES, ME_MATE, VIDEO, addDays, nowTime, surchargeFor, seedJobs, isLateCancel, type CallContact, type CancelReason, type RefusalKind, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
+import { FEE_TIERS, MATES, ME_MATE, VIDEO, feeTierFor, payout, type FeeInfo, addDays, nowTime, surchargeFor, seedJobs, isLateCancel, type CallContact, type CancelReason, type RefusalKind, type Credit, type DisputeCategory, type Job, type Mate, type Promos, type Report, type SpokenId, type TierId } from './domain';
 import { formatDate, makeT, type Lang, type TFn } from './i18n';
 import * as live from './live';
 import { authStorage } from './auth-storage';
@@ -55,6 +55,10 @@ interface Store {
   meId: string;
   /** Mate로 등록돼 있는지 (데모는 항상 true) */
   isMate: boolean;
+  /** Mate 본인 등급·운영 수수료 (SQL 실행 전이면 시작 등급 20%) */
+  feeInfo: FeeInfo;
+  /** 이 의뢰로 내가(Mate) 받는 돈: 고정된 수수료 → 없으면 지금 등급 */
+  payoutOf: (job: Job) => number;
   loading: boolean;
   refresh: () => Promise<unknown>;
 
@@ -149,6 +153,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(!LIVE);
   const [profile, setProfile] = useState<live.Profile | null>(null);
   // 데모: 신규 쿠폰 대상, 쿠폰 없음에서 시작
+  const [liveFee, setLiveFee] = useState<FeeInfo | null>(null);
   const [promos, setPromos] = useState<Promos>({ welcome: true, credits: [] });
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<Mode>('requester');
@@ -192,6 +197,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (pr) setPromos(pr);
       setJobs(all.jobs);
       setMates(all.mates);
+      setLiveFee(all.feeInfo);
       return all.jobs;
     } catch (e) {
       setToast(tRef.current('error', { msg: (e as Error).message }));
@@ -611,13 +617,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setJobs(seedJobs()); setMode('requester'); setPromos({ welcome: true, credits: [] });
   }, [refresh]);
 
+  // 데모: 내 Mate 기록(완료 건수·별점)으로 등급 계산
+  const feeInfo = useMemo<FeeInfo>(() => {
+    if (LIVE) return liveFee ?? { tier: 'start', rate: FEE_TIERS[0].rate, done: 0, rating: 0 };
+    const me = mates[ME_MATE];
+    const tier = me ? feeTierFor(me) : FEE_TIERS[0];
+    return { tier: tier.id, rate: tier.rate, done: me?.done ?? 0, rating: me?.rating ?? 0 };
+  }, [liveFee, mates]);
+  const payoutOf = useCallback((job: Job) => payout(job, feeInfo.rate), [feeInfo]);
+
   const value = useMemo<Store>(() => ({
     live: LIVE, session, authReady, profile, signOut,
-    jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, loading, refresh,
+    jobs, mates, meId, isMate: LIVE ? !!profile?.is_mate : true, feeInfo, payoutOf, loading, refresh,
     mode, setMode, roles, addRole, lang, setLang, t, fmtDate: (s: string) => formatDate(s, lang), toast, showToast: setToast, alert, dismissAlert, setJobEmail,
     create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, reportRefusal, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset,
     hasUnread, markChatRead,
-  }), [session, authReady, profile, signOut, jobs, mates, meId, loading, refresh, mode, roles, addRole, lang, setLang, t, toast, alert, dismissAlert, setJobEmail,
+  }), [session, authReady, profile, signOut, jobs, mates, meId, feeInfo, payoutOf, loading, refresh, mode, roles, addRole, lang, setLang, t, toast, alert, dismissAlert, setJobEmail,
     create, cancel, cancelBooking, update, apply, bookAndPay, boost, promos, buyBundle, bookWithCredit, checkIn, submitReport, setCallContact, signAuthority, reportRefusal, confirm, dispute, submitFix, review, setupPayouts, setMateLangs, reset, hasUnread, markChatRead]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

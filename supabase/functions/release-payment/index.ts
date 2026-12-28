@@ -1,4 +1,4 @@
-// 의뢰인이 리포트를 확인하고 "결제 확정"을 누르면 호출: 의뢰 완료 처리 + Mate에게 80% 지급
+// 의뢰인이 리포트를 확인하고 "결제 확정"을 누르면 호출: 의뢰 완료 처리 + Mate 몫(결제 때 고정된 금액) 지급
 // 요청: { job_id }  응답: { status: 'released' | 'release_pending' }
 import { admin, completeAndRelease, handler, HttpError, json, requireUser } from '../_shared/common.ts';
 

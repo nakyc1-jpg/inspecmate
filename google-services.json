@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "598822708033",
+    "project_id": "inspecto-4eaa6",
+    "storage_bucket": "inspecto-4eaa6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:598822708033:android:4c45dc363a6b89c6d837c0",
+        "android_client_info": {
+          "package_name": "au.com.inspectorentals.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAfN7_Ki0ruzN1puxVN-LUgc2Tb7TArMac"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

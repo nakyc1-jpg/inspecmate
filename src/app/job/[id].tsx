@@ -139,7 +139,7 @@ export default function RequesterJob() {
         <KV rows={[
           [t('job.when'), `${fmtDate(job.date)} ${job.time}`],
           [t('job.agent'), job.agent.replace(/[·\s]/g, '') ? job.agent : t('job.agentNone')],
-          [t('job.rent'), t('perWeek', { amount: money(job.rent) })],
+          ...(job.rent > 0 ? [[t('job.rent'), t('perWeek', { amount: money(job.rent) })] as [string, string]] : []),
           ...(factsLine(job, t) ? [[t('job.property'), factsLine(job, t)!] as [string, string]] : []),
           [t('job.service'), `${tierName} · ${money(jobPrice(job))} (${job.paid ? t('job.held') : t('job.unpaid')})`],
           ...(job.surcharge ? [[t('extra.large', { n: job.bedrooms ?? '4+' }), `+${money(job.surcharge)}`] as [string, string]] : []),

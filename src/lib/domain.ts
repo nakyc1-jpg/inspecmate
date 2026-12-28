@@ -323,6 +323,9 @@ export const ACTIVE_MATE_STATUSES: Status[] = ['assigned', 'checked_in', 'report
 export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const addDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
 export const nowTime = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+/** 브리즈번(UTC+10, 서머타임 없음) 오늘 날짜. 체크인은 인스펙션 당일부터 (2026-12-28 YC) */
+export const brisbaneToday = () => new Date(Date.now() + 10 * 3600_000).toISOString().slice(0, 10);
+export const canCheckInToday = (j: { date: string }) => j.date <= brisbaneToday();
 export const money = (n: number) => `A$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
 /* 예시 데이터 (영어 사용자 대상 서비스라 예시도 영어) */

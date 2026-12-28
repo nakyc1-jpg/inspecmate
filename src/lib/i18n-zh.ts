@@ -759,6 +759,8 @@ export const zh: Record<Key, string> = {
   'task.apply': '申请这次看房',
   'task.appliedToast': '已申请',
   'task.checkinNote': '到达后请签到。只能在房源100米内签到。',
+  'checkin.tooEarly': "看房当天才能签到。",
+  'checkin.fromDay': "请在看房当天（{date}）到达现场后签到。只能在房源100米内签到。",
   'checkin.locating': '正在确认位置…',
   'checkin.noPermission': '请允许访问位置以签到。你可以在手机设置中开启。',
   'checkin.noLocation': '无法获取你的位置。请打开定位服务后重试。',

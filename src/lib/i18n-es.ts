@@ -759,6 +759,8 @@ export const es: Record<Key, string> = {
   'task.apply': 'Postularme a esta inspección',
   'task.appliedToast': 'Postulado',
   'task.checkinNote': 'Haz check-in al llegar. Solo funciona a menos de 100 m de la propiedad.',
+  'checkin.tooEarly': "Puedes hacer check-in desde el día de la inspección.",
+  'checkin.fromDay': "Podrás hacer check-in el día de la inspección ({date}) al llegar. Solo funciona a menos de 100 m de la propiedad.",
   'checkin.locating': 'Comprobando tu ubicación…',
   'checkin.noPermission': 'Permite el acceso a la ubicación para hacer check-in. Puedes activarlo en los ajustes del teléfono.',
   'checkin.noLocation': 'No pudimos obtener tu ubicación. Activa los servicios de ubicación e inténtalo de nuevo.',

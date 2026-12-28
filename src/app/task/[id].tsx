@@ -19,7 +19,7 @@ import { canChat } from '@/lib/chat';
 import { DEFAULT_ROOMS, FEE, MULTI_ROOMS, PROPERTY_CHECKS, ROOM_KINDS, VIDEO, extrasOf, hasCall, hasVideo, money, nextRoomId, payout, roomKind, sortRooms, tierOf, type CallContact, type Job, type Photo, type ReportVideo, type RoomKind } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { prefList, useSpokenT } from '@/lib/spoken';
-import { entryRefused, localDay } from '@/lib/domain';
+import { canCheckInToday, entryRefused, localDay } from '@/lib/domain';
 import { useJob, useStore } from '@/lib/store';
 
 export default function MateTask() {
@@ -84,8 +84,15 @@ export default function MateTask() {
       {mine && hasCall(job.tier) && (job.status === 'assigned' || job.status === 'checked_in') && <MateCall job={job} />}
       {mine && job.status === 'assigned' && (
         <>
-          <Callout icon={ICONS.pin}>{t('task.checkinNote')}</Callout>
-          <Button label={locating ? t('checkin.locating') : t('task.checkin')} onPress={checkIn} disabled={locating} />
+          {canCheckInToday(job) ? (
+            <>
+              <Callout icon={ICONS.pin}>{t('task.checkinNote')}</Callout>
+              <Button label={locating ? t('checkin.locating') : t('task.checkin')} onPress={checkIn} disabled={locating} />
+            </>
+          ) : (
+            // 체크인은 인스펙션 당일부터 (2026-12-28 YC)
+            <Callout icon={ICONS.clock}>{t('checkin.fromDay', { date: fmtDate(job.date) })}</Callout>
+          )}
           <MateCancel job={job} />
         </>
       )}

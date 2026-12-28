@@ -92,6 +92,12 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
   if (!au.error) (au.data as { job_id: string; signed_name: string; signed_at: string; wording_version: string }[])
     .forEach(a => { auths[a.job_id] = { name: a.signed_name, signedAt: a.signed_at, version: a.wording_version }; });
 
+  // 24시간 안 취소 보상 (Mate 본인 것만). 함수가 없으면 건너뜀 (supabase_mate_cancel_payouts.sql)
+  const lateComps: Record<string, { amount: number; paid: boolean }> = {};
+  const lc = await db().rpc('my_cancel_payouts');
+  if (!lc.error) ((lc.data as { job_id: string; payout_cents: number; status: string }[]) ?? [])
+    .forEach(r => { lateComps[r.job_id] = { amount: r.payout_cents / 100, paid: r.status === 'released' }; });
+
   // 중개인 거부 신고 (RLS: 의뢰인·담당 Mate). 표가 없으면 건너뜀
   const refusals: Record<string, Refusal> = {};
   const rf = await db().from('agent_refusals').select('job_id, kind, status, agent_name, agency, reason, created_at, refund_cents, mate_cents, admin_note, comp_status');
@@ -183,6 +189,7 @@ export async function loadAll(userId: string): Promise<{ jobs: Job[]; mates: Rec
       children: r.children ?? undefined,
       editedAt: r.edited_at ?? undefined,
       cancelReason: r.cancel_reason ?? undefined,
+      lateComp: lateComps[r.id],
       dispute: disputes[r.id],
       surcharge: r.surcharge_cents ? r.surcharge_cents / 100 : undefined,
       boost: r.boost_cents ? r.boost_cents / 100 : undefined,

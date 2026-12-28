@@ -751,6 +751,8 @@ export const ja: Record<Key, string> = {
   'earn.history': '履歴',
   'earn.entryComp': "不動産会社の入室拒否による補償",
   'earn.entryCompWait': "入室拒否の補償 · 支払い準備中",
+  'earn.lateComp': "依頼者の24時間以内キャンセル補償（25%）",
+  'earn.lateCompWait': "依頼者の24時間以内キャンセル補償（25%）· 支払い準備中",
 
   // Mate 일감 상세
   'task.notFound': 'この依頼が見つかりませんでした。',

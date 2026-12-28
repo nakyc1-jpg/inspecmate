@@ -751,6 +751,8 @@ export const es: Record<Key, string> = {
   'earn.history': 'Historial',
   'earn.entryComp': "Compensación: el agente negó la entrada",
   'earn.entryCompWait': "Compensación por entrada negada · pago en preparación",
+  'earn.lateComp': "Cancelación tardía del cliente (25%)",
+  'earn.lateCompWait': "Cancelación tardía del cliente (25%) · pago en preparación",
 
   // Mate 일감 상세
   'task.notFound': 'No encontramos este trabajo.',

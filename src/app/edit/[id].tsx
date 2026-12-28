@@ -98,7 +98,9 @@ function EditForm({ job }: { job: Job }) {
     const ok = await update(job.id, e);
     setBusy(false);
     if (!ok) return;
-    showToast(t(paid ? 'edit.savedNotified' : 'edit.saved'));
+    // 결제 뒤 일정 변경은 담당 Mate가 확인해야 바뀌어요. 결제 전 중요한 변경은 지원자에게 다시 물어요 (2026-12-28 YC)
+    const key = !!(e.date || e.time || e.address || e.suburb || e.tier || e.bedrooms !== undefined);
+    showToast(t(paid && (e.date || e.time) ? 'rs.sentToast' : !paid && key && job.applicants.length ? 'rc.sentToast' : paid ? 'edit.savedNotified' : 'edit.saved'));
     if (router.canGoBack()) router.back(); else router.replace(`/job/${job.id}`);
   }
 

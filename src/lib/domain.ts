@@ -29,7 +29,7 @@ export const canEdit = (j: { status: string; mine?: boolean }) => j.status === '
 export const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** 거주 인원 최대값 (성인·아이 각각) */
 /** 예약 뒤 취소 이유: 의뢰인(24시간 전) / 의뢰인(24시간 안) / Mate / 노쇼 */
-export type CancelReason = 'client' | 'client_late' | 'mate' | 'no_show' | 'client_open' | 'agent_refused';
+export type CancelReason = 'client' | 'client_late' | 'mate' | 'no_show' | 'client_open' | 'agent_refused' | 'reschedule';
 /** 중개인 거부 신고: 촬영만 거부(filming) / 입장까지 거부(entry). 관리자가 승인하면 환불·지급 (2026-12-25 YC) */
 export type RefusalKind = 'filming' | 'entry';
 export interface Refusal {
@@ -137,6 +137,10 @@ export interface Job {
   lat?: number;
   lng?: number;
   applicants: string[];
+  /** 의뢰를 고친 뒤 아직 다시 확인 안 한 지원자: Mate id → 바뀐 것 ('when' | 'address' | 'tier' | 'bedrooms') */
+  reconfirm?: Record<string, string[]>;
+  /** 결제 뒤 일정 변경 요청: pending = 담당 Mate 답 기다림, declined = Mate가 못 간다고 함 */
+  resched?: { date: string; time: string; state: 'pending' | 'declined' };
   mateId?: string;
   /** 의뢰인이 Mate를 선택하면서 결제했는지. 결제 금액은 리포트 확인 전까지 보관(에스크로). */
   paid?: boolean;

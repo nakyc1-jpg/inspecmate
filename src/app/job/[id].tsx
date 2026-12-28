@@ -8,6 +8,7 @@ import { ClientRefusal } from '@/components/refusal';
 import { Field, StarPicker } from '@/components/form';
 import { CancelledNote, ClientCancel, OpenCancel } from '@/components/cancel-booking';
 import { MateReviews } from '@/components/mate-reviews';
+import { ClientReschedule, WaitingConfirm } from '@/components/reconfirm';
 import { Screen } from '@/components/screen';
 import { DisputeForm, DisputeInfo } from '@/components/dispute';
 import { ReportView, factsLine, occupantsLine, prioLine } from '@/components/report-view';
@@ -162,7 +163,9 @@ export default function RequesterJob() {
             <Callout>{st('noneMatch', { lang: prefList(pref) })}</Callout>
           )}
           {applicants.map(mid => (
-            <MateCard key={mid} m={mates[mid]} pref={pref} action={<><MateReviews mateId={mid} /><Button label={t('job.choose')} onPress={() => setPayFor(mid)} /></>} />
+            <MateCard key={mid} m={mates[mid]} pref={pref} action={<><MateReviews mateId={mid} />{job.reconfirm?.[mid]
+              ? <WaitingConfirm />
+              : <Button label={t('job.choose')} onPress={() => setPayFor(mid)} />}</>} />
           ))}
           <OpenCancel job={job} />
         </>
@@ -170,6 +173,7 @@ export default function RequesterJob() {
 
       {mate && job.status !== 'open' && (<><T v="sec">{t('job.yourMate')}</T><MateCard m={mate} /></>)}
       {mate && canChat(job) && <Button kind="ghost" label={t('chat.open', { name: mate.name }) + (hasUnread(job) ? ` · ${t('chat.new')}` : '')} onPress={() => router.push(`/chat/${job.id}`)} />}
+      <ClientReschedule job={job} />
       {job.status === 'assigned' && <Callout icon={ICONS.pin}>{t('job.assignedNote')}</Callout>}
       <CancelledNote job={job} />
       {hasCall(job.tier) && job.paid && (job.status === 'assigned' || job.status === 'checked_in') && <CallSetup job={job} />}

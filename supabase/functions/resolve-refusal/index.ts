@@ -137,9 +137,12 @@ Deno.serve(handler(async req => {
   if (action !== 'approve' && action !== 'reject' && action !== 'retry_payout') throw new HttpError(400, 'Unknown action');
   const adminNote = typeof note === 'string' ? note.trim().slice(0, 2000) : '';
 
-  const { data: r } = await admin.from('agent_refusals').select('*').eq('job_id', job_id).maybeSingle();
+  // 읽기 오류(권한 등)를 "없음"으로 숨기지 않고 그대로 보여 줘요
+  const { data: r, error: rErr } = await admin.from('agent_refusals').select('*').eq('job_id', job_id).maybeSingle();
+  if (rErr) throw new HttpError(500, `agent_refusals: ${rErr.message}`);
   if (!r) throw new HttpError(404, 'Refusal not found');
-  const { data: job } = await admin.from('jobs').select('id, status, requester_id, mate_id, address, suburb, price_cents').eq('id', job_id).maybeSingle();
+  const { data: job, error: jErr } = await admin.from('jobs').select('id, status, requester_id, mate_id, address, suburb, price_cents').eq('id', job_id).maybeSingle();
+  if (jErr) throw new HttpError(500, `jobs: ${jErr.message}`);
   if (!job) throw new HttpError(404, 'Job not found');
   const address = `${job.address}, ${job.suburb}`;
 

@@ -138,7 +138,9 @@ export async function completeAndRelease(jobId: string, fromStatus: 'reported' |
   if (!payment) throw new HttpError(409, 'No held payment for this job');
   // 중개인 거부 신고를 관리자가 검토 중이면 아직 지급하지 않아요 (승인되면 금액이 바뀌어요). 표가 없으면 건너뜀
   if (fromStatus === 'reported') {
-    const { data: refusal } = await admin.from('agent_refusals').select('status').eq('job_id', jobId).maybeSingle();
+    const { data: refusal, error: rErr } = await admin.from('agent_refusals').select('status').eq('job_id', jobId).maybeSingle();
+    // 표가 아직 없으면(42P01) 건너뛰고, 권한 오류 같은 다른 오류면 지급하지 않아요
+    if (rErr && rErr.code !== '42P01') throw new HttpError(500, `agent_refusals: ${rErr.message}`);
     if (refusal?.status === 'pending') throw new HttpError(409, 'REFUSAL_PENDING');
   }
 

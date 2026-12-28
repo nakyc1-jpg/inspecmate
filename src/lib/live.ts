@@ -580,6 +580,43 @@ export function subscribeMessages(jobId: string, onMessage: (m: Message) => void
   return () => { db().removeChannel(ch); };
 }
 
+/* ---------- 채팅 신고·차단 (supabase_chat_report_block.sql) ---------- */
+export type ReportReason = 'harassment' | 'inappropriate' | 'scam' | 'offapp' | 'spam' | 'other';
+export const REPORT_REASONS: ReportReason[] = ['harassment', 'inappropriate', 'scam', 'offapp', 'spam', 'other'];
+/** 이 채팅의 차단 상태. SQL 실행 전이면 둘 다 false */
+export async function chatBlockState(jobId: string): Promise<{ iBlocked: boolean; blocked: boolean }> {
+  const { data, error } = await db().rpc('chat_block_state', { p_job: jobId });
+  if (error || !data) return { iBlocked: false, blocked: false };
+  return { iBlocked: !!data.i_blocked, blocked: !!data.blocked };
+}
+export const blockChatPartner = (jobId: string) => rpc('block_chat_partner', { p_job: jobId });
+export const unblockChatPartner = (jobId: string) => rpc('unblock_chat_partner', { p_job: jobId });
+export const reportChat = (jobId: string, messageId: string | null, reason: ReportReason, details: string, block: boolean) =>
+  rpc('report_chat', { p_job: jobId, p_message: messageId, p_reason: reason, p_details: details, p_block: block });
+
+export interface AdminChatReport {
+  id: string; at: string; status: 'open' | 'resolved' | 'dismissed'; action: 'hidden' | 'suspended' | 'none' | null;
+  reason: ReportReason; details: string; adminNote: string; resolvedAt: string | null; alsoBlocked: boolean;
+  messageId: string | null; messageBody: string; hasImage: boolean; messageRemoved: boolean;
+  jobId: string | null; jobAddress: string; jobStatus: string;
+  reporterName: string; reporterEmail: string; reporterIsClient: boolean;
+  reportedId: string | null; reportedName: string; reportedEmail: string; reportedSuspended: boolean; reportedTotal: number;
+}
+export async function adminChatReports(): Promise<AdminChatReport[]> {
+  const rows = (ok(await db().rpc('admin_chat_reports', { p_limit: 300 })) as any[]) ?? [];
+  return rows.map(r => ({
+    id: r.id, at: r.created_at, status: r.status, action: r.action ?? null, reason: r.reason, details: r.details ?? '',
+    adminNote: r.admin_note ?? '', resolvedAt: r.resolved_at ?? null, alsoBlocked: !!r.also_blocked,
+    messageId: r.message_id ?? null, messageBody: r.message_body ?? '', hasImage: !!r.has_image, messageRemoved: !!r.message_removed,
+    jobId: r.job_id ?? null, jobAddress: r.job_address ?? '', jobStatus: r.job_status ?? '',
+    reporterName: r.reporter_name ?? '', reporterEmail: r.reporter_email ?? '', reporterIsClient: !!r.reporter_is_client,
+    reportedId: r.reported_id ?? null, reportedName: r.reported_name ?? '', reportedEmail: r.reported_email ?? '',
+    reportedSuspended: !!r.reported_suspended, reportedTotal: Number(r.reported_total) || 0,
+  }));
+}
+export const adminResolveChatReport = (id: string, action: 'hidden' | 'suspended' | 'none', note: string) =>
+  rpc('admin_resolve_chat_report', { p_report: id, p_action: action, p_note: note });
+
 /** 내가 받은 채팅 경고 횟수 (supabase_chat_guard_v2.sql 실행 전이면 0) */
 export async function myChatWarnings(): Promise<number> {
   const { data, error } = await db().rpc('my_chat_warnings');

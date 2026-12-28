@@ -1,6 +1,7 @@
 // Mate 등급별 운영 수수료 카드 (수익 화면). 2026-12-28 YC 결정: 시작 20% · 실버 18% · 골드 15% · 플래티넘 12.5%
 // 한눈에 보이게: 위에 등급 메달(등급마다 다른 그림) + 등급 이름(큰 글씨)·운영 수수료, 가운데 완료·별점·다음 등급까지, 아래 단계별 진행 막대
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { C, F, R, S } from '@/constants/theme';
 import { FEE_TIERS, feeTier, nextFeeTier, pctOf, type FeeTierId } from '@/lib/domain';
@@ -100,6 +101,21 @@ export function FeeTierCard() {
   );
 }
 
+/** 내 계정 화면용 한 줄: 메달 · 실버 Mate · 운영 수수료 18% >. 누르면 수익 화면의 큰 카드로 */
+export function FeeTierRow() {
+  const { feeInfo, t, setMode } = useStore();
+  const tier = feeTier(feeInfo.tier);
+  const low = feeInfo.rate < FEE_TIERS[0].rate;
+  return (
+    <Pressable onPress={() => { setMode('mate'); router.push('/earnings'); }} accessibilityRole="link" style={st.row}>
+      <Image source={MEDAL[tier.id]} style={{ width: 28, height: 28 * MEDAL_RATIO }} resizeMode="contain" />
+      <Text style={st.rowName} numberOfLines={1}>{t('fee.tierTitle', { tier: t(`fee.tier.${tier.id}` as Key) })}</Text>
+      <Text style={[st.rowFee, low && { color: LOW_FEE }]} numberOfLines={1}>· {t('fee.feeLine', { fee: pctOf(feeInfo.rate) })}</Text>
+      <Text style={st.rowChevron}>›</Text>
+    </Pressable>
+  );
+}
+
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
@@ -140,5 +156,9 @@ const st = StyleSheet.create({
   stepReq: { color: C.muted, fontFamily: F.regular, fontSize: 11, textAlign: 'center' },
   stepFee: { color: C.muted, fontFamily: F.regular, fontSize: 12 },
   msg: { color: C.fg, fontFamily: F.medium, fontSize: 14, lineHeight: 20 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.surface, borderRadius: R.card, borderWidth: 1, borderColor: C.line, paddingHorizontal: S.lg, paddingVertical: S.md },
+  rowName: { color: C.fg, fontFamily: F.display, fontSize: 16 },
+  rowFee: { flex: 1, color: C.muted, fontFamily: F.medium, fontSize: 14 },
+  rowChevron: { color: C.muted, fontSize: 22, lineHeight: 24 },
   note: { color: C.muted, fontFamily: F.regular, fontSize: 12, lineHeight: 17 },
 });

@@ -2,11 +2,12 @@
 // - 결제 전: 일정·주소·서비스·침실 수가 바뀌면 지원한 Mate가 "할 수 있어요" 또는 "지원 취소"를 눌러요.
 //   답하기 전에는 의뢰인 화면에 "확인 기다리는 중"으로 나오고 고를 수 없어요.
 // - 결제 뒤 일정 변경: 담당 Mate가 "갈 수 있어요"를 눌러야 바뀌어요.
-//   "못 가요"면 의뢰인이 원래 일정으로 두거나, 취소하고 전액 환불받아요.
+//   "못 가요"면 의뢰인이 원래 일정으로 두거나 취소해요. 원래 인스펙션 24시간 전보다 먼저 요청했으면 전액 환불,
+//   24시간 안에 요청했으면 보통 취소처럼 75% 환불·25% Mate (2026-12-28 YC).
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { money, type Job } from '@/lib/domain';
+import { isLateReschedule, money, type Job } from '@/lib/domain';
 import type { Key } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 
@@ -77,6 +78,8 @@ export function ClientReschedule({ job }: { job: Job }) {
   if (!job.mine || job.status !== 'assigned' || !r) return null;
   const orig = when(fmtDate, job.date, job.time);
   const next = when(fmtDate, r.date, r.time);
+  // 원래 인스펙션 24시간 안에 변경을 요청했으면 취소 때 75% 환불·25% Mate (보통 취소와 같게)
+  const late = isLateReschedule(job);
   async function keep() {
     setBusy(true);
     const ok = await clearReschedule(job.id);
@@ -87,7 +90,7 @@ export function ClientReschedule({ job }: { job: Job }) {
     setBusy(true);
     const reason = await cancelBooking(job.id, 'reschedule');
     setBusy(false);
-    if (reason) showToast(t('rs.refundToast'));
+    if (reason) showToast(t(late ? 'rs.refundToastLate' : 'rs.refundToast'));
   }
   if (r.state === 'pending') {
     return (
@@ -100,17 +103,17 @@ export function ClientReschedule({ job }: { job: Job }) {
   return (
     <Card style={{ gap: 10, borderColor: '#E0A33A', borderWidth: 1.5 }}>
       <T v="title">{t('rs.declinedTitle')}</T>
-      <T v="small">{t('rs.declinedBody', { from: orig, to: next })}</T>
+      <T v="small">{t(late ? 'rs.declinedBodyLate' : 'rs.declinedBody', { from: orig, to: next })}</T>
       {confirming ? (
         <>
-          <T v="small" style={{ fontWeight: '600' }}>{t('rs.refundConfirm')}</T>
+          <T v="small" style={{ fontWeight: '600' }}>{t(late ? 'rs.refundConfirmLate' : 'rs.refundConfirm')}</T>
           <Button kind="danger" label={t('rs.refundYes')} disabled={busy} onPress={refund} />
           <Button kind="ghost" label={t('cb.back')} disabled={busy} onPress={() => setConfirming(false)} />
         </>
       ) : (
         <>
           <Button label={t('rs.keep', { when: orig })} disabled={busy} onPress={keep} />
-          <Button kind="danger" label={t('rs.refund')} disabled={busy} onPress={() => setConfirming(true)} />
+          <Button kind="danger" label={t(late ? 'rs.refundLate' : 'rs.refund')} disabled={busy} onPress={() => setConfirming(true)} />
         </>
       )}
     </Card>

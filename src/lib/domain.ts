@@ -54,6 +54,9 @@ export const LATE_CANCEL_HOURS = 24;
 export const NO_SHOW_AFTER_MIN = 60;
 /** 인스펙션 시작 시각(ms). 브리즈번 시간(UTC+10)으로 저장돼 있어요 */
 export const inspectStartMs = (j: Pick<Job, 'date' | 'time'>) => new Date(`${j.date}T${/^\d{2}:\d{2}$/.test(j.time) ? j.time : '00:00'}:00+10:00`).getTime();
+/** 일정 변경이 거절돼 취소할 때: 변경을 요청한 시각이 원래 인스펙션 24시간 안이면 75% 환불 (2026-12-28 YC) */
+export const isLateReschedule = (j: Pick<Job, 'date' | 'time' | 'resched'>) =>
+  inspectStartMs(j) - (j.resched?.at ? Date.parse(j.resched.at) : Date.now()) < LATE_CANCEL_HOURS * 3600e3;
 export const isLateCancel = (j: Pick<Job, 'date' | 'time'>, now = Date.now()) => inspectStartMs(j) - now < LATE_CANCEL_HOURS * 3600e3;
 export const canReportNoShow = (j: Pick<Job, 'date' | 'time' | 'status'>, now = Date.now()) =>
   j.status === 'assigned' && now >= inspectStartMs(j) + NO_SHOW_AFTER_MIN * 60e3;
@@ -140,7 +143,7 @@ export interface Job {
   /** 의뢰를 고친 뒤 아직 다시 확인 안 한 지원자: Mate id → 바뀐 것 ('when' | 'address' | 'tier' | 'bedrooms') */
   reconfirm?: Record<string, string[]>;
   /** 결제 뒤 일정 변경 요청: pending = 담당 Mate 답 기다림, declined = Mate가 못 간다고 함 */
-  resched?: { date: string; time: string; state: 'pending' | 'declined' };
+  resched?: { date: string; time: string; state: 'pending' | 'declined'; at?: string };
   mateId?: string;
   /** 의뢰인이 Mate를 선택하면서 결제했는지. 결제 금액은 리포트 확인 전까지 보관(에스크로). */
   paid?: boolean;

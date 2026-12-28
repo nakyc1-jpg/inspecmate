@@ -7,7 +7,8 @@
 // 응답: { status: 'cancelled', refund_cents, mate_cents }
 import { admin, handler, HttpError, json, releaseToMate, requireUser, stripe } from '../_shared/common.ts';
 
-// reschedule: 결제 뒤 의뢰인이 일정을 바꾸려 했는데 Mate가 못 간다고 함 → 의뢰인 취소, 언제든 전액 환불 (2026-12-28 YC)
+// reschedule: 결제 뒤 의뢰인이 일정을 바꾸려 했는데 Mate가 못 간다고 함 → 의뢰인 취소 (2026-12-28 YC)
+//   변경을 요청한 시각이 원래 인스펙션 24시간 전보다 먼저면 전액 환불, 24시간 안이면 보통 취소처럼 75% 환불·25% Mate
 type Kind = 'client' | 'mate' | 'no_show' | 'reschedule';
 const HOUR = 3600e3;
 const LATE_HOURS = 24;       // 이 안에 의뢰인이 취소하면 75% 환불
@@ -135,7 +136,7 @@ Deno.serve(handler(async req => {
   const cancelNote = typeof note === 'string' && note.trim() ? note.trim().slice(0, 300) : null;
 
   const { data: job } = await admin.from('jobs')
-    .select('id, status, requester_id, mate_id, address, suburb, inspect_date, inspect_time' + (resched ? ', resched_state' : '')).eq('id', job_id).maybeSingle() as { data: Record<string, any> | null };
+    .select('id, status, requester_id, mate_id, address, suburb, inspect_date, inspect_time' + (resched ? ', resched_state, resched_at' : '')).eq('id', job_id).maybeSingle() as { data: Record<string, any> | null };
   if (!job) throw new HttpError(404, 'Job not found');
   const isClient = job.requester_id === user.id;
   const isMate = job.mate_id === user.id;
@@ -146,14 +147,16 @@ Deno.serve(handler(async req => {
   const start = startOf(job.inspect_date, job.inspect_time);
   const now = Date.now();
   if (kind === 'no_show' && now < start + NO_SHOW_AFTER_MIN * 60e3) throw new HttpError(409, 'NO_SHOW_TOO_EARLY');
-  const late = kind === 'client' && start - now < LATE_HOURS * HOUR;
+  // 일정 변경 취소는 '변경을 요청한 시각' 기준이에요 (Mate 답이 늦어도 의뢰인이 손해 보지 않게)
+  const reschedAt = resched && job.resched_at ? Date.parse(job.resched_at) : now;
+  const late = (kind === 'client' && start - now < LATE_HOURS * HOUR) || (resched && start - reschedAt < LATE_HOURS * HOUR);
 
   const { data: pay } = await admin.from('payments').select('*')
     .eq('job_id', job.id).in('status', ['held', 'release_pending']).maybeSingle();
   if (!pay) throw new HttpError(409, 'No held payment for this job');
 
   // 먼저 취소로 바꿔 두 번 처리되지 않게 해요 (체크인과 동시에 눌려도 한쪽만 성공)
-  const reason = kind === 'client' ? (late ? 'client_late' : 'client') : kind;
+  const reason = kind === 'client' || (resched && late) ? (late ? 'client_late' : 'client') : kind;
   const patchExtra = resched ? { resched_date: null, resched_time: null, resched_state: null, resched_at: null } : {};
   const { data: claimed } = await admin.from('jobs').update({ status: 'cancelled', cancel_reason: reason, cancelled_at: new Date().toISOString(), ...patchExtra })
     .eq('id', job.id).eq('status', 'assigned').select('id').maybeSingle();
@@ -198,7 +201,7 @@ Deno.serve(handler(async req => {
   // 취소 이유 기록 (관리자만 봐요). 표가 아직 없어도 취소는 그대로 진행해요
   if (kind !== 'no_show') {
     const { error } = await admin.from('cancel_feedback').upsert({
-      job_id: job.id, user_id: user.id, role: resched ? 'client' : kind, why: resched ? 'schedule' : cancelWhy, note: resched ? 'Mate could not make the new time' : cancelNote,
+      job_id: job.id, user_id: user.id, role: resched ? 'client' : kind, why: resched ? 'schedule' : cancelWhy, note: resched ? `Mate could not make the new time${late ? ' (asked within 24h: 75% refund)' : ''}` : cancelNote,
     });
     if (error) console.error('cancel_feedback insert failed', error.message);
   }

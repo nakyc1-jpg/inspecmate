@@ -467,9 +467,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       await refresh();
       return true;
     } catch (e) {
-      const d = ((e as { details?: Record<string, unknown> }).details ?? {}) as { code?: string; distance_m?: number; limit_m?: number };
+      const d = ((e as { details?: Record<string, unknown> }).details ?? {}) as { code?: string; distance_m?: number; limit_m?: number; date?: string };
       setToast(
-        d.code === 'too_far' ? t('checkin.tooFar', { m: String(d.distance_m), limit: String(d.limit_m) })
+        d.code === 'too_early' ? t('checkin.tooEarly')
+        : d.code === 'too_far' ? t('checkin.tooFar', { m: String(d.distance_m), limit: String(d.limit_m) })
         : d.code === 'weak_gps' ? t('checkin.weakGps')
         : d.code === 'mock_location' ? t('checkin.mock')
         : t('error', { msg: (e as Error).message }),

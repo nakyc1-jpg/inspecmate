@@ -759,6 +759,8 @@ export const ja: Record<Key, string> = {
   'task.apply': 'この内見に応募する',
   'task.appliedToast': '応募しました',
   'task.checkinNote': "着いたらチェックインしてくださいね。物件から100m以内でのみチェックインできます。",
+  'checkin.tooEarly': "チェックインは内見当日からできます。",
+  'checkin.fromDay': "チェックインは内見当日（{date}）、現地に着いてからできます。物件から100m以内でのみ可能です。",
   'checkin.locating': '位置を確認中…',
   'checkin.noPermission': 'チェックインするには位置情報へのアクセスを許可してください。スマホの設定でオンにできます。',
   'checkin.noLocation': '位置情報を取得できませんでした。位置情報サービスをオンにしてもう一度お試しください。',

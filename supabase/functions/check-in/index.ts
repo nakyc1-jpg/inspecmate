@@ -2,7 +2,7 @@
 // 앱이 보낸 기기 좌표와 매물 좌표 사이 거리를 서버에서 계산해서, 가까울 때만 체크인 처리합니다.
 // 매물 좌표는 처음 체크인할 때 주소로 찾아서(지오코딩) jobs에 저장해 둡니다.
 // 요청: { job_id, lat, lng, accuracy, mocked? }  응답: { distance_m, precision }
-// 거절 시: { error, code: 'too_far' | 'weak_gps' | 'mock_location', distance_m?, limit_m? } (422)
+// 거절 시: { error, code: 'too_early' | 'too_far' | 'weak_gps' | 'mock_location', distance_m?, limit_m? } (422)
 import { admin, handler, HttpError, json, requireUser } from '../_shared/common.ts';
 import { distanceM, geocode, type Precision } from '../_shared/geo.ts';
 
@@ -12,6 +12,9 @@ const RADIUS_APPROX_M = 300;
 /** GPS 오차는 최대 50m까지만 봐줍니다. 오차가 150m보다 크면 다시 시도하게 합니다. */
 const MAX_ACCURACY_BONUS_M = 50;
 const MAX_ACCURACY_M = 150;
+
+/** 브리즈번(UTC+10, 서머타임 없음) 오늘 날짜 YYYY-MM-DD */
+const brisbaneToday = () => new Date(Date.now() + 10 * 3600_000).toISOString().slice(0, 10);
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
@@ -26,6 +29,11 @@ Deno.serve(handler(async req => {
   const { data: job } = await admin.from('jobs').select('*').eq('id', job_id).maybeSingle();
   if (!job || job.mate_id !== user.id) throw new HttpError(404, 'Job not found');
   if (job.status !== 'assigned' || !job.paid) throw new HttpError(409, 'cannot check in');
+  // 체크인은 인스펙션 당일(브리즈번 날짜)부터만 (2026-12-28 YC: 며칠 전 체크인·거부 신고 막기)
+  const today = brisbaneToday();
+  if (String(job.inspect_date) > today) {
+    return json({ error: `You can check in from the inspection day (${job.inspect_date}).`, code: 'too_early', date: job.inspect_date }, 422);
+  }
 
   // 안드로이드는 가짜 위치 앱을 쓰면 mocked=true가 옵니다.
   if (mocked === true) {

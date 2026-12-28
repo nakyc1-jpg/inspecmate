@@ -46,7 +46,16 @@ Deno.serve(handler(async req => {
     .eq('jobs.status', 'completed')
     .limit(100);
   if (stuckErr) throw stuckErr;
-  for (const p of stuck ?? []) {
+  // 24시간 안 취소로 Mate 보상(25%)이 정해졌는데 지급이 실패해 'held'로 남은 결제도 다시 시도
+  const { data: lateCancel, error: lcErr } = await admin.from('payments')
+    .select('id, job_id, jobs!inner(status, cancel_reason)')
+    .eq('status', 'held')
+    .eq('jobs.status', 'cancelled')
+    .eq('jobs.cancel_reason', 'client_late')
+    .gt('payout_cents', 0)
+    .limit(100);
+  if (lcErr) console.error('late-cancel lookup failed', lcErr.message);
+  for (const p of [...(stuck ?? []), ...(lateCancel ?? [])]) {
     try {
       await releaseToMate(p.id);
       result.retried.push(p.job_id);

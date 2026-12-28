@@ -98,26 +98,31 @@ export async function releaseToMate(paymentId: string) {
   const extraPart = p.extra_charge_id ? Math.min(Number(p.extra_payout_cents ?? 0), p.payout_cents) : 0;
   const mainAmount = p.payout_cents - extraPart;
 
-  const transfer = mainAmount <= 0 ? null : await stripe.transfers.create({
+  // 이미 보낸 송금이 있으면 다시 보내지 않아요 (예: 기본 몫은 갔는데 추가 몫에서 실패했던 경우)
+  const sent = await stripe.transfers.list({ destination: acct.stripe_account_id, limit: 100 });
+  const already = (part: 'main' | 'extra') => sent.data.find(t => t.metadata?.payment_id === p.id && (t.metadata?.part ?? 'main') === part && !t.reversed);
+
+  // source_transaction(결제에 묶어 지급)을 쓰면 transfer_group을 넣지 않아요.
+  // 결제에 이미 transfer_group(의뢰 id)이 있어서 Stripe가 "You cannot use transfer_group if the source_transaction already has one set" 오류를 내요 (2026-12-28).
+  // 송금은 그 결제의 transfer_group을 그대로 이어받아요.
+  const transfer = mainAmount <= 0 ? null : already('main') ?? await stripe.transfers.create({
     amount: mainAmount,
     currency: 'aud',
     destination: acct.stripe_account_id,
-    transfer_group: p.job_id,
     // 결제 대금이 정산되기 전이어도 해당 결제에 묶어서 지급 예약
-    ...(p.charge_id ? { source_transaction: p.charge_id } : {}),
+    ...(p.charge_id ? { source_transaction: p.charge_id } : { transfer_group: p.job_id }),
     metadata: { job_id: p.job_id, payment_id: p.id },
-  }, { idempotencyKey: `release-${p.id}` });
+  }, { idempotencyKey: `release-v2-${p.id}` });
 
   let extraTransferId: string | undefined;
   if (extraPart > 0) {
-    const t2 = await stripe.transfers.create({
+    const t2 = already('extra') ?? await stripe.transfers.create({
       amount: extraPart,
       currency: 'aud',
       destination: acct.stripe_account_id,
-      transfer_group: p.job_id,
       source_transaction: p.extra_charge_id,
       metadata: { job_id: p.job_id, payment_id: p.id, part: 'extra' },
-    }, { idempotencyKey: `release-extra-${p.id}` });
+    }, { idempotencyKey: `release-extra-v2-${p.id}` });
     extraTransferId = t2.id;
   }
 

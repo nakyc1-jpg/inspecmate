@@ -264,7 +264,7 @@ export default function NewRequest() {
         <View><Field label={t('new.agent')} value={f.agent} onChangeText={set('agent')} placeholder={t('new.agentPh')} /></View>
         <OccupantsPicker adults={f.adults} children={f.children} onChange={p => setF(x => ({ ...x, ...p }))} />
         <LangPicker value={f.prefLangs} onChange={set('prefLangs')} />
-        <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
+        <Field label={t('new.notes')} hint={t('new.notesHint')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
       </MoreInfo>
       <AuthorityNew name={authName} agreed={authOk} onName={setAuthEdit} onAgreed={setAuthOk} />
       <Checkbox checked={f.consent} onChange={set('consent')} label={t('new.consent')} />

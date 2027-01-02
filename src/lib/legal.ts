@@ -11,7 +11,7 @@ export const BUSINESS = {
 };
 
 /** 문서가 바뀌면 날짜를 올려 주세요. 가입 시 사용자 정보(user metadata)에 함께 저장됩니다. */
-export const LEGAL_VERSION = '2026-12-28';
+export const LEGAL_VERSION = '2027-01-02';
 
 /** 점검 24시간 이내 의뢰인 취소 시 환불 비율 (%) */
 export const LATE_CANCEL_REFUND_PCT = 75;
@@ -155,29 +155,74 @@ const en: Record<LegalId, LegalDoc> = {
     title: 'Privacy Policy',
     sections: [
       { h: 'About this policy', p: [
-        `${B.name} (ABN ${B.abn}) handles personal information in line with the Privacy Act 1988 (Cth) and the Australian Privacy Principles. This policy explains what we collect and why.`,
+        `Inspecto is run by ${B.name} (ABN ${B.abn}), a small business in Brisbane, Queensland. This policy explains what personal information the Inspecto app, web app and website (inspectorentals.com.au) collect, why, who can see it and the choices you have. We handle personal information in line with the Australian Privacy Principles in the Privacy Act 1988 (Cth).`,
+        'Inspecto is only for people aged 18 or over. We do not knowingly collect information from children.',
       ] },
       { h: 'What we collect', p: [
-        '• Account details: name, email address and password (stored only in encrypted form).',
-        '• Requests: property address, inspection time, agent details and your notes.',
-        '• Reports: photos, scores and notes uploaded by Mates.',
-        '• Mates: check-in time and location at the property, ratings and earnings.',
-        '• Chat messages between a Client and their Mate. Messages are checked automatically to hide contact details and flag attempts to deal outside the app, and may be reviewed to resolve problems.',
-        '• Payments: handled by Stripe. We receive the payment status and basic details such as the card brand and last four digits, never your full card number. Mate identity checks and bank details are collected by Stripe.',
+        '• Account: your name, email address, password (we only keep a scrambled version that cannot be read back), whether you use Inspecto as a Client, a Mate or both, your app language and your notification settings.',
+        '• Mate profile: your short bio, the languages you speak, your level, rating, reviews, completed jobs and your record of no-shows and late cancellations. Identity checks, ABN details and bank details for payouts are collected by Stripe (see below).',
+        '• Requests: the property address, suburb and postcode, date and time, listing link and the property details and photo we read from that listing, the agent or agency, the number of bedrooms and people attending, the things you want checked, your notes and your preferred Mate language.',
+        '• Inspection authority: the name you sign, the property address and the time you signed.',
+        '• Reports: photos, walkthrough videos (including their sound), checklist answers, scores and notes uploaded by Mates.',
+        '• Location: see “Location” below.',
+        '• Chat: messages and photos sent in a booking’s chat, and any reports or blocks you make.',
+        '• Premium video call: the WhatsApp number or FaceTime contact you give us for the call.',
+        '• Problems and cancellations: problem reports and fix requests, cancellation reasons, and agent refusal reports, including the agent’s name, their agency and what they said.',
+        '• Payments: handled by Stripe. We receive the payment status and basic details such as the card brand and last four digits, never your full card number.',
+        '• Device and technical: a push notification token for your device, the device type, your IP address and server logs, and how many address searches you make each day (to stop overuse).',
+        '• When you contact us: your emails and our replies.',
       ] },
-      { h: 'Why we use it', p: [
-        'To run the service, take and release payments, keep users safe, handle problems and refunds, answer your questions and meet our legal obligations. We do not sell personal information.',
+      { h: 'Information about other people', p: [
+        'Requests and reports can include information about other people, such as the agent’s name and agency. Mates must not photograph occupants or their personal documents. Please do not put anyone’s phone number, email address or other personal details in your notes or chat.',
+      ] },
+      { h: 'Location', p: [
+        'Mates: when you check in at the property, the app reads your device’s precise location once and compares it with the property, so the Client knows you were there. We keep that location, its accuracy and the distance with the booking. If you set a job alert area with “Use my current location”, we save that point, rounded to about 100 m, to tell you about nearby jobs. Only you can see it.',
+        'Clients: we use the address you enter, not your device’s location. To turn an address into a map point we send it to Google Maps.',
+        'The app only reads your location while you are using it, when you tap one of these buttons. It does not track you in the background. You can turn location off in your phone settings, but check-in will not work without it.',
+      ] },
+      { h: 'How we use it', p: [
+        'To run Inspecto: post and match requests, take, hold, refund and release payments, send reports, show reviews, and send the notifications you can turn on or off (push notifications and emails about new jobs, bookings, reminders and unread messages).',
+        'To keep people safe and the service fair: check in Mates, handle problems, refusals and refunds, review reported or flagged messages, and suspend accounts that break our terms.',
+        'To answer your questions, fix bugs, improve the service and meet our legal duties, including tax records.',
+        'We do not sell personal information. We do not use advertising or tracking tools. We do not send marketing emails. If we ever do, we will ask first and every email will let you unsubscribe.',
+      ] },
+      { h: 'Automated decisions', p: [
+        'Some decisions that affect your money or your access to Inspecto are made by our software, using your booking history, ratings and reviews, check-in records, cancellation times, messages and location:',
+        '• Fees and Mate levels: your level and service fee (12.5–20%) are set from your completed jobs, rating and any recent no-show.',
+        '• Cancellations and refunds: the 24-hour rule uses the time you tap cancel to set the refund and the Mate’s compensation. A report you neither confirm nor question within 48 hours is confirmed and the payment released.',
+        '• Mate reliability: no-shows and late cancellations in the last 90 days add up. They lead to a warning, then a 14-day pause on applying, then account suspension until we review it. The same record sets the promise-kept rate and Top Mate badge that Clients see.',
+        '• Chat safety: phone numbers, emails, links and messenger IDs are hidden automatically, strong language is filtered, and possible attempts to deal outside the app are recorded for us to review. A person decides any suspension for this.',
+        '• Job alerts and ordering: which Mates are told about a new job depends on their saved area and distance. Applicants are listed by language match, rating and completed jobs; the Client always chooses.',
+        `If you think one of these decisions is wrong, email ${B.email} and a person will review it. Stripe also uses its own automated checks for fraud and identity.`,
       ] },
       { h: 'Who can see it', p: [
-        'A Mate who applies for or takes your job sees the property address, inspection time, agent details and your notes. You see the Mate’s name, rating and report.',
-        'We use service providers to run Inspecto, including Supabase (database, login and file storage), Stripe (payments and identity checks) and an email provider (account emails). Some of them store or process information outside Australia, including in the United States.',
-        'We may also disclose information where the law requires it.',
+        '• Mates: every Mate on Inspecto can see open requests, including your name, the address, date and time, agent, property details and your notes, so they can apply. Only the Mate you book sees your inspection authority, your video call contact and your chat.',
+        '• Clients: you see a Mate’s name, bio, languages, rating, reviews, completed jobs, promise-kept rate and badges when they apply, and the report for your booking. Reviews you write are shown to other users.',
+        '• The agent: your Mate may show the agent your inspection authority (your name, the property address and when you signed).',
+        '• Service providers that run Inspecto for us: Supabase (database, login and file storage), Stripe (payments, identity checks and payouts), Resend (account and notification emails), Google (Maps Platform for address search and map points, Firebase Cloud Messaging for Android notifications, and fonts on our website), Expo (app updates and notification delivery), Netlify (hosting the web app and website), ImprovMX (forwarding our contact email) and the email accounts we use to answer you and receive admin alerts (Gmail and Naver Mail).',
+        '• Others when the law requires it, to protect someone’s safety, or if the business is sold (the new owner must keep following this policy).',
+      ] },
+      { h: 'Information stored outside Australia', p: [
+        'Our main database and files are stored in Sydney, Australia. Some of the providers above store or process information in other countries, including the United States and the Republic of Korea (admin alert emails about problems and reports). We choose providers that protect information with strong security.',
+      ] },
+      { h: 'Cookies and browser storage', p: [
+        'The web app keeps you signed in using your browser’s storage. We do not use advertising or analytics cookies. Our website loads fonts from Google, which can see your IP address.',
+      ] },
+      { h: 'How long we keep it', p: [
+        'We keep your account until you delete it. Booking, payment, report, review, chat and dispute records stay with the booking, because the other person still needs them and payment and tax records must usually be kept for 5 years. When you delete your account they are no longer linked to your name. Daily search counters are kept for a short time only. See “Delete your account” for details.',
       ] },
       { h: 'Keeping it safe', p: [
-        'Information is sent over encrypted connections and access is limited by account. We keep it only as long as we need it for the service, for disputes and for legal (including tax) record-keeping.',
+        'Information is sent over encrypted connections. Each account can only see what it needs, and only our admin can see reports, flagged messages and records of no-shows. No system is perfectly secure, so please keep your password private and tell us if you think your account has been misused.',
       ] },
-      { h: 'Access, correction and complaints', p: [
-        `You can ask to see or correct your personal information, by emailing ${B.email}. You can delete your account yourself in the app (My account → Delete account) or by email. If you have a privacy complaint, contact us first. If you are not satisfied with our answer, you can complain to the Office of the Australian Information Commissioner (oaic.gov.au).`,
+      { h: 'Your choices', p: [
+        `You can see and change most of your details in the app under My account, and turn notification emails on or off there. To ask for a copy of your information or a correction, email ${B.email}. We reply within 30 days. You can delete your account yourself in the app (My account → Delete account) or by email.`,
+        'You can turn off location and notifications at any time in your phone settings.',
+      ] },
+      { h: 'Complaints', p: [
+        `If you have a privacy complaint, email ${B.email}. We will reply within 7 days to say we have it, and aim to give you our answer within 30 days. If you are not satisfied with our answer, you can complain to the Office of the Australian Information Commissioner (oaic.gov.au).`,
+      ] },
+      { h: 'Changes to this policy', p: [
+        `The “Last updated” date above shows when this policy last changed. We will tell you in the app or by email before an important change. Questions: ${B.email}`,
       ] },
     ],
   },
@@ -327,29 +372,74 @@ const ko: Record<LegalId, LegalDoc> = {
     title: '개인정보 처리방침',
     sections: [
       { h: '이 방침에 대하여', p: [
-        `${B.name} (ABN ${B.abn})는 호주 개인정보보호법(Privacy Act 1988)과 호주 개인정보 원칙(APPs)에 따라 개인정보를 다룹니다. 무엇을 왜 수집하는지 설명드려요.`,
+        `Inspecto는 브리즈번(퀸즐랜드)의 소규모 사업자 ${B.name} (ABN ${B.abn})가 운영해요. 이 방침은 Inspecto 앱, 웹 앱, 홈페이지(inspectorentals.com.au)가 어떤 개인정보를 왜 모으는지, 누가 볼 수 있는지, 이용자가 무엇을 선택할 수 있는지 설명해요. 저희는 호주 개인정보보호법(Privacy Act 1988 (Cth))의 호주 개인정보 원칙(APP)에 맞게 개인정보를 다뤄요.`,
+        'Inspecto는 만 18세 이상만 이용할 수 있어요. 어린이의 정보를 알면서 모으지 않아요.',
       ] },
-      { h: '수집하는 정보', p: [
-        '• 계정: 이름, 이메일, 비밀번호(암호화된 형태로만 저장).',
-        '• 의뢰: 매물 주소, 인스펙션 시간, 중개인 정보, 요청 메모.',
-        '• 리포트: Mate가 올린 사진, 점수, 메모.',
-        '• Mate: 현장 체크인 시각과 위치, 평점, 수익.',
-        '• 채팅: 의뢰인과 Mate가 주고받은 메시지. 연락처를 가리고 앱 밖 거래 시도를 표시하기 위해 자동으로 확인하며, 문제 해결을 위해 운영자가 볼 수 있어요.',
-        '• 결제: Stripe가 처리해요. 저희는 결제 상태와 카드 종류·끝 4자리 같은 기본 정보만 받고 카드 번호 전체는 받지 않아요. Mate 신원 확인과 은행 정보도 Stripe가 수집합니다.',
+      { h: '모으는 정보', p: [
+        '• 계정: 이름, 이메일 주소, 비밀번호(되돌려 읽을 수 없게 바꾼 값만 보관), 의뢰인·Mate 중 어떤 역할로 쓰는지, 앱 언어, 알림 설정.',
+        '• Mate 프로필: 짧은 소개, 할 수 있는 언어, 등급, 별점, 리뷰, 완료 건수, 노쇼·늦은 취소 기록. 신원 확인, ABN, 정산 계좌는 Stripe가 받아요(아래 참고).',
+        '• 의뢰: 매물 주소, 동네(Suburb)와 우편번호, 날짜와 시간, 매물 링크와 그 링크에서 가져온 매물 정보·사진, 중개인 또는 중개사무소, 침실 수와 참석 인원, 확인하고 싶은 항목, 메모, 원하는 Mate 언어.',
+        '• 인스펙션 대리 확인서: 서명한 이름, 매물 주소, 서명 시각.',
+        '• 리포트: Mate가 올린 사진, 둘러보기 영상(소리 포함), 체크리스트 답, 점수, 메모.',
+        '• 위치: 아래 "위치"를 참고해 주세요.',
+        '• 채팅: 예약 채팅의 메시지와 사진, 이용자가 한 신고·차단.',
+        '• 프리미엄 영상통화: 통화를 위해 알려 준 WhatsApp 번호나 FaceTime 연락처.',
+        '• 문제·취소: 문제 제기와 보완 요청, 취소 이유, 중개인 거부 신고(중개인 이름, 중개사무소, 중개인이 한 말 포함).',
+        '• 결제: Stripe가 처리해요. 저희는 결제 상태와 카드 브랜드·끝 4자리 같은 기본 정보만 받고, 전체 카드 번호는 받지 않아요.',
+        '• 기기·기술 정보: 푸시 알림용 기기 토큰, 기기 종류, IP 주소와 서버 기록, 하루 주소 검색 횟수(과다 사용을 막기 위해).',
+        '• 문의할 때: 보내 주신 이메일과 저희 답장.',
       ] },
-      { h: '이용 목적', p: [
-        '서비스 운영, 결제와 지급, 이용자 안전, 문제·환불 처리, 문의 응대, 법적 의무 이행에 씁니다. 개인정보를 판매하지 않아요.',
+      { h: '다른 사람에 대한 정보', p: [
+        '의뢰와 리포트에는 중개인 이름·중개사무소처럼 다른 사람의 정보가 들어갈 수 있어요. Mate는 거주자나 거주자의 개인 서류를 찍으면 안 돼요. 메모나 채팅에 다른 사람의 전화번호, 이메일 같은 개인 정보는 적지 말아 주세요.',
       ] },
-      { h: '정보를 볼 수 있는 사람', p: [
-        '의뢰에 지원하거나 맡은 Mate는 매물 주소, 시간, 중개인 정보, 요청 메모를 봐요. 의뢰인은 Mate의 이름, 평점, 리포트를 봅니다.',
-        '서비스 운영을 위해 Supabase(데이터베이스·로그인·파일 저장), Stripe(결제·신원 확인), 이메일 발송 업체를 이용해요. 일부는 미국 등 호주 밖에서 정보를 저장하거나 처리합니다.',
-        '법이 요구하는 경우 정보를 제공할 수 있어요.',
+      { h: '위치', p: [
+        'Mate: 현장에서 GPS 체크인을 하면 앱이 기기의 정확한 위치를 한 번 읽어 매물 위치와 비교해요. 그래서 의뢰인이 Mate가 현장에 있었다는 걸 알 수 있어요. 그 위치, 정확도, 거리는 예약과 함께 보관해요. "지금 위치로 저장"으로 새 의뢰 알림 지역을 정하면 그 지점을 약 100m 단위로 줄여 저장하고 근처 의뢰를 알려 드려요. 이 지점은 본인만 볼 수 있어요.',
+        '의뢰인: 기기 위치가 아니라 입력한 주소를 써요. 주소를 지도 위치로 바꾸기 위해 Google 지도에 보내요.',
+        '앱은 이용자가 앱을 쓰는 중에 이런 버튼을 누를 때만 위치를 읽어요. 백그라운드에서 위치를 추적하지 않아요. 휴대폰 설정에서 위치를 끌 수 있지만, 그러면 체크인을 할 수 없어요.',
       ] },
-      { h: '보호와 보관', p: [
-        '정보는 암호화된 연결로 전송되고 계정별로 접근이 제한돼요. 서비스, 분쟁 처리, 법정(세무 포함) 기록 보관에 필요한 기간만 보관합니다.',
+      { h: '정보를 쓰는 곳', p: [
+        'Inspecto 운영: 의뢰 등록과 매칭, 결제 받기·보관·환불·지급, 리포트 전달, 리뷰 표시, 켜고 끌 수 있는 알림(새 의뢰, 예약, 미리 알림, 안 읽은 메시지에 대한 푸시 알림과 이메일) 보내기.',
+        '안전과 공정한 서비스: Mate 체크인 확인, 문제·거부·환불 처리, 신고되거나 표시된 메시지 검토, 약관을 어긴 계정 정지.',
+        '문의 답변, 오류 수정, 서비스 개선, 세금 기록 등 법적 의무 이행.',
+        '개인정보를 팔지 않아요. 광고·추적 도구를 쓰지 않아요. 광고 메일을 보내지 않아요. 나중에 보내게 되면 먼저 동의를 받고, 모든 메일에서 수신을 거부할 수 있게 할게요.',
       ] },
-      { h: '열람·정정·불만 제기', p: [
-        `${B.email}(으)로 이메일을 보내 내 정보를 확인·정정하거나 계정 삭제를 요청할 수 있어요. 개인정보 관련 불만은 먼저 저희에게 알려 주시고, 답변이 만족스럽지 않으면 호주 정보위원회(OAIC, oaic.gov.au)에 제기할 수 있습니다.`,
+      { h: '자동으로 정해지는 것', p: [
+        '돈이나 Inspecto 이용에 영향을 주는 일부 결정은 프로그램이 예약 기록, 별점과 리뷰, 체크인 기록, 취소 시각, 메시지, 위치를 바탕으로 정해요.',
+        '• 수수료와 Mate 등급: 완료 건수, 별점, 최근 노쇼 여부로 등급과 운영 수수료(12.5~20%)가 정해져요.',
+        '• 취소와 환불: 24시간 규칙은 취소 버튼을 누른 시각으로 환불 금액과 Mate 보상을 정해요. 리포트를 받고 48시간 동안 확정도 문제 제기도 하지 않으면 자동으로 확정되고 결제가 지급돼요.',
+        '• Mate 약속 지키기: 최근 90일의 노쇼와 늦은 취소가 쌓이면 경고, 14일 지원 제한, 저희가 검토할 때까지 계정 정지 순으로 이어져요. 같은 기록으로 의뢰인에게 보이는 약속 지킴률과 Top Mate 배지가 정해져요.',
+        '• 채팅 안전: 전화번호, 이메일, 링크, 메신저 아이디는 자동으로 가려지고, 심한 말은 걸러지며, 앱 밖 거래 시도로 보이는 내용은 저희가 검토하도록 기록돼요. 이것 때문에 계정을 정지할지는 사람이 정해요.',
+        '• 새 의뢰 알림과 순서: 어떤 Mate에게 새 의뢰를 알릴지는 저장한 지역과 거리로 정해져요. 지원자는 언어, 별점, 완료 건수 순으로 보여요. 고르는 건 언제나 의뢰인이에요.',
+        `이런 결정이 잘못됐다고 생각되면 ${B.email} 로 메일을 보내 주세요. 사람이 다시 검토해요. Stripe도 사기 방지와 신원 확인을 위해 자체 자동 검사를 해요.`,
+      ] },
+      { h: '누가 볼 수 있나요', p: [
+        '• Mate: Inspecto의 모든 Mate는 지원할 수 있도록 모집 중인 의뢰를 볼 수 있어요. 여기에는 이름, 주소, 날짜와 시간, 중개인, 매물 정보, 메모가 들어가요. 대리 확인서, 영상통화 연락처, 채팅은 예약한 Mate만 봐요.',
+        '• 의뢰인: Mate가 지원하면 이름, 소개, 언어, 별점, 리뷰, 완료 건수, 약속 지킴률, 배지를 보고, 예약한 건의 리포트를 봐요. 내가 쓴 리뷰는 다른 이용자에게 보여요.',
+        '• 중개인: Mate가 중개인에게 대리 확인서(이름, 매물 주소, 서명 시각)를 보여 줄 수 있어요.',
+        '• 저희 대신 Inspecto를 운영하는 업체: Supabase(데이터베이스, 로그인, 파일 저장), Stripe(결제, 신원 확인, 정산), Resend(계정·알림 메일), Google(주소 검색과 지도 위치용 Maps Platform, 안드로이드 알림용 Firebase Cloud Messaging, 홈페이지 글꼴), Expo(앱 업데이트와 알림 전달), Netlify(웹 앱과 홈페이지 호스팅), ImprovMX(문의 메일 전달), 문의 답변과 관리자 알림을 받는 메일 계정(Gmail, 네이버 메일).',
+        '• 법이 요구할 때, 누군가의 안전을 지켜야 할 때, 사업을 넘길 때(새 운영자도 이 방침을 지켜야 해요).',
+      ] },
+      { h: '호주 밖에 저장되는 정보', p: [
+        '주 데이터베이스와 파일은 호주 시드니에 저장돼요. 위 업체 중 일부는 미국, 대한민국(문제·신고에 대한 관리자 알림 메일) 등 다른 나라에서 정보를 저장하거나 처리해요. 보안이 튼튼한 업체를 골라 쓰고 있어요.',
+      ] },
+      { h: '쿠키와 브라우저 저장소', p: [
+        '웹 앱은 로그인을 유지하기 위해 브라우저 저장소를 써요. 광고·분석 쿠키는 쓰지 않아요. 홈페이지는 Google에서 글꼴을 불러오기 때문에 Google이 IP 주소를 볼 수 있어요.',
+      ] },
+      { h: '보관 기간', p: [
+        '계정은 삭제할 때까지 보관해요. 예약, 결제, 리포트, 리뷰, 채팅, 문제 제기 기록은 예약과 함께 남아요. 상대방이 계속 필요로 하고, 결제·세금 기록은 보통 5년 동안 보관해야 하기 때문이에요. 계정을 삭제하면 이 기록은 더 이상 이름과 연결되지 않아요. 하루 검색 횟수는 짧게만 보관해요. 자세한 내용은 "계정 삭제"를 봐 주세요.',
+      ] },
+      { h: '안전하게 지키기', p: [
+        '정보는 암호화된 연결로 주고받아요. 계정마다 필요한 것만 볼 수 있고, 신고, 표시된 메시지, 노쇼 기록은 관리자만 볼 수 있어요. 완벽하게 안전한 시스템은 없으니 비밀번호는 혼자만 알고, 계정이 잘못 쓰인 것 같으면 알려 주세요.',
+      ] },
+      { h: '이용자가 할 수 있는 것', p: [
+        `대부분의 정보는 앱의 내 정보에서 보고 바꿀 수 있고, 알림 메일도 거기서 켜고 끌 수 있어요. 내 정보 사본이나 정정을 원하면 ${B.email} 로 메일을 보내 주세요. 30일 안에 답해 드려요. 계정은 앱에서 직접(내 정보 → 계정 삭제) 또는 메일로 삭제할 수 있어요.`,
+        '위치와 알림은 휴대폰 설정에서 언제든 끌 수 있어요.',
+      ] },
+      { h: '불만 제기', p: [
+        `개인정보에 대한 불만은 ${B.email} 로 보내 주세요. 7일 안에 받았다고 알려 드리고, 30일 안에 답하도록 할게요. 답이 만족스럽지 않으면 호주 정보위원회(OAIC, oaic.gov.au)에 민원을 낼 수 있어요.`,
+      ] },
+      { h: '방침이 바뀔 때', p: [
+        `위의 "최종 수정" 날짜가 이 방침이 마지막으로 바뀐 날이에요. 중요한 변경은 바뀌기 전에 앱이나 메일로 알려 드려요. 문의: ${B.email}`,
       ] },
     ],
   },
@@ -503,29 +593,74 @@ const ja: Record<LegalId, LegalDoc> = {
     title: 'プライバシーポリシー',
     sections: [
       { h: 'このポリシーについて', p: [
-        `${B.name}(ABN ${B.abn})は、1988年プライバシー法(連邦)およびオーストラリア・プライバシー原則に従って個人情報を取り扱います。このポリシーでは、当社が何をなぜ収集するかを説明します。`,
+        `Inspectoは、ブリスベン(クイーンズランド州)の小規模事業者 ${B.name} (ABN ${B.abn}) が運営しています。このポリシーでは、Inspectoのアプリ、ウェブアプリ、ウェブサイト(inspectorentals.com.au)が、どんな個人情報をなぜ集めるのか、誰が見られるのか、あなたが選べることを説明します。私たちはオーストラリアのプライバシー法(Privacy Act 1988 (Cth))のオーストラリア・プライバシー原則(APP)に沿って個人情報を扱います。`,
+        'Inspectoは18歳以上の方だけが利用できます。子どもの情報を知りながら集めることはありません。',
       ] },
-      { h: '収集する情報', p: [
-        '• アカウント情報: 氏名、メールアドレス、パスワード(暗号化した形でのみ保存)。',
-        '• 依頼: 物件の住所、内見日時、不動産会社の情報、あなたのメモ。',
-        '• レポート: Mateがアップロードした写真、点数、メモ。',
-        '• Mate: 物件でのチェックイン時刻と位置、評価、報酬。',
-        '• 依頼者とMateの間のチャットメッセージ。連絡先を隠し、アプリ外での取引の試みを検出するため自動でチェックされ、問題解決のために確認されることがあります。',
-        '• 支払い: Stripeが処理します。当社が受け取るのは支払い状況と、カードブランドや下4桁などの基本情報だけで、カード番号全体は受け取りません。Mateの本人確認と銀行口座情報はStripeが収集します。',
+      { h: '集める情報', p: [
+        '• アカウント:名前、メールアドレス、パスワード(元に戻せない形に変えたものだけを保存)、依頼者・Mateのどちらで使うか、アプリの言語、通知設定。',
+        '• Mateプロフィール:自己紹介、話せる言語、ランク、評価、レビュー、完了件数、ノーショー・直前キャンセルの記録。本人確認、ABN、報酬の振込口座はStripeが集めます(下記参照)。',
+        '• 依頼:物件の住所、地域(Suburb)と郵便番号、日時、物件リンクとそこから読み取った物件情報・写真、仲介担当者または不動産会社、寝室数と参加人数、確認してほしい項目、メモ、希望するMateの言語。',
+        '• 内見代理確認書:署名した名前、物件の住所、署名した時刻。',
+        '• レポート:Mateがアップロードした写真、ウォークスルー動画(音声を含む)、チェックリストの回答、スコア、メモ。',
+        '• 位置情報:下の「位置情報」をご覧ください。',
+        '• チャット:予約のチャットで送ったメッセージと写真、あなたが行った通報・ブロック。',
+        '• プレミアムのビデオ通話:通話のために教えてくれたWhatsApp番号またはFaceTimeの連絡先。',
+        '• 問題とキャンセル:問題の報告と修正依頼、キャンセル理由、仲介担当者による入室拒否の報告(担当者の名前、会社、言われた内容を含む)。',
+        '• 支払い:Stripeが処理します。私たちが受け取るのは支払い状況とカードブランド・下4桁などの基本情報だけで、カード番号全体は受け取りません。',
+        '• 端末・技術情報:プッシュ通知用の端末トークン、端末の種類、IPアドレスとサーバーの記録、1日の住所検索回数(使いすぎを防ぐため)。',
+        '• お問い合わせ:あなたのメールと私たちの返信。',
       ] },
-      { h: '利用目的', p: [
-        'サービスの運営、支払いの受領と送金、利用者の安全確保、問題と返金の処理、お問い合わせへの対応、法的義務の履行のために使います。個人情報を販売することはありません。',
+      { h: 'ほかの人の情報', p: [
+        '依頼やレポートには、仲介担当者の名前や会社など、ほかの人の情報が含まれることがあります。Mateは入居者やその個人的な書類を撮影してはいけません。メモやチャットに他人の電話番号やメールアドレスなどの個人情報を書かないでください。',
       ] },
-      { h: '情報を見られる人', p: [
-        'あなたの依頼に応募した、または担当するMateは、物件の住所、内見日時、不動産会社の情報、あなたのメモを見ます。あなたはMateの名前、評価、レポートを見ます。',
-        'Inspectoの運営には、Supabase(データベース、ログイン、ファイル保存)、Stripe(支払い、本人確認)、メール送信業者(アカウント関連メール)などのサービス提供者を利用しています。一部は米国を含むオーストラリア国外で情報を保存・処理します。',
-        '法律で求められる場合、情報を開示することがあります。',
+      { h: '位置情報', p: [
+        'Mate:物件でGPSチェックインをすると、アプリが端末の正確な位置を1回だけ読み取り、物件の位置と比べます。これで依頼者はMateが現地にいたことがわかります。その位置、精度、距離は予約と一緒に保存します。「現在地を使う」で新着依頼の通知エリアを設定すると、その地点を約100m単位にぼかして保存し、近くの依頼をお知らせします。この地点はあなたにだけ表示されます。',
+        '依頼者:端末の位置ではなく、入力した住所を使います。住所を地図上の地点に変えるため、Google マップに送ります。',
+        'アプリが位置を読み取るのは、あなたがアプリを使っていて、これらのボタンを押したときだけです。バックグラウンドで追跡することはありません。スマートフォンの設定で位置情報をオフにできますが、その場合チェックインはできません。',
       ] },
-      { h: '安全な管理', p: [
-        '情報は暗号化された通信で送られ、アカウントごとにアクセスが制限されます。サービス、紛争対応、法定(税務を含む)の記録保存に必要な期間だけ保管します。',
+      { h: '情報の使い道', p: [
+        'Inspectoの運営:依頼の掲載とマッチング、支払いの受け取り・保管・返金・支払い、レポートの送信、レビューの表示、オン・オフできる通知(新着依頼、予約、リマインダー、未読メッセージについてのプッシュ通知とメール)の送信。',
+        '安全と公平なサービスのため:Mateのチェックイン確認、問題・拒否・返金への対応、通報やフラグが付いたメッセージの確認、規約に違反したアカウントの停止。',
+        'お問い合わせへの回答、不具合の修正、サービスの改善、税務記録など法的義務の履行。',
+        '個人情報を販売しません。広告や追跡のツールは使いません。広告メールは送りません。今後送る場合は、事前に同意をいただき、すべてのメールで配信停止できるようにします。',
       ] },
-      { h: '開示・訂正・苦情', p: [
-        `個人情報の確認・訂正やアカウントの削除は、${B.email} にメールでご依頼いただけます。プライバシーに関する苦情は、まず当社にご連絡ください。当社の回答に納得できない場合は、オーストラリア情報コミッショナー事務局(OAIC、oaic.gov.au)に申し立てることができます。`,
+      { h: '自動で決まること', p: [
+        'お金やInspectoの利用に関わる一部の判断は、予約履歴、評価とレビュー、チェックインの記録、キャンセルの時刻、メッセージ、位置情報をもとにプログラムが行います。',
+        '• 手数料とMateのランク:完了件数、評価、最近のノーショーの有無からランクと運営手数料(12.5〜20%)が決まります。',
+        '• キャンセルと返金:24時間ルールは、キャンセルを押した時刻で返金額とMateへの補償を決めます。レポートを受け取って48時間、確定も問題の報告もしなければ自動で確定し、支払いが行われます。',
+        '• Mateの約束:直近90日のノーショーと直前キャンセルが積み重なると、警告、14日間の応募制限、私たちが確認するまでのアカウント停止へと進みます。同じ記録から、依頼者に表示される約束を守った率とTop Mateバッジが決まります。',
+        '• チャットの安全:電話番号、メール、リンク、メッセンジャーIDは自動で隠され、強い言葉はフィルターされ、アプリ外での取引の試みと思われる内容は私たちが確認できるよう記録されます。これによるアカウント停止は人が判断します。',
+        '• 新着依頼の通知と並び順:どのMateに新着依頼を知らせるかは、保存したエリアと距離で決まります。応募者は言語の一致、評価、完了件数の順に表示されます。選ぶのは常に依頼者です。',
+        `これらの判断が間違っていると思ったら、${B.email} までメールしてください。人が見直します。Stripeも不正防止と本人確認のために独自の自動チェックを行います。`,
+      ] },
+      { h: '誰が見られるか', p: [
+        '• Mate:InspectoのすべてのMateは、応募できるように募集中の依頼を見られます。名前、住所、日時、仲介担当者、物件情報、メモが含まれます。内見代理確認書、ビデオ通話の連絡先、チャットは予約したMateだけが見られます。',
+        '• 依頼者:Mateが応募すると、名前、自己紹介、言語、評価、レビュー、完了件数、約束を守った率、バッジが見られ、予約した件のレポートが見られます。あなたが書いたレビューはほかの利用者に表示されます。',
+        '• 仲介担当者:Mateが担当者に内見代理確認書(名前、物件の住所、署名した時刻)を見せることがあります。',
+        '• 私たちに代わってInspectoを運営する事業者:Supabase(データベース、ログイン、ファイル保存)、Stripe(支払い、本人確認、報酬の支払い)、Resend(アカウント・通知メール)、Google(住所検索と地図上の地点のためのMaps Platform、Android通知のためのFirebase Cloud Messaging、ウェブサイトのフォント)、Expo(アプリの更新と通知の配信)、Netlify(ウェブアプリとウェブサイトのホスティング)、ImprovMX(お問い合わせメールの転送)、返信や管理者への通知を受けるメールアカウント(Gmail、Naverメール)。',
+        '• 法律で求められたとき、誰かの安全を守るため、または事業を譲渡するとき(新しい運営者もこのポリシーを守る必要があります)。',
+      ] },
+      { h: 'オーストラリア国外に保存される情報', p: [
+        'メインのデータベースとファイルはオーストラリアのシドニーに保存されます。上記の事業者の一部は、アメリカや韓国(問題や通報についての管理者向け通知メール)など、ほかの国で情報を保存・処理します。セキュリティのしっかりした事業者を選んでいます。',
+      ] },
+      { h: 'クッキーとブラウザの保存領域', p: [
+        'ウェブアプリはログイン状態を保つためにブラウザの保存領域を使います。広告や分析のクッキーは使いません。ウェブサイトはGoogleからフォントを読み込むため、GoogleがあなたのIPアドレスを見ることがあります。',
+      ] },
+      { h: '保存期間', p: [
+        'アカウントは削除されるまで保存します。予約、支払い、レポート、レビュー、チャット、問題の報告の記録は予約と一緒に残ります。相手の方が引き続き必要とし、支払いと税の記録は通常5年間保存する必要があるためです。アカウントを削除すると、これらの記録はあなたの名前と結びつかなくなります。1日の検索回数は短い期間だけ保存します。詳しくは「アカウントの削除」をご覧ください。',
+      ] },
+      { h: '安全に守るために', p: [
+        '情報は暗号化された接続でやり取りします。各アカウントは必要なものだけを見られ、通報、フラグが付いたメッセージ、ノーショーの記録は管理者だけが見られます。完全に安全なシステムはないため、パスワードは誰にも教えず、アカウントが悪用されたと思ったら知らせてください。',
+      ] },
+      { h: 'あなたができること', p: [
+        `ほとんどの情報はアプリのマイアカウントで確認・変更でき、通知メールのオン・オフもそこでできます。情報のコピーや訂正を希望する場合は ${B.email} までメールしてください。30日以内にお返事します。アカウントはアプリ(マイアカウント → アカウントを削除)またはメールで削除できます。`,
+        '位置情報と通知は、スマートフォンの設定でいつでもオフにできます。',
+      ] },
+      { h: '苦情', p: [
+        `プライバシーに関する苦情は ${B.email} までお送りください。7日以内に受け付けたことをお知らせし、30日以内に回答するよう努めます。回答に納得できない場合は、オーストラリア情報コミッショナー事務局(OAIC、oaic.gov.au)に申し立てができます。`,
+      ] },
+      { h: 'ポリシーの変更', p: [
+        `上の「最終更新」の日付が、このポリシーが最後に変わった日です。重要な変更は、変わる前にアプリかメールでお知らせします。お問い合わせ:${B.email}`,
       ] },
     ],
   },
@@ -679,29 +814,74 @@ const zh: Record<LegalId, LegalDoc> = {
     title: '隐私政策',
     sections: [
       { h: '关于本政策', p: [
-        `${B.name}(ABN ${B.abn})依照《1988年隐私法》(联邦)和澳大利亚隐私原则处理个人信息。本政策说明我们收集哪些信息以及原因。`,
+        `Inspecto 由布里斯班(昆士兰州)的小型企业 ${B.name}(ABN ${B.abn})运营。本政策说明 Inspecto 应用、网页应用和网站(inspectorentals.com.au)收集哪些个人信息、为什么收集、谁能看到,以及您可以做哪些选择。我们依照《1988年隐私法》(联邦)中的澳大利亚隐私原则(APP)处理个人信息。`,
+        'Inspecto 仅供年满 18 岁的人使用。我们不会在知情的情况下收集儿童的信息。',
       ] },
       { h: '我们收集的信息', p: [
-        '• 账户信息:姓名、邮箱和密码(仅以加密形式保存)。',
-        '• 委托:房源地址、看房时间、中介信息和您的备注。',
-        '• 报告:Mate 上传的照片、评分和备注。',
-        '• Mate:在房源的签到时间和位置、评分和收入。',
-        '• 委托人与 Mate 之间的聊天消息。消息会被自动检查,以隐藏联系方式并标记在应用外交易的企图,并可能为解决问题而被查看。',
-        '• 付款:由 Stripe 处理。我们只收到付款状态和卡品牌、卡号后四位等基本信息,绝不会收到完整卡号。Mate 的身份验证和银行信息由 Stripe 收集。',
+        '• 账户:姓名、邮箱、密码(只保存无法还原的加密值)、您以委托人还是 Mate 身份使用、应用语言和通知设置。',
+        '• Mate 资料:简介、会说的语言、等级、评分、评价、完成单数,以及爽约和临时取消的记录。身份验证、ABN 和收款银行信息由 Stripe 收集(见下文)。',
+        '• 委托:房源地址、区(Suburb)和邮编、日期和时间、房源链接以及从该链接读取的房源信息和照片、中介或中介公司、卧室数和到场人数、希望确认的项目、备注和希望的 Mate 语言。',
+        '• 看房授权书:签署的姓名、房源地址和签署时间。',
+        '• 报告:Mate 上传的照片、看房视频(含声音)、检查清单的回答、评分和备注。',
+        '• 位置:见下文“位置”。',
+        '• 聊天:预约聊天中发送的消息和照片,以及您做出的举报和屏蔽。',
+        '• 高级版视频通话:您为通话提供的 WhatsApp 号码或 FaceTime 联系方式。',
+        '• 问题和取消:问题报告和补充请求、取消原因,以及中介拒绝入内的报告(包括中介的姓名、公司和所说的话)。',
+        '• 付款:由 Stripe 处理。我们只收到付款状态和卡品牌、卡号后四位等基本信息,绝不会收到完整卡号。',
+        '• 设备和技术信息:用于推送通知的设备令牌、设备类型、IP 地址和服务器日志,以及每天的地址搜索次数(为防止过度使用)。',
+        '• 您联系我们时:您的邮件和我们的回复。',
+      ] },
+      { h: '关于他人的信息', p: [
+        '委托和报告中可能包含他人的信息,例如中介的姓名和公司。Mate 不得拍摄住户或其个人文件。请不要在备注或聊天中写下任何人的电话号码、邮箱等个人信息。',
+      ] },
+      { h: '位置', p: [
+        'Mate:您在房源进行 GPS 签到时,应用会读取一次设备的精确位置并与房源位置比较,让委托人知道您确实到场。该位置、精度和距离会随预约一起保存。如果您用“使用我当前的位置”设置新委托提醒区域,我们会把该地点精确到约 100 米后保存,用来通知您附近的委托。只有您自己能看到它。',
+        '委托人:我们使用您输入的地址,而不是设备的位置。为了把地址变成地图上的点,我们会把地址发送给 Google 地图。',
+        '只有在您使用应用并点按这些按钮时,应用才会读取位置,不会在后台追踪您。您可以在手机设置中关闭定位,但关闭后无法签到。',
       ] },
       { h: '使用目的', p: [
-        '用于运营服务、收款和放款、保障用户安全、处理问题和退款、回答您的咨询以及履行法律义务。我们不会出售个人信息。',
+        '运营 Inspecto:发布和匹配委托,收款、托管、退款和放款,发送报告,显示评价,并发送您可以开关的通知(关于新委托、预约、提醒和未读消息的推送通知和邮件)。',
+        '保障安全和公平:确认 Mate 签到,处理问题、拒绝和退款,查看被举报或被标记的消息,停用违反条款的账户。',
+        '回答您的咨询、修复错误、改进服务,以及履行税务记录等法律义务。',
+        '我们不会出售个人信息,不使用广告或追踪工具,也不发送营销邮件。如果将来发送,会先征得您的同意,并且每封邮件都可以退订。',
+      ] },
+      { h: '自动做出的决定', p: [
+        '一些影响您的钱或 Inspecto 使用的决定,由我们的程序根据预约记录、评分和评价、签到记录、取消时间、消息和位置做出:',
+        '• 服务费和 Mate 等级:根据完成单数、评分和近期是否爽约确定等级和服务费(12.5%–20%)。',
+        '• 取消和退款:24 小时规则按您点按取消的时间确定退款金额和给 Mate 的补偿。收到报告后 48 小时内既未确认也未提出问题,报告会自动确认并放款。',
+        '• Mate 守约:最近 90 天的爽约和临时取消会累计,依次导致警告、14 天内不能申请、账户停用直到我们审核。同一记录也决定委托人看到的守约率和 Top Mate 徽章。',
+        '• 聊天安全:电话号码、邮箱、链接和即时通讯账号会被自动隐藏,粗话会被过滤,疑似在应用外交易的内容会被记录供我们查看。是否因此停用账户由人工决定。',
+        '• 新委托提醒和排序:哪些 Mate 会收到新委托的通知,取决于他们保存的区域和距离。申请人按语言匹配、评分和完成单数排序,最终由委托人选择。',
+        `如果您认为这些决定有误,请发邮件到 ${B.email},会由人工重新审核。Stripe 也会为防欺诈和身份验证进行自己的自动检查。`,
       ] },
       { h: '谁能看到', p: [
-        '申请或承接您委托的 Mate 能看到房源地址、看房时间、中介信息和您的备注。您能看到 Mate 的姓名、评分和报告。',
-        '我们使用服务提供商来运营 Inspecto,包括 Supabase(数据库、登录和文件存储)、Stripe(付款和身份验证)以及邮件服务商(账户邮件)。其中一些会在澳大利亚境外(包括美国)存储或处理信息。',
-        '在法律要求时,我们也可能披露信息。',
+        '• Mate:Inspecto 的所有 Mate 都能看到正在招募的委托,以便申请,其中包括您的姓名、地址、日期和时间、中介、房源信息和备注。看房授权书、视频通话联系方式和聊天只有您预约的 Mate 能看到。',
+        '• 委托人:Mate 申请时,您能看到其姓名、简介、语言、评分、评价、完成单数、守约率和徽章,以及您预约的报告。您写的评价会显示给其他用户。',
+        '• 中介:您的 Mate 可能会向中介出示您的看房授权书(姓名、房源地址和签署时间)。',
+        '• 替我们运营 Inspecto 的服务商:Supabase(数据库、登录和文件存储)、Stripe(付款、身份验证和放款)、Resend(账户和通知邮件)、Google(用于地址搜索和地图定位的 Maps Platform、用于安卓通知的 Firebase Cloud Messaging,以及网站字体)、Expo(应用更新和通知发送)、Netlify(网页应用和网站托管)、ImprovMX(转发联系邮箱),以及我们用来回复您和接收管理提醒的邮箱(Gmail 和 Naver 邮箱)。',
+        '• 法律要求时、为保护他人安全时,或出售业务时(新的运营者也必须遵守本政策)。',
+      ] },
+      { h: '存储在澳大利亚境外的信息', p: [
+        '我们的主数据库和文件存储在澳大利亚悉尼。上述部分服务商会在其他国家存储或处理信息,包括美国和韩国(关于问题和举报的管理提醒邮件)。我们选择安全措施完善的服务商。',
+      ] },
+      { h: 'Cookie 和浏览器存储', p: [
+        '网页应用使用浏览器存储来保持您的登录状态。我们不使用广告或分析 Cookie。我们的网站从 Google 加载字体,Google 可能看到您的 IP 地址。',
+      ] },
+      { h: '保存期限', p: [
+        '您的账户会保存到您删除为止。预约、付款、报告、评价、聊天和问题记录会随预约保留,因为对方仍需要它们,而且付款和税务记录通常须保存 5 年。删除账户后,这些记录将不再与您的姓名关联。每日搜索次数只短期保存。详情请见“删除账户”。',
       ] },
       { h: '安全保管', p: [
-        '信息通过加密连接传输,并按账户限制访问。我们只在提供服务、处理争议和法定(包括税务)记录保存所需的期间内保留信息。',
+        '信息通过加密连接传输。每个账户只能看到所需的内容,举报、被标记的消息和爽约记录只有管理员能看到。没有绝对安全的系统,请妥善保管密码,如果您认为账户被滥用,请告诉我们。',
       ] },
-      { h: '查阅、更正与投诉', p: [
-        `您可以发邮件至 ${B.email},要求查看或更正您的个人信息,或删除账户。如有隐私投诉,请先联系我们。如对我们的答复不满意,可以向澳大利亚信息专员办公室(OAIC,oaic.gov.au)投诉。`,
+      { h: '您可以做的事', p: [
+        `大部分信息可以在应用的“我的账户”中查看和修改,通知邮件也可以在那里开关。如需获取信息副本或更正,请发邮件到 ${B.email},我们会在 30 天内回复。您可以在应用中(我的账户 → 删除账号)或通过邮件删除账户。`,
+        '您可以随时在手机设置中关闭定位和通知。',
+      ] },
+      { h: '投诉', p: [
+        `如有隐私投诉,请发邮件到 ${B.email}。我们会在 7 天内确认收到,并争取在 30 天内答复。如果您对答复不满意,可以向澳大利亚信息专员办公室(OAIC,oaic.gov.au)投诉。`,
+      ] },
+      { h: '政策变更', p: [
+        `上方的“最后更新”日期就是本政策最后修改的日期。重要变更会在生效前通过应用或邮件通知您。咨询:${B.email}`,
       ] },
     ],
   },
@@ -855,29 +1035,74 @@ const es: Record<LegalId, LegalDoc> = {
     title: 'Política de privacidad',
     sections: [
       { h: 'Sobre esta política', p: [
-        `${B.name} (ABN ${B.abn}) trata la información personal conforme a la Privacy Act 1988 (Cth) y los Australian Privacy Principles. Esta política explica qué recopilamos y por qué.`,
+        `Inspecto lo gestiona ${B.name} (ABN ${B.abn}), una pequeña empresa de Brisbane, Queensland. Esta política explica qué información personal recopilan la app, la app web y el sitio web de Inspecto (inspectorentals.com.au), por qué, quién puede verla y qué puedes elegir. Tratamos la información personal conforme a los Australian Privacy Principles de la Privacy Act 1988 (Cth).`,
+        'Inspecto es solo para mayores de 18 años. No recopilamos a sabiendas información de menores.',
       ] },
       { h: 'Qué recopilamos', p: [
-        '• Datos de la cuenta: nombre, correo y contraseña (guardada solo en forma cifrada).',
-        '• Solicitudes: dirección de la propiedad, hora de inspección, datos del agente y tus notas.',
-        '• Informes: fotos, puntuaciones y notas que suben los Mates.',
-        '• Mates: hora y ubicación del check-in en la propiedad, valoraciones y ganancias.',
-        '• Mensajes de chat entre un Cliente y su Mate. Los mensajes se revisan automáticamente para ocultar datos de contacto y marcar intentos de negociar fuera de la app, y pueden revisarse para resolver problemas.',
-        '• Pagos: los gestiona Stripe. Recibimos el estado del pago y datos básicos como la marca de la tarjeta y los últimos cuatro dígitos, nunca el número completo. Stripe recopila la verificación de identidad y los datos bancarios de los Mates.',
+        '• Cuenta: tu nombre, correo, contraseña (solo guardamos una versión codificada que no se puede leer), si usas Inspecto como Cliente, como Mate o ambos, el idioma de la app y tus ajustes de notificaciones.',
+        '• Perfil de Mate: tu presentación, los idiomas que hablas, tu nivel, valoración, reseñas, trabajos completados y tu historial de ausencias y cancelaciones tardías. Stripe recopila la verificación de identidad, el ABN y los datos bancarios para los pagos (ver más abajo).',
+        '• Solicitudes: la dirección de la propiedad, el suburbio y el código postal, la fecha y la hora, el enlace del anuncio y los datos y la foto que leemos de él, el agente o la agencia, el número de dormitorios y de asistentes, lo que quieres que se revise, tus notas y el idioma de Mate que prefieres.',
+        '• Autorización de inspección: el nombre con el que firmas, la dirección de la propiedad y la hora de la firma.',
+        '• Informes: fotos, vídeos del recorrido (con sonido), respuestas de la lista de control, puntuaciones y notas que suben los Mates.',
+        '• Ubicación: consulta “Ubicación” más abajo.',
+        '• Chat: los mensajes y fotos enviados en el chat de una reserva, y las denuncias o bloqueos que hagas.',
+        '• Videollamada Premium: el número de WhatsApp o el contacto de FaceTime que nos das para la llamada.',
+        '• Problemas y cancelaciones: reportes de problemas y solicitudes de corrección, motivos de cancelación y reportes de rechazo del agente, incluido su nombre, su agencia y lo que dijo.',
+        '• Pagos: los gestiona Stripe. Recibimos el estado del pago y datos básicos como la marca de la tarjeta y los últimos cuatro dígitos, nunca el número completo.',
+        '• Dispositivo y datos técnicos: un token de notificaciones de tu dispositivo, el tipo de dispositivo, tu dirección IP y registros del servidor, y cuántas búsquedas de direcciones haces al día (para evitar abusos).',
+        '• Cuando nos escribes: tus correos y nuestras respuestas.',
+      ] },
+      { h: 'Información sobre otras personas', p: [
+        'Las solicitudes y los informes pueden incluir información de otras personas, como el nombre del agente y su agencia. Los Mates no deben fotografiar a los ocupantes ni sus documentos personales. No pongas el teléfono, el correo ni otros datos personales de nadie en tus notas o en el chat.',
+      ] },
+      { h: 'Ubicación', p: [
+        'Mates: cuando haces el check-in por GPS en la propiedad, la app lee una vez la ubicación precisa de tu dispositivo y la compara con la propiedad, para que el Cliente sepa que estuviste allí. Guardamos esa ubicación, su precisión y la distancia con la reserva. Si defines una zona de avisos con “Usar mi ubicación actual”, guardamos ese punto, redondeado a unos 100 m, para avisarte de trabajos cercanos. Solo tú puedes verlo.',
+        'Clientes: usamos la dirección que escribes, no la ubicación de tu dispositivo. Para convertir la dirección en un punto del mapa, la enviamos a Google Maps.',
+        'La app solo lee tu ubicación mientras la usas, cuando tocas uno de estos botones. No te sigue en segundo plano. Puedes desactivar la ubicación en los ajustes del teléfono, pero sin ella no podrás hacer el check-in.',
       ] },
       { h: 'Para qué la usamos', p: [
-        'Para operar el servicio, cobrar y liberar pagos, mantener seguros a los usuarios, gestionar problemas y reembolsos, responder tus consultas y cumplir nuestras obligaciones legales. No vendemos información personal.',
+        'Para operar Inspecto: publicar y emparejar solicitudes, cobrar, retener, reembolsar y liberar pagos, enviar informes, mostrar reseñas y enviar las notificaciones que puedes activar o desactivar (notificaciones push y correos sobre trabajos nuevos, reservas, recordatorios y mensajes sin leer).',
+        'Para mantener la seguridad y un servicio justo: comprobar el check-in de los Mates, gestionar problemas, rechazos y reembolsos, revisar mensajes denunciados o marcados y suspender cuentas que incumplan nuestros términos.',
+        'Para responder tus consultas, corregir errores, mejorar el servicio y cumplir nuestras obligaciones legales, incluidos los registros fiscales.',
+        'No vendemos información personal. No usamos herramientas de publicidad ni de seguimiento. No enviamos correos de marketing. Si algún día lo hacemos, te pediremos permiso antes y cada correo te permitirá darte de baja.',
+      ] },
+      { h: 'Decisiones automáticas', p: [
+        'Algunas decisiones que afectan a tu dinero o a tu acceso a Inspecto las toma nuestro software, usando tu historial de reservas, valoraciones y reseñas, registros de check-in, horas de cancelación, mensajes y ubicación:',
+        '• Comisiones y niveles de Mate: tu nivel y tu comisión de servicio (12,5–20 %) se fijan según tus trabajos completados, tu valoración y si has tenido una ausencia reciente.',
+        '• Cancelaciones y reembolsos: la regla de 24 horas usa la hora en que tocas cancelar para fijar el reembolso y la compensación del Mate. Si no confirmas ni cuestionas un informe en 48 horas, se confirma y se libera el pago.',
+        '• Fiabilidad del Mate: las ausencias y cancelaciones tardías de los últimos 90 días se suman. Llevan a un aviso, después a 14 días sin poder postularse y después a la suspensión de la cuenta hasta que la revisemos. El mismo historial fija la tasa de compromisos cumplidos y la insignia Top Mate que ven los Clientes.',
+        '• Seguridad del chat: los teléfonos, correos, enlaces e identificadores de mensajería se ocultan automáticamente, el lenguaje fuerte se filtra y los posibles intentos de negociar fuera de la app se registran para que los revisemos. Cualquier suspensión por esto la decide una persona.',
+        '• Avisos de trabajos y orden: qué Mates reciben el aviso de un trabajo nuevo depende de su zona guardada y la distancia. Los postulantes se muestran por coincidencia de idioma, valoración y trabajos completados; el Cliente siempre elige.',
+        `Si crees que una de estas decisiones es incorrecta, escribe a ${B.email} y una persona la revisará. Stripe también usa sus propias comprobaciones automáticas de fraude e identidad.`,
       ] },
       { h: 'Quién puede verla', p: [
-        'Un Mate que se postula o acepta tu trabajo ve la dirección de la propiedad, la hora de inspección, los datos del agente y tus notas. Tú ves el nombre, la valoración y el informe del Mate.',
-        'Usamos proveedores para operar Inspecto, entre ellos Supabase (base de datos, inicio de sesión y almacenamiento de archivos), Stripe (pagos y verificación de identidad) y un proveedor de correo (correos de la cuenta). Algunos guardan o procesan información fuera de Australia, incluido Estados Unidos.',
-        'También podemos divulgar información cuando la ley lo exija.',
+        '• Mates: todos los Mates de Inspecto pueden ver las solicitudes abiertas, incluido tu nombre, la dirección, la fecha y la hora, el agente, los datos de la propiedad y tus notas, para poder postularse. Solo el Mate que reservas ve tu autorización de inspección, tu contacto de videollamada y tu chat.',
+        '• Clientes: cuando un Mate se postula ves su nombre, presentación, idiomas, valoración, reseñas, trabajos completados, tasa de compromisos cumplidos e insignias, y el informe de tu reserva. Las reseñas que escribes se muestran a otros usuarios.',
+        '• El agente: tu Mate puede enseñar al agente tu autorización de inspección (tu nombre, la dirección de la propiedad y cuándo firmaste).',
+        '• Proveedores que operan Inspecto por nosotros: Supabase (base de datos, inicio de sesión y almacenamiento de archivos), Stripe (pagos, verificación de identidad y pagos a Mates), Resend (correos de cuenta y de avisos), Google (Maps Platform para buscar direcciones y puntos del mapa, Firebase Cloud Messaging para las notificaciones de Android y las fuentes de nuestro sitio web), Expo (actualizaciones de la app y envío de notificaciones), Netlify (alojamiento de la app web y el sitio web), ImprovMX (reenvío de nuestro correo de contacto) y las cuentas de correo que usamos para responderte y recibir avisos de administración (Gmail y Naver Mail).',
+        '• Otros, cuando la ley lo exige, para proteger la seguridad de alguien o si se vende el negocio (el nuevo dueño debe seguir cumpliendo esta política).',
+      ] },
+      { h: 'Información guardada fuera de Australia', p: [
+        'Nuestra base de datos principal y los archivos se guardan en Sídney, Australia. Algunos de los proveedores anteriores guardan o procesan información en otros países, como Estados Unidos y la República de Corea (correos de aviso de administración sobre problemas y denuncias). Elegimos proveedores con una seguridad sólida.',
+      ] },
+      { h: 'Cookies y almacenamiento del navegador', p: [
+        'La app web mantiene tu sesión iniciada usando el almacenamiento del navegador. No usamos cookies de publicidad ni de analítica. Nuestro sitio web carga fuentes de Google, que puede ver tu dirección IP.',
+      ] },
+      { h: 'Cuánto tiempo la guardamos', p: [
+        'Guardamos tu cuenta hasta que la eliminas. Los registros de reservas, pagos, informes, reseñas, chats y reclamaciones se quedan con la reserva, porque la otra persona aún los necesita y los registros de pagos e impuestos normalmente deben guardarse 5 años. Cuando eliminas tu cuenta, dejan de estar vinculados a tu nombre. Los contadores diarios de búsqueda se guardan poco tiempo. Consulta “Eliminar tu cuenta” para más detalles.',
       ] },
       { h: 'Cómo la protegemos', p: [
-        'La información se envía por conexiones cifradas y el acceso está limitado por cuenta. La guardamos solo el tiempo necesario para el servicio, las disputas y los registros legales (incluidos los fiscales).',
+        'La información se envía por conexiones cifradas. Cada cuenta solo ve lo que necesita, y solo nuestro administrador ve las denuncias, los mensajes marcados y los registros de ausencias. Ningún sistema es totalmente seguro, así que mantén tu contraseña en privado y avísanos si crees que alguien ha usado tu cuenta.',
       ] },
-      { h: 'Acceso, corrección y quejas', p: [
-        `Puedes pedir ver o corregir tu información personal, o eliminar tu cuenta, escribiendo a ${B.email}. Si tienes una queja de privacidad, contáctanos primero. Si no quedas satisfecho con nuestra respuesta, puedes presentar una queja ante la Office of the Australian Information Commissioner (oaic.gov.au).`,
+      { h: 'Lo que puedes hacer', p: [
+        `Puedes ver y cambiar la mayoría de tus datos en la app, en Mi cuenta, y activar o desactivar allí los correos de avisos. Para pedir una copia de tu información o una corrección, escribe a ${B.email}. Respondemos en un plazo de 30 días. Puedes eliminar tu cuenta tú mismo en la app (Mi cuenta → Eliminar cuenta) o por correo.`,
+        'Puedes desactivar la ubicación y las notificaciones en cualquier momento en los ajustes del teléfono.',
+      ] },
+      { h: 'Quejas', p: [
+        `Si tienes una queja de privacidad, escribe a ${B.email}. Te confirmaremos que la recibimos en un plazo de 7 días y procuraremos darte una respuesta en 30 días. Si no quedas satisfecho, puedes presentar una queja ante la Office of the Australian Information Commissioner (oaic.gov.au).`,
+      ] },
+      { h: 'Cambios en esta política', p: [
+        `La fecha de “Última actualización” indica cuándo cambió esta política por última vez. Te avisaremos en la app o por correo antes de un cambio importante. Consultas: ${B.email}`,
       ] },
     ],
   },

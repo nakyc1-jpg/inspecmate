@@ -271,7 +271,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (pushToken.current) await live.unregisterPushToken(pushToken.current).catch(() => {});
     pushToken.current = null;
     langSynced.current = null;
-    await supabase?.auth.signOut();
+    // 'local': 이 기기에서만 로그아웃. 기본값(global)은 같은 계정의 다른 기기(휴대폰·PC) 로그인까지 끊어서
+    // 그 기기에서 결제 같은 서버 함수가 "Not signed in"으로 막혀요.
+    await supabase?.auth.signOut({ scope: 'local' });
     setMode('requester');
   }, []);
 

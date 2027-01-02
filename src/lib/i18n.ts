@@ -52,6 +52,7 @@ const en = {
   'auth.checkEmail': "We sent a confirmation email to {email}. Tap the link in it to finish signing up.",
   'auth.signOut': "Log out",
   'auth.signedIn': "You're logged in.",
+  'auth.sessionExpired': "You've been logged out. Please log in again and try once more.",
   'auth.agree': "I'm 18 or over and agree to the Terms of Service, Refund Policy and Privacy Policy.",
   'auth.read': 'Read:',
 
@@ -1376,6 +1377,7 @@ const ko: Record<Key, string> = {
   'auth.checkEmail': "{email}(으)로 인증 메일을 보냈어요. 메일 속 링크를 누르면 가입이 끝나요.",
   'auth.signOut': '로그아웃',
   'auth.signedIn': '로그인했어요.',
+  'auth.sessionExpired': '로그인이 풀렸어요. 다시 로그인한 뒤 한 번 더 해 주세요.',
   'auth.agree': '만 18세 이상이며 이용약관, 환불 정책, 개인정보 처리방침에 동의해요.',
   'auth.read': '읽어보기:',
 
@@ -2656,6 +2658,8 @@ export type TFn = (key: Key, params?: Record<string, string | number>) => string
 
 export function makeT(lang: Lang): TFn {
   return (key, params) => {
+    // 서버 함수가 로그인 만료로 거절한 경우: "문제가 생겼어요: SESSION_EXPIRED" 대신 다시 로그인 안내
+    if (key === 'error' && params?.msg === 'SESSION_EXPIRED') { key = 'auth.sessionExpired'; params = undefined; }
     let s = DICTS[lang][key] ?? en[key] ?? key;
     if (params) for (const [k, v] of Object.entries(params)) s = s.split(`{${k}}`).join(String(v));
     return s;

@@ -32,6 +32,7 @@ export const es: Record<Key, string> = {
   'auth.checkEmail': "Te enviamos un correo de confirmación a {email}. Toca el enlace para terminar tu registro.",
   'auth.signOut': 'Cerrar sesión',
   'auth.signedIn': 'Sesión iniciada.',
+  'auth.sessionExpired': 'Tu sesión se cerró. Inicia sesión de nuevo y vuelve a intentarlo.',
   'auth.agree': 'Tengo 18 años o más y acepto los Términos del servicio, la Política de reembolsos y la Política de privacidad.',
   'auth.read': 'Leer:',
 

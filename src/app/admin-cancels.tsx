@@ -8,6 +8,7 @@ import { Screen } from '@/components/screen';
 import { Button, Card, KV, Pill, Row, T } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { money } from '@/lib/domain';
+import { LATE_CANCEL_REFUND_PCT } from '@/lib/legal';
 import type { Key, TFn } from '@/lib/i18n';
 import * as live from '@/lib/live';
 import { useStore } from '@/lib/store';
@@ -119,7 +120,8 @@ function CancelCard({ r, onChanged }: { r: live.AdminCancel; onChanged: () => vo
   const moneyText = r.reason === 'client_open' || !r.payStatus
     ? t('adminC.moneyNone')
     : r.reason === 'client_late'
-      ? t('adminC.moneyLate', { refund: amt(r.amountCents - r.payoutCents), mate: amt(r.payoutCents) })
+      // 환불은 결제 금액의 75%, Mate 몫은 나머지에서 등급 수수료를 뗀 금액이라 둘을 더해도 결제 금액이 안 돼요 (2027-01-02)
+      ? t('adminC.moneyLate', { refund: amt(Math.round(r.amountCents * LATE_CANCEL_REFUND_PCT / 100)), mate: amt(r.payoutCents) })
       : t('adminC.moneyFull', { amt: amt(r.amountCents) });
   const tone = isMateSide(r.reason) ? 'red' : r.reason === 'client_late' ? 'amber' : 'grey';
   return (

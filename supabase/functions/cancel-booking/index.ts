@@ -1,7 +1,8 @@
 // 결제(예약) 뒤 취소 (2026-12-23 YC). 체크인 전(assigned)에만 가능해요.
 // 요청: { job_id, kind: 'client' | 'mate' | 'no_show', why?, note? }  (why·note = 취소 이유, 관리자 취소 내역에 보여요)
 //  - client  : 의뢰인 취소. 인스펙션 24시간 전보다 이르면 전액 환불,
-//              24시간 안이면 75% 환불 + 25%는 Mate 보상(수수료 없음). (약관의 환불 규칙)
+//              24시간 안이면 75% 환불 + 남은 25%를 평소 결제처럼 Mate 등급 수수료를 떼고 나눠요 (2027-01-02 YC).
+//              = Mate는 이 예약에서 원래 받을 금액(payout_cents)의 25%. 부스트는 평소처럼 수수료 없이, 쿠폰 할인은 Inspecto 부담.
 //  - mate    : 담당 Mate 취소 → 의뢰인 전액 환불 (묶음권 쿠폰은 복구)
 //  - no_show : 인스펙션 시작 60분이 지나도 Mate가 체크인하지 않았을 때 의뢰인이 신고 → 전액 환불
 // 응답: { status: 'cancelled', refund_cents, mate_cents }
@@ -170,17 +171,24 @@ Deno.serve(handler(async req => {
       refundCents = await refundAll(pay);
       await admin.from('payments').update({ status: 'refunded', updated_at: new Date().toISOString() }).eq('id', pay.id);
     } else {
-      // 24시간 안 의뢰인 취소: 75% 환불, 25%는 Mate에게 (수수료 없음)
+      // 24시간 안 의뢰인 취소: 75% 환불. 남은 25%는 평소처럼 나눠요 (2027-01-02 YC)
+      //  → Mate는 원래 받을 금액(결제 때 등급 수수료로 고정된 payout_cents)의 25%, 나머지는 Inspecto 운영 수수료
+      //  예) A$69 실버(18%): 환불 A$51.75, Mate A$14.15 (원래 A$56.58의 25%)
       refundCents = Math.round(pay.amount_cents * CLIENT_REFUND);
-      mateCents = pay.amount_cents - refundCents;
+      const keep = pay.amount_cents - refundCents;
       const extraIntent: string | null = pay.coupon === 'credit' && pay.extra_payment_intent_id ? pay.extra_payment_intent_id : null;
       const extraRefund = extraIntent ? Math.round(Number(pay.extra_cents ?? 0) * CLIENT_REFUND) : 0;
       const mainRefund = refundCents - extraRefund;
-      const extraMate = extraIntent ? Number(pay.extra_cents ?? 0) - extraRefund : 0;
+      // 묶음권 쿠폰 + 카드(추가 요금·부스트) 예약: 카드 결제에서 줄 몫과 묶음권 결제에서 줄 몫을 따로 계산해요
+      const extraMate = extraIntent
+        ? Math.min(Math.round(Number(pay.extra_payout_cents ?? 0) * (1 - CLIENT_REFUND)), Number(pay.extra_cents ?? 0) - extraRefund) : 0;
+      const baseMate = Math.round((Number(pay.payout_cents ?? 0) - (extraIntent ? Number(pay.extra_payout_cents ?? 0) : 0)) * (1 - CLIENT_REFUND));
+      // Mate 몫은 남은 25%를 넘지 않게
+      mateCents = Math.max(0, Math.min(keep, baseMate + extraMate));
       const intent = await mainIntent(pay);
       if (!intent && mainRefund > 0) throw new Error('No Stripe payment to refund');
       await admin.from('payments').update({
-        payout_cents: mateCents, fee_cents: 0, ...(extraIntent ? { extra_payout_cents: extraMate } : {}), updated_at: new Date().toISOString(),
+        payout_cents: mateCents, fee_cents: keep - mateCents, ...(extraIntent ? { extra_payout_cents: extraMate } : {}), updated_at: new Date().toISOString(),
       }).eq('id', pay.id);
       if (mainRefund > 0) {
         await stripe.refunds.create({ payment_intent: intent!, amount: mainRefund, metadata: { job_id: job.id, reason: 'late cancel 75%' } },

@@ -49,7 +49,7 @@ export const CLIENT_CANCEL_WHY = ['found_home', 'not_interested', 'self', 'agent
 export const MATE_CANCEL_WHY = ['sick', 'schedule', 'far', 'agent', 'other'] as const;
 export type CancelWhy = typeof CLIENT_CANCEL_WHY[number] | typeof MATE_CANCEL_WHY[number];
 export const CANCEL_NOTE_MAX = 300;
-/** 24시간 안 의뢰인 취소: 75% 환불, 25%는 Mate 보상 (약관) */
+/** 24시간 안 의뢰인 취소: 75% 환불, 나머지 25%는 평소처럼 나눠 Mate는 원래 받을 금액의 25% (약관, 2027-01-02 YC) */
 export const LATE_CANCEL_HOURS = 24;
 export const NO_SHOW_AFTER_MIN = 60;
 /** 인스펙션 시작 시각(ms). 브리즈번 시간(UTC+10)으로 저장돼 있어요 */

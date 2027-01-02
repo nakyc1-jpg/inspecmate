@@ -144,6 +144,11 @@ export default function Me() {
             <Icon name={ICONS.chevron} color={C.muted} size={16} />
           </Pressable>
         ))}
+        <Pressable onPress={() => router.push('/legal/licenses')} accessibilityRole="link"
+          style={[styles.link, { borderTopWidth: 1, borderTopColor: C.line }]}>
+          <T v="body" style={{ flex: 1 }}>{t('legal.licenses')}</T>
+          <Icon name={ICONS.chevron} color={C.muted} size={16} />
+        </Pressable>
       </Card>
 
       {live && !!profile?.is_admin && (

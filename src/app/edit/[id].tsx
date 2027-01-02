@@ -146,7 +146,7 @@ function EditForm({ job }: { job: Job }) {
       {!paid && <TierPicker tier={f.tier} bedrooms={f.bedrooms} onChange={set('tier')} />}
       <PriorityPicker tier={f.tier} value={f.priorities} onChange={set('priorities')} onUpgrade={paid ? undefined : () => set('tier')('standard')} />
       <LangPicker value={f.prefLangs} onChange={set('prefLangs')} />
-      <Field label={t('new.notes')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
+      <Field label={t('new.notes')} hint={t('new.notesHint')} placeholder={t('new.notesPh')} value={f.notes} onChangeText={set('notes')} multiline />
 
       <View style={{ gap: 8 }}>
         <Button label={busy ? t('loading') : t('edit.save')} disabled={!valid || busy} onPress={save} />

@@ -32,6 +32,7 @@ export const ja: Record<Key, string> = {
   'auth.checkEmail': "{email} に確認メールを送りました。メールのリンクをタップすると登録が完了します。",
   'auth.signOut': 'ログアウト',
   'auth.signedIn': 'ログインしました。',
+  'auth.sessionExpired': 'ログインの有効期限が切れました。もう一度ログインしてから、やり直してください。',
   'auth.agree': '18歳以上であり、利用規約・返金ポリシー・プライバシーポリシーに同意します。',
   'auth.read': '読む:',
 

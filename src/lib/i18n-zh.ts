@@ -32,6 +32,7 @@ export const zh: Record<Key, string> = {
   'auth.checkEmail': "我们已向 {email} 发送确认邮件。点一下邮件里的链接就能完成注册。",
   'auth.signOut': '退出登录',
   'auth.signedIn': '已登录。',
+  'auth.sessionExpired': '登录已失效。请重新登录后再试一次。',
   'auth.agree': '我已年满18岁,并同意服务条款、退款政策和隐私政策。',
   'auth.read': '阅读:',
 

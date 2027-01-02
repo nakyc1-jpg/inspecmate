@@ -36,7 +36,11 @@ export async function requireUser(req: Request) {
   const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
   if (!token) throw new HttpError(401, 'Not signed in');
   const { data, error } = await admin.auth.getUser(token);
-  if (error || !data.user) throw new HttpError(401, 'Not signed in');
+  if (error || !data.user) {
+    // 로그에서 원인을 볼 수 있게 남겨요 (예: session_not_found = 다른 기기에서 전체 로그아웃됨, 토큰 만료 등)
+    console.warn('requireUser rejected:', error?.code ?? '', error?.message ?? 'no user');
+    throw new HttpError(401, 'Not signed in');
+  }
   return data.user;
 }
 

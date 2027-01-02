@@ -29,18 +29,36 @@ if (supabase && Platform.OS !== 'web') {
   });
 }
 
-/** 서버 함수 호출. 실패하면 서버가 보낸 오류 문구로 예외를 던집니다. */
-export async function callFunction<T>(name: string, body: Record<string, unknown>): Promise<T> {
+/** 서버가 "로그인 안 됨"으로 거절했을 때 던지는 문구. 토스트에서 "다시 로그인해 주세요"로 바뀌어요. */
+export const SESSION_EXPIRED = 'SESSION_EXPIRED';
+
+/**
+ * 서버 함수 호출. 실패하면 서버가 보낸 오류 문구로 예외를 던집니다.
+ *
+ * 로그인 토큰은 아직 유효해서 DB 읽기는 되는데, 로그인 기록(세션)이 서버에서 이미 끝난 경우가 있어요
+ * (다른 기기에서 전체 로그아웃, 토큰 갱신 충돌 등). 그러면 서버 함수만 "Not signed in"으로 거절해요.
+ * 그때는 토큰을 한 번 새로 받아 다시 시도하고, 그래도 안 되면 이 기기에서 로그아웃시켜
+ * 로그인 화면이 바로 보이게 합니다.
+ */
+export async function callFunction<T>(name: string, body: Record<string, unknown>, retried = false): Promise<T> {
   if (!supabase) throw new Error('Supabase is not configured');
   const { data, error } = await supabase.functions.invoke<T>(name, { body });
   if (error) {
     let msg = error.message;
     let details: Record<string, unknown> = {};
+    const res = (error as { context?: Response }).context;
     try {
-      const res = (error as { context?: Response }).context;
       const j = res ? await res.json() : null;
       if (j?.error) { msg = j.error; details = j; }
     } catch {}
+    if (res?.status === 401 || msg === 'Not signed in') {
+      if (!retried) {
+        const { data: r, error: re } = await supabase.auth.refreshSession();
+        if (!re && r.session) return callFunction<T>(name, body, true);
+      }
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+      throw new Error(SESSION_EXPIRED);
+    }
     // 서버가 보낸 code 등(예: { code: 'too_far', distance_m: 320 })을 붙여서 던집니다.
     throw Object.assign(new Error(msg), { details });
   }
